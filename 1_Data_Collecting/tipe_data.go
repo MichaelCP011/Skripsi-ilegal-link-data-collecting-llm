@@ -61,6 +61,7 @@ type KonfigurasiCollector struct {
 	YouTubeAPIKey    string
 	SerperAPIKey     string
 	BatasBibitPublik int
+	OffsetPublik     int
 }
 
 // DaftarKataKunci memuat konfigurasi kata kunci pencarian per kategori dari file JSON.

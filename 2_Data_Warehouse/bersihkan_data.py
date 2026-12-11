@@ -28,10 +28,11 @@ _PARAM_PELACAK = {
 
 
 def bersihkan_teks(teks: str | None) -> str:
-    """Normalisasi Unicode, hapus karakter tak terlihat, dan rapikan spasi."""
+    """Normalisasi Unicode, hapus karakter NUL/tak terlihat, dan rapikan spasi."""
     if not teks:
         return ""
-    hasil = unicodedata.normalize("NFKC", teks)
+    hasil = teks.replace("\x00", "")
+    hasil = unicodedata.normalize("NFKC", hasil)
     hasil = _RE_ZERO_WIDTH.sub("", hasil)
     hasil = _RE_SPASI.sub(" ", hasil).strip()
     return hasil

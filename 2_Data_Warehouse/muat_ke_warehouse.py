@@ -17,6 +17,7 @@ Cara menjalankan:
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import os
 import sys
@@ -90,7 +91,8 @@ def muat_jsonl_ke_staging(conn: psycopg.Connection, path_file: Path) -> int:
     """
 
     jumlah_masuk = 0
-    with conn.cursor() as cur, path_file.open("r", encoding="utf-8") as f:
+    pembuka = gzip.open if path_file.name.endswith(".gz") else open
+    with conn.cursor() as cur, pembuka(path_file, "rt", encoding="utf-8") as f:
         for nomor_baris, baris in enumerate(f, start=1):
             baris = baris.strip()
             if not baris:
@@ -101,25 +103,28 @@ def muat_jsonl_ke_staging(conn: psycopg.Connection, path_file: Path) -> int:
                 print(f"[Peringatan] Baris {nomor_baris} bukan JSON valid ({err}), dilewati.")
                 continue
 
+            def bersih_str(val: object) -> str:
+                return str(val).replace("\x00", "") if val else ""
+
             params = {
-                "batch_id": data.get("batch_id") or path_file.stem,
-                "sumber_bibit": data.get("sumber_bibit") or "tidak_diketahui",
-                "kategori_awal": data.get("kategori_awal") or "tidak_diketahui",
-                "detail_sumber": data.get("detail_sumber") or "",
-                "url_awal": data.get("url_awal") or "",
-                "url_akhir": data.get("url_akhir") or data.get("url_awal") or "",
-                "domain_akhir": data.get("domain_akhir") or "",
+                "batch_id": bersih_str(data.get("batch_id")) or path_file.stem,
+                "sumber_bibit": bersih_str(data.get("sumber_bibit")) or "tidak_diketahui",
+                "kategori_awal": bersih_str(data.get("kategori_awal")) or "tidak_diketahui",
+                "detail_sumber": bersih_str(data.get("detail_sumber")),
+                "url_awal": bersih_str(data.get("url_awal")),
+                "url_akhir": bersih_str(data.get("url_akhir")) or bersih_str(data.get("url_awal")),
+                "domain_akhir": bersih_str(data.get("domain_akhir"))[:255],
                 "status_http": data.get("status_http"),
                 "rantai_redirect": Jsonb(data.get("rantai_redirect") or []),
-                "judul_mentah": data.get("judul_mentah") or "",
-                "deskripsi_meta": data.get("deskripsi_meta") or "",
-                "teks_konten": data.get("teks_konten") or "",
+                "judul_mentah": bersih_str(data.get("judul_mentah")),
+                "deskripsi_meta": bersih_str(data.get("deskripsi_meta")),
+                "teks_konten": bersih_str(data.get("teks_konten")),
                 "tautan_keluar": Jsonb(data.get("tautan_keluar") or []),
                 "metadata_teknis": Jsonb(data.get("metadata_teknis") or {}),
                 "kedalaman_crawl": int(data.get("kedalaman_crawl") or 0),
                 "waktu_respon_ms": data.get("waktu_respon_ms"),
-                "status_crawl": data.get("status_crawl") or "sukses",
-                "pesan_error": data.get("pesan_error") or None,
+                "status_crawl": bersih_str(data.get("status_crawl"))[:30] or "sukses",
+                "pesan_error": bersih_str(data.get("pesan_error")) or None,
                 "waktu_crawl": parse_waktu_iso(data.get("waktu_crawl")),
             }
             cur.execute(sql_insert, params)
@@ -291,6 +296,9 @@ def proses_staging_ke_warehouse(conn: psycopg.Connection) -> int:
             )
             cur_tulis.execute("UPDATE stg_hasil_crawl SET sudah_diproses = TRUE WHERE stg_id = %s", (stg_id,))
             diproses += 1
+            if diproses % 2000 == 0:
+                conn.commit()
+                print(f"  [ETL Progres] {diproses:,}/{len(baris_list):,} baris selesai diproses ke Star Schema...")
 
     conn.commit()
     return diproses
@@ -334,7 +342,9 @@ def main() -> None:
                 daftar_file = [Path(args.file)]
             else:
                 folder_mentah = DIR_ROOT / "1_Data_Collecting" / "data_mentah"
-                daftar_file = sorted(folder_mentah.glob("*.jsonl"))
+                daftar_file = sorted(
+                    list(folder_mentah.glob("*.jsonl")) + list(folder_mentah.glob("*.jsonl.gz"))
+                )
 
             if not daftar_file:
                 print("Tidak ada file .jsonl ditemukan untuk dimuat.")

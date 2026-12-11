@@ -23,12 +23,13 @@ func main() {
 	batchDefault := "batch_" + time.Now().Format("20060102_150405")
 	outputDefault := filepath.Join("data_mentah", batchDefault+".jsonl")
 
-	mode := flag.String("mode", "uji", "Mode sumber bibit: manual | uji | publik | youtube | pencarian | semua")
+	mode := flag.String("mode", "uji", "Mode sumber bibit: manual | uji | publik | bigdata | youtube | pencarian | semua")
 	maksSitus := flag.Int("maks-situs", 50, "Batas maksimum total situs yang di-crawl pada sesi ini")
 	worker := flag.Int("worker", 20, "Jumlah worker goroutine paralel")
 	kedalaman := flag.Int("kedalaman", 1, "Kedalaman ekspansi tautan keluar (0=bibit saja, 1=1 hop, 2=2 hop)")
 	maksPerDomain := flag.Int("maks-per-domain", 3, "Maksimum halaman per domain agar data bervariasi")
-	batasPublik := flag.Int("batas-publik", 100, "Jumlah URL awal per feed publik (URLhaus/OpenPhish)")
+	batasPublik := flag.Int("batas-publik", 100, "Jumlah URL awal per feed publik")
+	offsetPublik := flag.Int("offset-publik", 0, "Lewati N baris awal per feed publik (untuk panen multi-batch tanpa duplikat)")
 	fileOutput := flag.String("output", outputDefault, "Lokasi file output JSONL")
 	fileBibit := flag.String("file-bibit", "", "Opsional: file .txt/.csv berisi daftar URL bibit tambahan")
 	fileKataKunci := flag.String("katakunci", "daftar_katakunci.json", "File JSON daftar kata kunci pencarian")
@@ -49,6 +50,7 @@ func main() {
 		YouTubeAPIKey:    os.Getenv("YOUTUBE_API_KEY"),
 		SerperAPIKey:     os.Getenv("SERPER_API_KEY"),
 		BatasBibitPublik: *batasPublik,
+		OffsetPublik:     *offsetPublik,
 	}
 
 	log.Printf("=== COLLECTOR SITUS WEB ILEGAL (GO) ===")
@@ -87,6 +89,9 @@ func main() {
 		semuaBibit = append(semuaBibit, AmbilBibitPublik(ctx, 15, kataKunci.SitusAmanIndonesia)...)
 	case "publik":
 		semuaBibit = append(semuaBibit, AmbilBibitPublik(ctx, cfg.BatasBibitPublik, kataKunci.SitusAmanIndonesia)...)
+	case "bigdata":
+		// Mode Big Data 100k+: panen seimbang dari 6 feed publik gratis (Phishing.Database, Hagezi Gambling, Hagezi TIF, Piracy, Tranco 1M)
+		semuaBibit = append(semuaBibit, AmbilBibitBigData(ctx, cfg.OffsetPublik, cfg.BatasBibitPublik, kataKunci.SitusAmanIndonesia)...)
 	case "youtube":
 		resYT := AmbilBibitYouTube(ctx, cfg.YouTubeAPIKey, kataKunci.PencarianYouTube, 6, 60)
 		semuaBibit = append(semuaBibit, resYT.Bibit...)
@@ -104,7 +109,7 @@ func main() {
 		brandYouTube = resYT.BrandTerdeteksi
 		semuaBibit = append(semuaBibit, AmbilBibitPencarian(ctx, cfg.SerperAPIKey, kataKunci.PencarianWeb, brandYouTube, 10)...)
 	default:
-		log.Fatalf("Mode '%s' tidak dikenal. Pilih: uji | publik | youtube | pencarian | semua", cfg.Mode)
+		log.Fatalf("Mode '%s' tidak dikenal. Pilih: manual | uji | publik | bigdata | youtube | pencarian | semua", cfg.Mode)
 	}
 
 	if len(semuaBibit) == 0 {

@@ -117,8 +117,16 @@ func (m *MesinCrawler) muatRiwayatSebelumnya(path string) {
 func (m *MesinCrawler) TambahAntrean(bibit []BibitURL) int {
 	m.muStatus.Lock()
 	defer m.muStatus.Unlock()
+	// Pengaman RAM VPS: batasi ukuran antrean di memori agar VPS 1-2 GB RAM tidak pernah OOM
+	batasAntrean := 60000
+	if m.cfg.MaksSitus > 0 && m.cfg.MaksSitus*2 > batasAntrean {
+		batasAntrean = m.cfg.MaksSitus * 2
+	}
 	ditambahkan := 0
 	for _, b := range bibit {
+		if len(m.antrean) >= batasAntrean {
+			break
+		}
 		u := NormalisasiURL(b.URL)
 		if u == "" || m.urlDikunjungi[u] {
 			continue
