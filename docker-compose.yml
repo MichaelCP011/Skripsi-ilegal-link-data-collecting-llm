@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: skripsi_warehouse_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-skripsi_warehouse}
+      POSTGRES_USER: ${DB_USER:-skripsi_admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-skripsi_rahasia_2026}
+      TZ: Asia/Jakarta
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata_skripsi:/var/lib/postgresql/data
+      - ./2_Data_Warehouse/skema_database.sql:/docker-entrypoint-initdb.d/01_skema_database.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-skripsi_admin} -d ${DB_NAME:-skripsi_warehouse}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  adminer:
+    image: adminer:latest
+    container_name: skripsi_adminer
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+      ADMINER_DESIGN: nette
+
+volumes:
+  pgdata_skripsi:
+    name: skripsi_pgdata

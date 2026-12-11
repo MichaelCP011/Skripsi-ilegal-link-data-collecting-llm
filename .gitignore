@@ -1,0 +1,27 @@
+# Environment & rahasia
+.env
+*.env.local
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Go binary & build outputs
+1_Data_Collecting/collector_linux
+1_Data_Collecting/collector.exe
+1_Data_Collecting/bin/
+
+# Data mentah & ekspor berukuran besar (simpan lokal / backup terpisah)
+1_Data_Collecting/data_mentah/*.jsonl
+1_Data_Collecting/data_mentah/*.jsonl.gz
+1_Data_Collecting/data_mentah/*.db
+4_Hasil/output_json/*.jsonl
+4_Hasil/output_json/*.json
+4_Hasil/ekspor_bab4/*.csv
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+.vscode/

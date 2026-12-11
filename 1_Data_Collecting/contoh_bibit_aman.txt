@@ -1,0 +1,6 @@
+# Contoh daftar bibit aman untuk uji coba lokal di PC (tanpa mengakses situs berbahaya)
+https://www.kompas.com
+https://www.ojk.go.id
+https://www.ui.ac.id
+https://www.itb.ac.id
+https://www.antaranews.com
