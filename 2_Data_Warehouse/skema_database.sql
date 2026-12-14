@@ -235,3 +235,46 @@ SELECT
     (SELECT COUNT(*) FROM dim_situs) AS total_situs_unik,
     (SELECT COUNT(*) FROM dim_konten) AS total_konten_unik_hash,
     (SELECT COUNT(*) FROM fakta_hasil_analisis_llm) AS total_situs_dianalisis_llm;
+
+-- -----------------------------------------------------------------------------
+-- 5. DATA MART KHUSUS DATA BERSIH & SIAP PEMODELAN (~30% DATA LAYAK)
+-- Memisahkan situs aktif yang bersih (status sukses & minimal 20 kata) agar
+-- mudah diinspeksi, divisualisasikan, diekspor untuk ML tradisional, maupun
+-- disiapkan untuk tahap data imputation LLM di penelitian lanjutan.
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS mart_situs_siap_model (
+    id_situs              BIGINT PRIMARY KEY REFERENCES dim_situs(id_situs),
+    id_konten             BIGINT NOT NULL REFERENCES dim_konten(id_konten),
+    hash_konten           CHAR(64) NOT NULL,
+    domain                VARCHAR(255) NOT NULL,
+    url_kanonikal         TEXT NOT NULL,
+    tld                   VARCHAR(32),
+    ip_address            VARCHAR(64),
+    ssl_valid             BOOLEAN,
+    ssl_issuer            VARCHAR(255),
+    adalah_shortener      BOOLEAN DEFAULT FALSE,
+    status_http           INTEGER,
+    jumlah_redirect       SMALLINT DEFAULT 0,
+    jumlah_tautan_keluar  INTEGER DEFAULT 0,
+    tipe_sumber           VARCHAR(50) NOT NULL,
+    kategori_awal         VARCHAR(50) NOT NULL,
+    judul                 TEXT,
+    deskripsi_meta        TEXT,
+    teks_bersih           TEXT NOT NULL,
+    bahasa                VARCHAR(16),
+    jumlah_kata           INTEGER NOT NULL,
+    panjang_karakter      INTEGER NOT NULL,
+    adalah_konten_unik    BOOLEAN NOT NULL DEFAULT TRUE,
+    punya_deskripsi_meta  BOOLEAN NOT NULL DEFAULT FALSE,
+    perlu_imputasi_label  BOOLEAN NOT NULL DEFAULT FALSE,
+    perlu_pengayaan_teks  BOOLEAN NOT NULL DEFAULT FALSE,
+    waktu_crawl           TIMESTAMPTZ NOT NULL,
+    dibuat_pada           TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_mart_kategori ON mart_situs_siap_model (kategori_awal);
+CREATE INDEX IF NOT EXISTS idx_mart_sumber ON mart_situs_siap_model (tipe_sumber);
+CREATE INDEX IF NOT EXISTS idx_mart_bahasa ON mart_situs_siap_model (bahasa);
+CREATE INDEX IF NOT EXISTS idx_mart_konten_unik ON mart_situs_siap_model (adalah_konten_unik);
+CREATE INDEX IF NOT EXISTS idx_mart_imputasi_label ON mart_situs_siap_model (perlu_imputasi_label);
+CREATE INDEX IF NOT EXISTS idx_mart_punya_meta ON mart_situs_siap_model (punya_deskripsi_meta);

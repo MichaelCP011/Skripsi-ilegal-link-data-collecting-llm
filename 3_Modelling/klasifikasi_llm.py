@@ -1,12 +1,18 @@
 r"""
 Program Stasiun 3 (Modelling - Klasifikasi Situs Web Berbasis LLM Gemini API):
-1. Membaca data situs unik dari PostgreSQL Data Warehouse yang belum dianalisis.
-2. Mengirim beberapa situs sekaligus dalam satu batch (hemat kuota Free Tier 500 RPD & 15 RPM)
-   ke Gemini API (`gemini-3.1-flash-lite`) dengan Structured Output JSON (Pydantic).
-3. Menyimpan seluruh hasil JSON ke file backup aman di `4_Hasil\output_json\*.jsonl`.
+1. Membaca data situs unik dari Data Warehouse (`fakta_crawl_situs`) atau
+   Data Mart bersih (`mart_situs_siap_model`) yang belum dianalisis.
+2. Mendukung mode `--proporsional` (Proportional Stratified Sampling) agar
+   setiap kategori awal menyusut secara merata dalam persentase yang sama.
+3. Mengirim beberapa situs sekaligus dalam satu batch (hemat kuota Free Tier
+   500 RPD & 15 RPM) ke Gemini API dengan Structured Output JSON (Pydantic).
+4. Menyimpan seluruh hasil JSON secara bertahap (flush per batch) ke file backup
+   aman di `4_Hasil\output_json\*.jsonl`.
 
-Cara menjalankan:
-  .\.venv\Scripts\python.exe 3_Modelling\klasifikasi_llm.py --batas 5 --ukuran-batch 5
+Contoh menjalankan (1.000 situs proporsional Opsi B dari Data Mart bersih):
+  .\.venv\Scripts\python.exe -u 3_Modelling\klasifikasi_llm.py ^
+      --sumber-mart --proporsional --batas 1000 --ukuran-batch 10 ^
+      --potong-teks 1500 --output 4_Hasil\output_json\hasil_llm_sampel_1000.jsonl
 """
 
 from __future__ import annotations
@@ -14,8 +20,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import sys
 import time
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -52,6 +60,139 @@ def buat_koneksi_db() -> psycopg.Connection:
         user=os.getenv("DB_USER", "skripsi_admin"),
         password=os.getenv("DB_PASSWORD", "skripsi_rahasia_2026"),
     )
+
+
+def hitung_alokasi_proporsional(stok_per_kat: dict[str, int], target: int) -> dict[str, int]:
+    """Menghitung jatah sampel per kategori menggunakan metode proporsional (Largest Remainder)."""
+    total_stok = sum(stok_per_kat.values())
+    if total_stok <= target:
+        return dict(stok_per_kat)
+
+    kuota_mentah = {k: (v * target) / total_stok for k, v in stok_per_kat.items()}
+    alokasi = {k: int(val) for k, val in kuota_mentah.items()}
+
+    # Pastikan kategori kecil yang tersedia minimal mendapat 1 sampel jika target mencukupi
+    for k, stok in stok_per_kat.items():
+        if stok > 0 and alokasi[k] == 0 and sum(alokasi.values()) < target:
+            alokasi[k] = 1
+
+    # Sesuaikan selisih pembulatan agar total tepat sama dengan target
+    selisih = target - sum(alokasi.values())
+    if selisih > 0:
+        urut_sisa = sorted(
+            stok_per_kat.keys(),
+            key=lambda k: (kuota_mentah[k] - int(kuota_mentah[k]), stok_per_kat[k]),
+            reverse=True,
+        )
+        for k in urut_sisa:
+            if selisih <= 0:
+                break
+            if alokasi[k] < stok_per_kat[k]:
+                alokasi[k] += 1
+                selisih -= 1
+    elif selisih < 0:
+        urut_kurang = sorted(stok_per_kat.keys(), key=lambda k: alokasi[k], reverse=True)
+        for k in urut_kurang:
+            if selisih >= 0:
+                break
+            if alokasi[k] > 1:
+                alokasi[k] -= 1
+                selisih += 1
+
+    return alokasi
+
+
+def ambil_situs_dari_mart(
+    conn: psycopg.Connection,
+    nama_model: str,
+    versi_prompt: str,
+    batas: int,
+    proporsional: bool,
+    seed: int,
+    kecualikan: set[str],
+    sudah_di_file: set[int],
+) -> list[dict]:
+    """Mengambil situs bersih unik dari `mart_situs_siap_model` yang belum dianalisis."""
+    sql_kandidat = """
+        SELECT m.id_situs, m.kategori_awal
+        FROM mart_situs_siap_model m
+        LEFT JOIN fakta_hasil_analisis_llm a
+            ON a.id_situs = m.id_situs
+           AND a.id_konten IS NOT DISTINCT FROM m.id_konten
+           AND a.nama_model = %s
+           AND a.versi_prompt = %s
+        WHERE m.adalah_konten_unik = TRUE
+          AND a.id_analisis IS NULL
+        ORDER BY m.id_situs ASC
+    """
+    per_kat: dict[str, list[int]] = defaultdict(list)
+    with conn.cursor() as cur:
+        cur.execute(sql_kandidat, (nama_model, versi_prompt))
+        for id_situs, kat in cur.fetchall():
+            if kat in kecualikan or id_situs in sudah_di_file:
+                continue
+            per_kat[kat].append(int(id_situs))
+
+    if not per_kat:
+        return []
+
+    rng = random.Random(seed)
+    id_terpilih: list[int] = []
+
+    if proporsional:
+        stok_per_kat = {k: len(v) for k, v in per_kat.items()}
+        alokasi = hitung_alokasi_proporsional(stok_per_kat, batas)
+        print("=== ALOKASI SAMPEL PROPORSIONAL (STRATIFIED RANDOM SAMPLING) ===")
+        for k in sorted(alokasi.keys(), key=lambda x: stok_per_kat[x], reverse=True):
+            n = alokasi[k]
+            stok = stok_per_kat[k]
+            pct = (n / stok * 100.0) if stok else 0.0
+            print(f"  - {k:18s}: ambil {n:4d} dari {stok:6,} ({pct:5.2f}%) | sisa {stok - n:6,}")
+            if n > 0:
+                id_terpilih.extend(rng.sample(per_kat[k], n))
+        # Acak urutan antar kategori agar setiap batch berisi campuran kategori yang sehat
+        rng.shuffle(id_terpilih)
+    else:
+        semua_id = [i for ids in per_kat.values() for i in ids]
+        semua_id.sort()
+        id_terpilih = semua_id[:batas]
+
+    if not id_terpilih:
+        return []
+
+    sql_detail = """
+        SELECT
+            m.id_situs,
+            m.id_konten,
+            m.domain,
+            m.url_kanonikal,
+            m.tld,
+            m.ssl_valid,
+            m.ssl_issuer,
+            m.adalah_shortener,
+            m.status_http,
+            m.jumlah_redirect,
+            '[]'::jsonb AS rantai_redirect,
+            'sukses' AS status_crawl,
+            m.judul,
+            m.deskripsi_meta,
+            m.teks_bersih,
+            m.bahasa,
+            m.jumlah_kata
+        FROM mart_situs_siap_model m
+        WHERE m.id_situs = ANY(%s)
+    """
+    kolom = [
+        "id_situs", "id_konten", "domain", "url_kanonikal", "tld",
+        "ssl_valid", "ssl_issuer", "adalah_shortener", "status_http",
+        "jumlah_redirect", "rantai_redirect", "status_crawl",
+        "judul", "deskripsi_meta", "teks_bersih", "bahasa", "jumlah_kata",
+    ]
+    with conn.cursor() as cur:
+        cur.execute(sql_detail, (id_terpilih,))
+        peta_baris = {int(row[0]): dict(zip(kolom, row)) for row in cur.fetchall()}
+
+    return [peta_baris[i] for i in id_terpilih if i in peta_baris]
 
 
 def ambil_situs_belum_dianalisis(
@@ -111,24 +252,24 @@ def ambil_situs_belum_dianalisis(
         return [dict(zip(kolom, row)) for row in cur.fetchall()]
 
 
-def bentuk_payload_situs(item: dict, sertakan_metadata: bool) -> dict:
+def bentuk_payload_situs(item: dict, sertakan_metadata: bool, potong_teks: int) -> dict:
     """Merangkum data situs secara hemat token sebelum dikirim ke Gemini API."""
-    teks = (item.get("teks_bersih") or "")[:2500]
+    teks = (item.get("teks_bersih") or "")[:potong_teks]
     data = {
         "id_situs": item["id_situs"],
-        "judul": (item.get("judul") or "")[:300],
-        "deskripsi_meta": (item.get("deskripsi_meta") or "")[:400],
+        "judul": (item.get("judul") or "")[:250],
+        "deskripsi_meta": (item.get("deskripsi_meta") or "")[:300],
         "potongan_teks": teks,
         "status_crawl": item.get("status_crawl") or "",
     }
     if sertakan_metadata:
         data["metadata_teknis"] = {
             "domain": item.get("domain") or "",
-            "url_kanonikal": item.get("url_kanonikal") or "",
+            "url_kanonikal": (item.get("url_kanonikal") or "")[:300],
             "tld": item.get("tld") or "",
             "status_http": item.get("status_http"),
             "ssl_valid": item.get("ssl_valid"),
-            "ssl_issuer": item.get("ssl_issuer") or "",
+            "ssl_issuer": (item.get("ssl_issuer") or "")[:120],
             "jumlah_redirect": item.get("jumlah_redirect") or 0,
             "adalah_shortener": bool(item.get("adalah_shortener")),
             "bahasa": item.get("bahasa") or "",
@@ -151,12 +292,14 @@ def analisis_satu_batch(
     nama_model: str,
     batch_items: list[dict],
     sertakan_metadata: bool,
-    maks_coba: int = 3,
+    potong_teks: int,
+    maks_coba: int = 4,
 ) -> tuple[BatchHasilAnalisis, int, int | None, int | None]:
-    payload_list = [bentuk_payload_situs(x, sertakan_metadata) for x in batch_items]
+    payload_list = [bentuk_payload_situs(x, sertakan_metadata, potong_teks) for x in batch_items]
     prompt = (
-        "Analisis seluruh situs web berikut dan kembalikan hasil klasifikasi JSON sesuai skema:\n\n"
-        + json.dumps(payload_list, ensure_ascii=False, indent=2)
+        "Analisis seluruh situs web berikut dan kembalikan hasil klasifikasi JSON sesuai skema. "
+        "Setiap id_situs harus muncul tepat sekali:\n\n"
+        + json.dumps(payload_list, ensure_ascii=False)
     )
 
     for percobaan in range(1, maks_coba + 1):
@@ -181,14 +324,36 @@ def analisis_satu_batch(
             return hasil_valid, latensi_ms, t_in, t_out
         except Exception as err:  # noqa: BLE001
             pesan = str(err)
-            if percobaan < maks_coba and ("429" in pesan or "RESOURCE_EXHAUSTED" in pesan or "503" in pesan):
-                jeda = 15 * percobaan
-                print(f"[Rate Limit/Sementara] Percobaan {percobaan}/{maks_coba} gagal ({pesan[:120]}). Menunggu {jeda}s...")
+            if percobaan < maks_coba:
+                jeda = 12 * percobaan if ("429" in pesan or "RESOURCE_EXHAUSTED" in pesan) else 5 * percobaan
+                print(
+                    f"  [Peringatan] Percobaan {percobaan}/{maks_coba} gagal ({pesan[:140]}). "
+                    f"Mengulang dalam {jeda}s..."
+                )
                 time.sleep(jeda)
                 continue
             raise
 
     raise RuntimeError("Gagal memproses batch setelah batas percobaan.")
+
+
+def baca_id_sudah_tersimpan(path_out: Path) -> set[int]:
+    """Jika file output sudah ada pada mode lanjutkan, baca id_situs yang sudah selesai."""
+    hasil: set[int] = set()
+    if not path_out.exists():
+        return hasil
+    with path_out.open("r", encoding="utf-8") as f:
+        for baris in f:
+            baris = baris.strip()
+            if not baris:
+                continue
+            try:
+                rek = json.loads(baris)
+                if "id_situs" in rek:
+                    hasil.add(int(rek["id_situs"]))
+            except json.JSONDecodeError:
+                continue
+    return hasil
 
 
 def main() -> None:
@@ -198,11 +363,17 @@ def main() -> None:
         description="Klasifikasi situs web dari PostgreSQL Data Warehouse menggunakan Gemini API (Structured JSON)."
     )
     parser.add_argument("--batas", type=int, default=20, help="Jumlah maksimum situs yang dianalisis pada sesi ini")
-    parser.add_argument("--ukuran-batch", type=int, default=5, help="Jumlah situs per 1 panggilan API (hemat RPD)")
+    parser.add_argument("--ukuran-batch", type=int, default=10, help="Jumlah situs per 1 panggilan API (hemat RPD)")
+    parser.add_argument("--potong-teks", type=int, default=1500, help="Batas karakter teks bersih per situs (default: 1500)")
     parser.add_argument("--jeda-detik", type=float, default=4.5, help="Jeda antar panggilan API (4.5s aman untuk 15 RPM)")
-    parser.add_argument("--model", type=str, default=os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite"), help="Model ID Gemini")
+    parser.add_argument("--model", type=str, default=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"), help="Model ID Gemini")
     parser.add_argument("--versi-prompt", type=str, default="v1_lengkap", help="Label versi prompt (berguna untuk eksperimen BAB 4)")
-    parser.add_argument("--tanpa-metadata", action="store_true", help="Mode ablasi BAB 4: kirim teks konten saja tanpa metadata URL/SSL")
+    parser.add_argument("--tanpa-metadata", action="store_true", help="Mode uji banding BAB 4: kirim teks konten saja tanpa metadata URL/SSL")
+    parser.add_argument("--sumber-mart", action="store_true", help="Ambil situs bersih unik dari tabel mart_situs_siap_model")
+    parser.add_argument("--proporsional", action="store_true", help="Gunakan Proportional Stratified Sampling per kategori awal")
+    parser.add_argument("--seed", type=int, default=42, help="Random seed agar pengambilan sampel bisa direproduksi")
+    parser.add_argument("--kecualikan", type=str, default="", help="Daftar kategori awal dipisah koma yang dikecualikan")
+    parser.add_argument("--lanjutkan", action="store_true", help="Append ke file output yang sudah ada dan lewati id_situs yang sudah selesai")
     parser.add_argument("--output", type=str, default="", help="Path file JSONL output (default: 4_Hasil/output_json/hasil_llm_<waktu>.jsonl)")
     args = parser.parse_args()
 
@@ -220,17 +391,40 @@ def main() -> None:
         folder_out / f"hasil_llm_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jsonl"
     )
 
-    with buat_koneksi_db() as conn:
-        daftar_situs = ambil_situs_belum_dianalisis(conn, args.model, versi_prompt, args.batas)
+    kecualikan = {k.strip() for k in args.kecualikan.split(",") if k.strip()}
+    sudah_di_file = baca_id_sudah_tersimpan(path_out) if args.lanjutkan else set()
+    sisa_target = max(0, args.batas - len(sudah_di_file))
 
-    if not daftar_situs:
-        print(f"Semua situs di Data Warehouse sudah dianalisis untuk model='{args.model}' prompt='{versi_prompt}'.")
+    if sisa_target == 0:
+        print(f"File {path_out} sudah memuat {len(sudah_di_file)} situs (mencapai target {args.batas}).")
         return
 
-    print(f"=== KLASIFIKASI SITUS VIA GEMINI API ===")
+    with buat_koneksi_db() as conn:
+        if args.sumber_mart:
+            daftar_situs = ambil_situs_dari_mart(
+                conn=conn,
+                nama_model=args.model,
+                versi_prompt=versi_prompt,
+                batas=sisa_target,
+                proporsional=args.proporsional,
+                seed=args.seed,
+                kecualikan=kecualikan,
+                sudah_di_file=sudah_di_file,
+            )
+        else:
+            daftar_situs = ambil_situs_belum_dianalisis(conn, args.model, versi_prompt, sisa_target)
+
+    if not daftar_situs:
+        print(f"Semua situs kandidat sudah dianalisis untuk model='{args.model}' prompt='{versi_prompt}'.")
+        return
+
+    total_batch = (len(daftar_situs) + args.ukuran_batch - 1) // args.ukuran_batch
+    print("\n=== KLASIFIKASI SITUS VIA GEMINI API ===")
     print(f"Model         : {args.model}")
+    print(f"Sumber Data   : {'mart_situs_siap_model (unik SHA-256)' if args.sumber_mart else 'fakta_crawl_situs'}")
     print(f"Versi Prompt  : {versi_prompt} (metadata={'TIDAK' if args.tanpa_metadata else 'YA'})")
-    print(f"Jumlah Situs  : {len(daftar_situs)} (ukuran batch: {args.ukuran_batch})")
+    print(f"Jumlah Situs  : {len(daftar_situs)} ({total_batch} batch x {args.ukuran_batch} situs)")
+    print(f"Potong Teks   : {args.potong_teks} karakter/situs")
     print(f"File Output   : {path_out}\n")
 
     client = genai.Client(api_key=api_key)
@@ -238,24 +432,42 @@ def main() -> None:
     peta_domain = {item["id_situs"]: item["domain"] for item in daftar_situs}
 
     total_tersimpan = 0
-    with path_out.open("w", encoding="utf-8") as fout:
+    total_batch_gagal = 0
+    mulai_sesi = time.perf_counter()
+    mode_buka = "a" if args.lanjutkan else "w"
+
+    with path_out.open(mode_buka, encoding="utf-8") as fout:
         for i in range(0, len(daftar_situs), args.ukuran_batch):
             batch = daftar_situs[i : i + args.ukuran_batch]
             nomor_batch = (i // args.ukuran_batch) + 1
-            print(f"[Batch {nomor_batch}] Mengirim {len(batch)} situs ke {args.model}...")
+            id_valid_batch = {item["id_situs"] for item in batch}
+            print(f"[Batch {nomor_batch}/{total_batch}] Mengirim {len(batch)} situs ke {args.model}...")
 
-            hasil_batch, latensi_ms, t_in, t_out = analisis_satu_batch(
-                client=client,
-                nama_model=args.model,
-                batch_items=batch,
-                sertakan_metadata=not args.tanpa_metadata,
-            )
+            try:
+                hasil_batch, latensi_ms, t_in, t_out = analisis_satu_batch(
+                    client=client,
+                    nama_model=args.model,
+                    batch_items=batch,
+                    sertakan_metadata=not args.tanpa_metadata,
+                    potong_teks=args.potong_teks,
+                )
+            except Exception as err:  # noqa: BLE001
+                total_batch_gagal += 1
+                print(f"  [GAGAL BATCH {nomor_batch}] Dilewati setelah 4 percobaan: {str(err)[:180]}")
+                if i + args.ukuran_batch < len(daftar_situs):
+                    time.sleep(10)
+                continue
 
             waktu_skrg = datetime.now(timezone.utc).isoformat()
             bagi_in = (t_in // len(batch)) if t_in is not None and len(batch) > 0 else None
             bagi_out = (t_out // len(batch)) if t_out is not None and len(batch) > 0 else None
 
+            tercatat_batch: set[int] = set()
+            ringkas_kat: dict[str, int] = defaultdict(int)
             for item_hasil in hasil_batch.hasil:
+                if item_hasil.id_situs not in id_valid_batch or item_hasil.id_situs in tercatat_batch:
+                    continue
+                tercatat_batch.add(item_hasil.id_situs)
                 rekaman = {
                     "id_situs": item_hasil.id_situs,
                     "id_konten": peta_konten.get(item_hasil.id_situs),
@@ -270,19 +482,23 @@ def main() -> None:
                 }
                 fout.write(json.dumps(rekaman, ensure_ascii=False) + "\n")
                 total_tersimpan += 1
-                print(
-                    f"  -> [{item_hasil.id_situs}] {rekaman['domain']:22s} | "
-                    f"{item_hasil.kode_kategori:14s} | {item_hasil.status_legalitas:11s} | "
-                    f"risiko={item_hasil.skor_risiko:3d} | yakin={item_hasil.tingkat_keyakinan:.2f}"
-                )
+                ringkas_kat[item_hasil.kode_kategori] += 1
 
             fout.flush()
-            print(f"  (Latensi batch: {latensi_ms} ms | Token in/out: {t_in}/{t_out})")
+            kat_str = ", ".join(f"{k}:{v}" for k, v in sorted(ringkas_kat.items()))
+            print(
+                f"  -> OK {len(tercatat_batch)}/{len(batch)} situs | {latensi_ms} ms | "
+                f"in/out={t_in}/{t_out} | total={total_tersimpan} | [{kat_str}]"
+            )
 
             if i + args.ukuran_batch < len(daftar_situs) and args.jeda_detik > 0:
                 time.sleep(args.jeda_detik)
 
-    print(f"\nSelesai! {total_tersimpan} hasil klasifikasi tersimpan ke: {path_out}")
+    durasi = int(time.perf_counter() - mulai_sesi)
+    print(
+        f"\nSelesai dalam {durasi}s! {total_tersimpan} hasil klasifikasi tersimpan ke: {path_out} "
+        f"(batch gagal: {total_batch_gagal})"
+    )
 
 
 if __name__ == "__main__":
