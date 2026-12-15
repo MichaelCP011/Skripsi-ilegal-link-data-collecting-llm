@@ -130,105 +130,94 @@ export default function VisualisasiData({
 
   const kartuImputasi = [
     {
-      judul: "Deskripsi Meta Kosong",
+      judul: "Meta Kosong",
       jumlah: imp.meta_kosong,
       persen: imp.total_mart > 0 ? ((imp.meta_kosong / imp.total_mart) * 100).toFixed(1) : "0",
-      ket: "Situs aktif yang tag meta description-nya kosong — kandidat ringkasan otomatis LLM.",
+      ket: "Kandidat ringkasan otomatis LLM.",
       filter: "meta_kosong",
     },
     {
-      judul: "Label Awal tidak_diketahui",
+      judul: "Tanpa Label Awal",
       jumlah: imp.label_tidak_diketahui,
       persen: imp.total_mart > 0 ? ((imp.label_tidak_diketahui / imp.total_mart) * 100).toFixed(1) : "0",
-      ket: "Tautan dari YouTube dan ekspansi halaman keluar yang belum memiliki kategori sumber.",
+      ket: "Dari YouTube & ekspansi tautan.",
       filter: "label_kosong",
     },
     {
-      judul: "Teks Singkat (20–49 Kata)",
+      judul: "Teks Singkat",
       jumlah: imp.teks_singkat,
       persen: imp.total_mart > 0 ? ((imp.teks_singkat / imp.total_mart) * 100).toFixed(1) : "0",
-      ket: "Halaman dengan informasi teks terbatas — kandidat pengayaan fitur dan metadata.",
+      ket: "Konten 20–49 kata.",
       filter: "teks_singkat",
     },
   ];
 
   return (
-    <div className="space-y-10">
-      {/* Header Editorial */}
+    <div className="space-y-12">
+      {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DEDCD1] pb-5">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5E5D59]">
-            Analitik Big Data &amp; 30% Data Mart Bersih
-          </p>
-          <h2 className="font-serif-editorial mt-1 text-[34px] font-normal leading-[1.12] tracking-[-0.02em] text-[#141413]">
-            Visualisasi persebaran database &amp; hasil klasifikasi
-          </h2>
-        </div>
+        <h2 className="font-serif-editorial text-[32px] font-normal leading-[1.12] tracking-[-0.02em] text-[#141413]">
+          Visualisasi
+        </h2>
         <button
           type="button"
           onClick={onRefresh}
           className="btn-secondary inline-flex items-center gap-1.5"
         >
           <RefreshCw className={`size-3.5 ${memuat ? "animate-spin" : ""}`} strokeWidth={1.75} />
-          <span>Segarkan Angka Live</span>
+          <span>Segarkan</span>
         </button>
       </div>
 
-      {/* Baris KPI Tonal (tanpa garis warna tebal di kiri, tanpa shadow berat) */}
+      {/* Ringkasan KPI */}
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="editorial-card p-5">
-          <p className="text-xs font-medium text-[#5E5D59]">Total Rekaman Big Data</p>
+          <p className="text-xs font-medium text-[#5E5D59]">Total Crawl</p>
           <p className="font-serif-editorial mt-2 text-4xl font-normal tabular-nums text-[#141413]">
             {formatAngka(r.total_mentah)}
           </p>
           <p className="mt-2 font-mono text-xs text-[#5E5D59]">
-            {formatAngka(r.total_situs_unik)} situs unik · {r.ukuran_db}
+            {formatAngka(r.total_situs_unik)} unik · {r.ukuran_db}
           </p>
         </div>
 
         <div className="editorial-card-elevated p-5">
-          <p className="text-xs font-medium text-[#4E6136]">Data Mart Bersih (≥20 Kata)</p>
+          <p className="text-xs font-medium text-[#4E6136]">Data Mart Bersih</p>
           <p className="font-serif-editorial mt-2 text-4xl font-normal tabular-nums text-[#788C5D]">
             {formatAngka(r.total_mart_bersih)}
           </p>
           <p className="mt-2 font-mono text-xs text-[#5E5D59]">
-            {persenBersih}% dari total · rata {imp.rata_rata_kata} kata
+            {persenBersih}% · rata {imp.rata_rata_kata} kata
           </p>
         </div>
 
         <div className="editorial-card p-5">
-          <p className="text-xs font-medium text-[#5E5D59]">Konten Unik SHA-256</p>
+          <p className="text-xs font-medium text-[#5E5D59]">Konten Unik</p>
           <p className="font-serif-editorial mt-2 text-4xl font-normal tabular-nums text-[#141413]">
             {formatAngka(r.mart_konten_unik)}
           </p>
           <p className="mt-2 font-mono text-xs text-[#5E5D59]">
-            {persenUnikMart}% unik ({formatAngka(imp.konten_duplikat)} kloning)
+            {persenUnikMart}% SHA-256
           </p>
         </div>
 
         <div className="editorial-card-elevated p-5">
-          <p className="text-xs font-medium text-[#C6613F]">Terklasifikasi LLM</p>
+          <p className="text-xs font-medium text-[#C6613F]">Hasil LLM</p>
           <p className="font-serif-editorial mt-2 text-4xl font-normal tabular-nums text-[#D97757]">
             {formatAngka(r.total_dianalisis_llm)}
           </p>
           <p className="mt-2 font-mono text-xs text-[#5E5D59]">
-            fakta_hasil_analisis_llm
+            Gemini API
           </p>
         </div>
       </div>
 
-      {/* Split Asimetris 5/7: Corong Penyaringan & Status Crawl */}
+      {/* Corong & Status Crawl */}
       <div className="grid gap-6 lg:grid-cols-12">
         <section className="editorial-card-elevated p-6 lg:col-span-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5E5D59]">
-            Tahap 1 ke Tahap 3
-          </p>
-          <h3 className="font-serif-editorial mt-1 text-2xl font-normal text-[#141413]">
-            Corong penyaringan data
+          <h3 className="font-serif-editorial text-2xl font-normal text-[#141413]">
+            Corong Penyaringan
           </h3>
-          <p className="mt-1 text-xs leading-relaxed text-[#5E5D59]">
-            Penyusutan dari 107 ribu rekaman mentah hingga ~30% data aktif siap pemodelan.
-          </p>
           <div className="mt-5 space-y-3.5">
             {data.corong.map((c, idx) => {
               const pct = r.total_mentah > 0 ? Math.max(2, (c.jumlah / r.total_mentah) * 100) : 0;
@@ -262,15 +251,9 @@ export default function VisualisasiData({
         </section>
 
         <section className="editorial-card-elevated p-6 lg:col-span-7">
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5E5D59]">
-            Audit Ketersediaan Halaman
-          </p>
-          <h3 className="font-serif-editorial mt-1 text-2xl font-normal text-[#141413]">
-            Sebaran status crawl pada 107.830 rekaman
+          <h3 className="font-serif-editorial text-2xl font-normal text-[#141413]">
+            Status Crawl
           </h3>
-          <p className="mt-1 text-xs text-[#5E5D59]">
-            Menunjukkan mengapa sekitar 70% tautan dari daftar ilegal sudah mati, diblokir, atau timeout.
-          </p>
           <div className="mt-5 h-[250px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -304,18 +287,11 @@ export default function VisualisasiData({
         </section>
       </div>
 
-      {/* Persebaran 31.955 Data Bersih per Kategori Awal */}
+      {/* Persebaran Data Mart */}
       <section className="editorial-card-elevated p-6 sm:p-7">
-        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5E5D59]">
-          Dasar Proportional Stratified Sampling
-        </p>
-        <h3 className="font-serif-editorial mt-1 text-2xl font-normal text-[#141413]">
-          Persebaran 31.955 data bersih per kategori awal
+        <h3 className="font-serif-editorial text-2xl font-normal text-[#141413]">
+          Kategori Data Mart
         </h3>
-        <p className="mt-1 max-w-[66ch] text-xs leading-relaxed text-[#5E5D59]">
-          Perbandingan total situs aktif, konten unik SHA-256, dan situs berbahasa Indonesia di
-          dalam <code className="font-mono text-[#141413]">mart_situs_siap_model</code>.
-        </p>
         <div className="mt-5 h-[310px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartKategoriMart} margin={{ top: 8, right: 20, left: 4, bottom: 8 }}>
@@ -332,13 +308,10 @@ export default function VisualisasiData({
         </div>
       </section>
 
-      {/* Audit Kandidat Data Imputation (Soft Oat Band) */}
+      {/* Imputasi Data */}
       <section className="editorial-card p-6 sm:p-7">
-        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#8E6521]">
-          Rencana Tahap Berikutnya · Data Imputation LLM
-        </p>
-        <h3 className="font-serif-editorial mt-1 text-2xl font-normal text-[#141413]">
-          Bagian data bersih yang masih kosong atau belum kaya
+        <h3 className="font-serif-editorial text-2xl font-normal text-[#141413]">
+          Kandidat Imputasi Data
         </h3>
 
         <div className="mt-5 grid gap-5 md:grid-cols-3">
@@ -364,7 +337,7 @@ export default function VisualisasiData({
                 onClick={() => onBukaFilterDb({ tabel: "mart", imputasi: k.filter })}
                 className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#D97757] hover:text-[#C6613F]"
               >
-                <span>Inspeksi baris di database</span>
+                <span>Lihat baris</span>
                 <ArrowRight className="size-3.5" strokeWidth={1.75} aria-hidden />
               </button>
             </div>
@@ -449,23 +422,21 @@ export default function VisualisasiData({
         </section>
       </div>
 
-      {/* Hasil Klasifikasi LLM & Histogram Risiko (Pita Gelap Kontras!) */}
+      {/* Hasil Klasifikasi LLM & Skor Risiko */}
       <section className="dark-showcase-band px-6 py-9 sm:px-9">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-[#353431] pb-4">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.08em] text-[#A8A69E]">
-              Hasil Pemodelan Semantik (Live PostgreSQL)
-            </p>
-            <h3 className="font-serif-editorial mt-1 text-[30px] font-normal leading-tight text-[#FAF9F5]">
-              Distribusi 9 kategori &amp; skor risiko pada {formatAngka(r.total_dianalisis_llm)} situs
-            </h3>
-          </div>
+          <h3 className="font-serif-editorial text-[28px] font-normal leading-tight text-[#FAF9F5]">
+            Hasil Klasifikasi LLM
+          </h3>
+          <span className="font-mono text-xs text-[#A8A69E] tabular-nums">
+            {formatAngka(r.total_dianalisis_llm)} situs
+          </span>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="dark-panel p-5 lg:col-span-7">
             <p className="text-xs font-medium text-[#A8A69E]">
-              Jumlah Situs per Kategori Putusan Gemini
+              Distribusi Kategori
             </p>
             <div className="mt-4 h-[290px] w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -507,7 +478,7 @@ export default function VisualisasiData({
 
           <div className="dark-panel p-5 lg:col-span-5">
             <p className="text-xs font-medium text-[#A8A69E]">
-              Sebaran Skor Risiko (0–100)
+              Skor Risiko
             </p>
             <div className="mt-4 h-[290px] w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -542,15 +513,12 @@ export default function VisualisasiData({
         </div>
       </section>
 
-      {/* Tabel Hairline Pergeseran Label (Kategori Awal -> Putusan LLM) */}
+      {/* Pergeseran Label */}
       {data.pergeseran_label.length > 0 && (
         <section>
           <div className="mb-4 border-b border-[#DEDCD1] pb-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5E5D59]">
-              Bukti Kontribusi Analisis Semantik
-            </p>
-            <h3 className="font-serif-editorial mt-1 text-2xl font-normal text-[#141413]">
-              Pergeseran label awal sumber menuju putusan akhir LLM
+            <h3 className="font-serif-editorial text-2xl font-normal text-[#141413]">
+              Pergeseran Label
             </h3>
           </div>
           <div

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowRight } from "lucide-react";
 import AlurInteraktif from "./AlurInteraktif";
 import EksplorasiDatabase, { type FilterAwalDb } from "./EksplorasiDatabase";
 import VisualisasiData, { type DataStatistik } from "./VisualisasiData";
@@ -12,7 +11,7 @@ type HalamanAktif = "alur" | "database" | "visualisasi";
 
 function BrandMark() {
   return (
-    <svg width="24" height="24" viewBox="-27 -27 54 54" aria-hidden>
+    <svg width="22" height="22" viewBox="-27 -27 54 54" aria-hidden>
       {[0, 90, 180, 270].map((turn, i) => (
         <path
           key={turn}
@@ -56,14 +55,13 @@ export default function PortalSkripsi() {
   const terhubungDb = statistik?.koneksi_db?.terhubung ?? false;
 
   const menuNav: { id: HalamanAktif; label: string }[] = [
-    { id: "alur", label: "Alur & Sistem" },
-    { id: "database", label: "Eksplorasi Database" },
-    { id: "visualisasi", label: "Visualisasi Data" },
+    { id: "alur", label: "Analisis" },
+    { id: "database", label: "Database" },
+    { id: "visualisasi", label: "Visualisasi" },
   ];
 
   return (
     <div className="flex min-h-screen flex-col bg-[#FAF9F5] text-[#141413]">
-      {/* Top Nav (DESIGN-CLAUDE.md: tinggi 64px, sticky, rgba(250,249,245,0.92), 1px solid #DEDCD1) */}
       <header className="top-nav sticky top-0 z-40">
         <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
           <button
@@ -73,11 +71,11 @@ export default function PortalSkripsi() {
           >
             <BrandMark />
             <span className="font-serif-editorial text-xl font-medium tracking-[-0.02em] text-[#141413]">
-              Arsip Situs Ilegal
+              Arsip Situs
             </span>
           </button>
 
-          <nav aria-label="Navigasi utama" className="flex h-full items-center gap-1 sm:gap-2">
+          <nav aria-label="Navigasi utama" className="flex h-full items-center gap-1 sm:gap-3">
             {menuNav.map((m) => {
               const aktif = halaman === m.id;
               return (
@@ -98,28 +96,19 @@ export default function PortalSkripsi() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center md:flex">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0EEE6] px-3 py-1 font-mono text-[11px] text-[#30302E]">
               <span
                 className={`size-2 rounded-full ${
                   terhubungDb ? "bg-[#788C5D]" : "bg-[#D4A259]"
                 }`}
               />
-              {terhubungDb ? "PostgreSQL Live" : "Snapshot"}
+              {terhubungDb ? "Live" : "Snapshot"}
             </span>
-            <button
-              type="button"
-              onClick={() => setHalaman("alur")}
-              className="btn-primary inline-flex items-center gap-1.5 py-2 text-xs"
-            >
-              <span>Uji URL</span>
-              <ArrowRight className="size-3.5" strokeWidth={1.75} aria-hidden />
-            </button>
           </div>
         </div>
       </header>
 
-      {/* Konten Utama (maks 1180px) */}
       <main className="mx-auto w-full max-w-[1180px] flex-1 px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
         <AnimatePresence mode="wait">
           <motion.div
@@ -134,7 +123,6 @@ export default function PortalSkripsi() {
                 totalCrawl={statistik?.ringkasan.total_mentah ?? 107830}
                 totalMartBersih={statistik?.ringkasan.total_mart_bersih ?? 31955}
                 totalLlm={statistik?.ringkasan.total_dianalisis_llm ?? 1010}
-                riwayat={statistik?.riwayat_web_live || []}
                 onSelesaiAnalisis={() => {
                   muatStatistik();
                   setSinyalRefresh((n) => n + 1);
@@ -167,22 +155,19 @@ export default function PortalSkripsi() {
         </AnimatePresence>
       </main>
 
-      {/* Editorial Dark Footer (#141413 — DESIGN-CLAUDE.md) */}
-      <footer className="mt-16 border-t border-[#353431] bg-[#141413] text-[#A8A69E]">
-        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-5 py-8 text-xs sm:px-8 lg:px-10">
+      <footer className="mt-20 border-t border-[#353431] bg-[#141413] text-[#A8A69E]">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-5 py-7 text-xs sm:px-8 lg:px-10">
           <div className="flex items-center gap-2.5">
             <BrandMark />
             <span className="font-serif-editorial text-base text-[#FAF9F5]">
-              Arsip Situs Ilegal
+              Arsip Situs
             </span>
-            <span className="text-[#78766E]">·</span>
-            <span>Skripsi Big Data Warehouse &amp; Klasifikasi LLM</span>
           </div>
           {statistik && (
             <p className="font-mono text-[11px] tabular-nums text-[#A8A69E]">
               {formatAngka(statistik.ringkasan.total_mentah)} crawl ·{" "}
-              {formatAngka(statistik.ringkasan.total_mart_bersih)} mart bersih ·{" "}
-              {formatAngka(statistik.ringkasan.total_dianalisis_llm)} analisis LLM
+              {formatAngka(statistik.ringkasan.total_mart_bersih)} bersih ·{" "}
+              {formatAngka(statistik.ringkasan.total_dianalisis_llm)} LLM
             </p>
           )}
         </div>

@@ -59,16 +59,16 @@ const DAFTAR_NODE: readonly DefinisiNode[] = [
   {
     id: "input",
     nomor: "01",
-    judul: "Input URL Target",
-    sub: "Validasi & anti-SSRF",
+    judul: "Input URL",
+    sub: "Validasi tautan",
     ikon: Link2,
     desktopGridClass: "md:col-start-1 md:row-start-1",
   },
   {
     id: "crawl",
     nomor: "02",
-    judul: "Crawler & Scanner",
-    sub: "HTTP GET, IP, SSL, redirect",
+    judul: "Crawler",
+    sub: "HTTP, IP & SSL",
     ikon: Globe,
     desktopGridClass: "md:col-start-3 md:row-start-1",
   },
@@ -76,31 +76,31 @@ const DAFTAR_NODE: readonly DefinisiNode[] = [
     id: "storage",
     nomor: "03",
     judul: "Data Warehouse",
-    sub: "ETL, SHA-256 & PostgreSQL",
+    sub: "Simpan PostgreSQL",
     ikon: Database,
     desktopGridClass: "md:col-start-5 md:row-start-1",
   },
   {
     id: "collecting",
     nomor: "04",
-    judul: "Hasil Collecting",
-    sub: "Teks bersih & info teknis",
+    judul: "Data Collecting",
+    sub: "Ekstraksi teks",
     ikon: FileSearch,
     desktopGridClass: "md:col-start-5 md:row-start-3",
   },
   {
     id: "llm",
     nomor: "05",
-    judul: "Pemodelan LLM",
-    sub: "Klasifikasi Gemini API",
+    judul: "Model LLM",
+    sub: "Gemini API",
     ikon: Cpu,
     desktopGridClass: "md:col-start-3 md:row-start-3",
   },
   {
     id: "output",
     nomor: "06",
-    judul: "Output & Tabel Fakta",
-    sub: "Skor risiko & simpan JSONB",
+    judul: "Output",
+    sub: "Skor & JSONB",
     ikon: Activity,
     desktopGridClass: "md:col-start-1 md:row-start-3",
   },
@@ -321,20 +321,12 @@ export default function PipelineGraph({
   ];
 
   return (
-    <section
-      aria-label="Grafik alur kerja pipeline real-time"
-      className="editorial-card relative overflow-hidden p-5 sm:p-7"
-    >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5E5D59]">
-            Alur Eksekusi Langsung (Workflow Graph)
-          </p>
-          <p className="mt-0.5 text-sm text-[#30302E]">
-            Alur berurutan dari Tahap 01 → 03, turun lurus ke Tahap 04, lalu lanjut ke kiri hingga Tahap 06 dan tersimpan balik ke PostgreSQL.
-          </p>
-        </div>
-        <div className="flex items-center gap-3 font-mono text-[11px] text-[#5E5D59]">
+    <section aria-label="Alur Eksekusi" className="w-full">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+        <h2 className="font-serif-editorial text-[28px] font-normal leading-[1.15] tracking-[-0.02em] text-[#141413] sm:text-[32px]">
+          Alur Eksekusi
+        </h2>
+        <div className="flex items-center gap-4 font-mono text-[11px] text-[#5E5D59]">
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-[#D97757]" /> Berjalan
           </span>
@@ -348,6 +340,7 @@ export default function PipelineGraph({
       </div>
 
       {/* Desktop: Serpentine 5-kolom x 3-baris | Mobile: Tumpukan vertikal 01 -> 06 */}
+      <div className="editorial-card relative p-5 sm:p-8">
       <div className="relative grid grid-cols-1 gap-0 md:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)_44px_minmax(0,1fr)] md:grid-rows-[auto_64px_auto]">
         {/* Konektor Desktop Horizontal Baris Atas: 01 -> 02 -> 03 */}
         <HorizontalConnector
@@ -424,7 +417,7 @@ export default function PipelineGraph({
               )}
             >
               <RotateCcw className="size-2.5" strokeWidth={1.8} />
-              Simpan balik JSONB ke Data Warehouse
+              Simpan balik ke PostgreSQL
             </span>
           </div>
         </div>
@@ -538,6 +531,7 @@ export default function PipelineGraph({
             </div>
           );
         })}
+      </div>
       </div>
     </section>
   );

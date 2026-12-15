@@ -181,16 +181,11 @@ export default function EksplorasiDatabase({ filterAwal, sinyalRefresh }: Props)
 
   return (
     <div className="space-y-6">
-      {/* Header Editorial */}
+      {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DEDCD1] pb-5">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5E5D59]">
-            Basis Data PostgreSQL 16 · Star Schema &amp; Data Mart
-          </p>
-          <h2 className="font-serif-editorial mt-1 text-[34px] font-normal leading-[1.12] tracking-[-0.02em] text-[#141413]">
-            Eksplorasi isi database penelitian
-          </h2>
-        </div>
+        <h2 className="font-serif-editorial text-[32px] font-normal leading-[1.12] tracking-[-0.02em] text-[#141413]">
+          Database
+        </h2>
 
         <div className="flex items-center gap-2">
           <button
@@ -203,18 +198,18 @@ export default function EksplorasiDatabase({ filterAwal, sinyalRefresh }: Props)
           </button>
           <a href={urlEksporCsv()} className="btn-primary inline-flex items-center gap-1.5">
             <Download className="size-3.5" strokeWidth={1.75} />
-            <span>Unduh CSV</span>
+            <span>CSV</span>
           </a>
         </div>
       </div>
 
-      {/* Pilihan Tabel (oat-pill) & Panel Filter */}
+      {/* Pilihan Tabel & Filter */}
       <section className="editorial-card p-5">
         <div className="flex flex-wrap gap-2 border-b border-[#DEDCD1] pb-4">
           {[
-            { id: "llm" as const, label: "Hasil Klasifikasi LLM (fakta_hasil_analisis_llm)" },
-            { id: "mart" as const, label: "Data Mart Bersih (mart_situs_siap_model)" },
-            { id: "web_live" as const, label: "Input Uji Web Langsung" },
+            { id: "llm" as const, label: "Hasil LLM" },
+            { id: "mart" as const, label: "Data Mart" },
+            { id: "web_live" as const, label: "Uji Web" },
           ].map((item) => (
             <button
               key={item.id}

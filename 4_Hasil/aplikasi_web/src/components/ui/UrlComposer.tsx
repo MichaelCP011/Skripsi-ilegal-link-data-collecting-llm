@@ -29,7 +29,7 @@ const MODEL_AWAL: ModelKlasifikasi[] = [
   {
     id: "gemini-3.5-flash-lite",
     nama: "Gemini 3.5 Flash Lite",
-    sub: "Utama · Structured JSON",
+    sub: "Utama · JSON 9 Kategori",
     kuota: "500 RPD",
     tersedia: true,
     favorit: true,
@@ -37,15 +37,15 @@ const MODEL_AWAL: ModelKlasifikasi[] = [
   {
     id: "gemini-3.1-flash-lite",
     nama: "Gemini 3.1 Flash Lite",
-    sub: "Alternatif · Structured JSON",
+    sub: "Alternatif · JSON 9 Kategori",
     kuota: "500 RPD",
     tersedia: true,
     favorit: true,
   },
   {
     id: "svm-tfidf",
-    nama: "SVM + TF-IDF Baseline",
-    sub: "Tahap ML Tradisional Berikutnya",
+    nama: "SVM + TF-IDF",
+    sub: "Baseline ML Tradisional",
     kuota: "Segera",
     tersedia: false,
     favorit: false,
@@ -56,12 +56,12 @@ const OPSI_MODE: { id: ModeAnalisis; label: string; ket: string }[] = [
   {
     id: "penuh",
     label: "Analisis Penuh",
-    ket: "Konten bersih + metadata URL, TLD & SSL",
+    ket: "Teks + URL, TLD & SSL",
   },
   {
     id: "tanpa_metadata",
     label: "Tanpa Metadata",
-    ket: "Uji banding BAB IV (teks halaman saja)",
+    ket: "Teks halaman saja",
   },
 ];
 
@@ -161,21 +161,6 @@ export default function UrlComposer({ sedangJalan, onSubmit }: Props) {
 
   return (
     <div ref={containerRef} className="w-full">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5E5D59]">
-            Pengujian Pipeline Langsung · 1 Panggilan API Asli
-          </p>
-          <h2 className="font-serif-editorial mt-1 text-[28px] font-normal leading-[1.15] tracking-[-0.02em] text-[#141413] sm:text-[32px]">
-            Tempel tautan situs untuk dianalisis
-          </h2>
-        </div>
-        <p id="composer-hint" className="text-xs text-[#5E5D59]">
-          Format <code className="rounded bg-[#E8E6DC] px-1.5 py-0.5 font-mono text-[11px] text-[#141413]">https://domain.com</code> · tersimpan asli ke PostgreSQL
-        </p>
-      </div>
-
-      {/* Kotak Composer Bergaya SEARCH-LINK.md + DESIGN-CLAUDE.md */}
       <form onSubmit={handleSubmit} className="prompt-input relative p-4 sm:p-5">
         <div>
           <label htmlFor="url-composer-field" className="sr-only">
@@ -187,21 +172,20 @@ export default function UrlComposer({ sedangJalan, onSubmit }: Props) {
             required
             value={urlInput}
             onChange={(e) => setUrlInput(e.target.value)}
-            placeholder="Tempel tautan situs di sini (misal https://www.kompas.com)..."
-            aria-describedby="composer-hint"
+            placeholder="Tempel tautan situs (misal https://www.kompas.com)..."
             disabled={sedangJalan}
             className="url-field w-full bg-transparent font-mono text-[15px] text-[#141413] placeholder:font-sans placeholder:text-[#87867F] focus:outline-none disabled:opacity-60"
           />
           <div className="field-error-msg mt-1.5 items-center gap-1.5 text-xs font-medium text-[#B84A39]">
             <AlertCircle className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
-            <span>Masukkan alamat lengkap diawali https:// atau http://</span>
+            <span>Awali tautan dengan https:// atau http://</span>
           </div>
         </div>
 
-        {/* Baris Kontrol Bawah (Mode Selector + Model Selector + Submit Terracotta) */}
+        {/* Baris Kontrol Bawah */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#ECEAE1] pt-3.5">
           <div className="flex flex-wrap items-center gap-2">
-            {/* 1. Pemilih Mode (Analisis Penuh vs Tanpa Metadata) */}
+            {/* Pemilih Mode */}
             <div className="relative">
               <button
                 type="button"
@@ -221,11 +205,8 @@ export default function UrlComposer({ sedangJalan, onSubmit }: Props) {
               {modeOpen && (
                 <div
                   role="menu"
-                  className="absolute bottom-[calc(100%+8px)] left-0 z-40 w-64 rounded-xl border border-[#C2C0B6] bg-[#FFFFFF] p-1.5 shadow-[0_12px_32px_rgba(20,20,19,0.1)]"
+                  className="absolute top-[calc(100%+8px)] left-0 z-40 w-56 rounded-xl border border-[#C2C0B6] bg-[#FFFFFF] p-1.5 shadow-[0_12px_32px_rgba(20,20,19,0.1)]"
                 >
-                  <p className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5E5D59]">
-                    Mode Pengujian
-                  </p>
                   {OPSI_MODE.map((item) => (
                     <button
                       key={item.id}
@@ -252,7 +233,7 @@ export default function UrlComposer({ sedangJalan, onSubmit }: Props) {
               )}
             </div>
 
-            {/* 2. Pemilih Model (Gemini 3.5, Gemini 3.1, SVM Baseline) */}
+            {/* Pemilih Model */}
             <div className="relative">
               <button
                 type="button"
@@ -272,9 +253,8 @@ export default function UrlComposer({ sedangJalan, onSubmit }: Props) {
               {modelOpen && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="absolute bottom-[calc(100%+8px)] left-0 z-40 w-[300px] rounded-xl border border-[#C2C0B6] bg-[#FFFFFF] p-2 shadow-[0_12px_32px_rgba(20,20,19,0.11)]"
+                  className="absolute top-[calc(100%+8px)] left-0 z-40 w-[290px] rounded-xl border border-[#C2C0B6] bg-[#FFFFFF] p-2 shadow-[0_12px_32px_rgba(20,20,19,0.11)]"
                 >
-                  {/* Pencarian Model */}
                   <div className="relative mb-2">
                     <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[#87867F]" />
                     <input
@@ -282,12 +262,11 @@ export default function UrlComposer({ sedangJalan, onSubmit }: Props) {
                       value={cariModel}
                       onChange={(e) => setCariModel(e.target.value)}
                       placeholder="Cari model..."
-                      aria-label="Cari model klasifikasi"
+                      aria-label="Cari model"
                       className="w-full rounded-lg border border-[#DEDCD1] bg-[#FAF9F5] py-1.5 pl-8 pr-2.5 text-xs text-[#141413] placeholder:text-[#87867F] focus:border-[#D97757] focus:outline-none"
                     />
                   </div>
 
-                  {/* Segmented Filter Favorit / Semua */}
                   <div className="mb-2 flex rounded-full border border-[#DEDCD1] bg-[#F5F4EF] p-0.5">
                     <button
                       type="button"
@@ -315,7 +294,6 @@ export default function UrlComposer({ sedangJalan, onSubmit }: Props) {
                     </button>
                   </div>
 
-                  {/* Daftar Model */}
                   <div className="space-y-1">
                     {daftarModelTampil.map((m) => (
                       <div
@@ -336,7 +314,7 @@ export default function UrlComposer({ sedangJalan, onSubmit }: Props) {
                         <div className="flex min-w-0 items-center gap-2">
                           <button
                             type="button"
-                            aria-label={`Tandai favorit ${m.nama}`}
+                            aria-label={`Favorit ${m.nama}`}
                             onClick={(e) => toggleFavorit(e, m.id)}
                             className="shrink-0 p-0.5 text-[#87867F] hover:text-[#D4A259]"
                           >
@@ -376,36 +354,29 @@ export default function UrlComposer({ sedangJalan, onSubmit }: Props) {
             </div>
           </div>
 
-          {/* Kanan: Tombol Kirim Terracotta (btn-clay) */}
-          <div className="flex items-center gap-2">
-            <span className="hidden font-mono text-[11px] text-[#87867F] sm:inline">
-              Enter ↵
-            </span>
-            <button
-              type="submit"
-              disabled={sedangJalan || !urlInput.trim()}
-              aria-label="Jalankan pipeline analisis"
-              className="btn-clay inline-flex h-9 items-center gap-2 px-4"
-            >
-              {sedangJalan ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                  <span>Memproses</span>
-                </>
-              ) : (
-                <>
-                  <span>Analisis URL</span>
-                  <ArrowUp className="size-4" strokeWidth={1.75} aria-hidden />
-                </>
-              )}
-            </button>
-          </div>
+          <button
+            type="submit"
+            disabled={sedangJalan || !urlInput.trim()}
+            aria-label="Periksa URL"
+            className="btn-clay inline-flex h-9 items-center gap-1.5 px-4"
+          >
+            {sedangJalan ? (
+              <>
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+                <span>Memproses</span>
+              </>
+            ) : (
+              <>
+                <span>Periksa</span>
+                <ArrowUp className="size-4" strokeWidth={1.75} aria-hidden />
+              </>
+            )}
+          </button>
         </div>
       </form>
 
-      {/* Contoh Uji Cepat (oat-pill) */}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="text-xs text-[#5E5D59]">Contoh uji cepat:</span>
+      {/* Pil Uji Cepat — bersih tanpa label teks panjang */}
+      <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
         {CONTOH_CEPAT.map((c) => (
           <button
             key={c.url}

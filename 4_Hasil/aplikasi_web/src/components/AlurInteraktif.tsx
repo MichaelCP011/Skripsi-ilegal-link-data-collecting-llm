@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion } from "motion/react";
+import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   AlertCircle,
   ArrowRight,
@@ -16,13 +16,7 @@ import PipelineGraph, {
   type MetrikPipelineNodes,
   type StatePipelineNodes,
 } from "@/components/ui/PipelineGraph";
-import {
-  formatAngka,
-  formatWaktuSingkat,
-  gayaBadgeKeamanan,
-  gayaBadgeLegalitas,
-  labelKategori,
-} from "@/lib/format";
+import { formatAngka, labelKategori } from "@/lib/format";
 
 interface CrawlData {
   url_awal: string;
@@ -98,7 +92,6 @@ interface Props {
   totalCrawl: number;
   totalMartBersih: number;
   totalLlm: number;
-  riwayat: RiwayatWebItem[];
   onSelesaiAnalisis: () => void;
   onBukaDatabaseWeb: () => void;
   onBukaVisualisasi: () => void;
@@ -108,13 +101,10 @@ export default function AlurInteraktif({
   totalCrawl,
   totalMartBersih,
   totalLlm,
-  riwayat,
   onSelesaiAnalisis,
   onBukaDatabaseWeb,
   onBukaVisualisasi,
 }: Props) {
-  const composerRef = useRef<HTMLDivElement>(null);
-
   const [sedangJalan, setSedangJalan] = useState(false);
   const [errorPesan, setErrorPesan] = useState<string | null>(null);
   const [tabGelap, setTabGelap] = useState<"putusan" | "collecting" | "json">("putusan");
@@ -181,7 +171,7 @@ export default function AlurInteraktif({
       }
 
       const reader = resp.body?.getReader();
-      if (!reader) throw new Error("Stream respons dari server tidak tersedia.");
+      if (!reader) throw new Error("Stream respons tidak tersedia.");
 
       const decoder = new TextDecoder();
       let buffer = "";
@@ -201,7 +191,7 @@ export default function AlurInteraktif({
 
           if (tahap === "crawl_mulai") {
             setNodeStatus((s) => ({ ...s, crawl: "berjalan" }));
-            tambahLog(String(ev.pesan || "Memulai crawling..."));
+            tambahLog(String(ev.pesan || "Crawling..."));
           } else if (tahap === "crawl_selesai") {
             const c = ev.crawl as CrawlData;
             setCrawlData(c);
@@ -212,11 +202,11 @@ export default function AlurInteraktif({
               crawlInfo: `HTTP ${c.status_http ?? "—"} · ${c.waktu_respon_ms} ms`,
             }));
             tambahLog(
-              `Crawling selesai: ${c.domain} (HTTP ${c.status_http ?? "—"}, IP ${c.ip_address ?? "—"}, ${c.jumlah_kata} kata)`
+              `Crawl OK: ${c.domain} (HTTP ${c.status_http ?? "—"}, ${c.jumlah_kata} kata)`
             );
           } else if (tahap === "storage_mulai") {
             setNodeStatus((s) => ({ ...s, storage: "berjalan" }));
-            tambahLog(String(ev.pesan || "Menyimpan ke PostgreSQL..."));
+            tambahLog("Menyimpan ke PostgreSQL...");
           } else if (tahap === "storage_selesai") {
             const st = ev.storage as StorageData;
             setStorageData(st);
@@ -224,12 +214,12 @@ export default function AlurInteraktif({
             setNodeMetrik((m) => ({
               ...m,
               storageInfo: st.tersimpan_db
-                ? `id_situs #${st.id_situs} · stg #${st.stg_id}`
-                : "Mode snapshot lokal",
+                ? `id_situs #${st.id_situs}`
+                : "Snapshot",
             }));
             tambahLog(
               st.tersimpan_db
-                ? `PostgreSQL OK -> stg_id=#${st.stg_id}, id_situs=#${st.id_situs}, id_konten=#${st.id_konten}`
+                ? `PostgreSQL OK (#${st.id_situs}, stg #${st.stg_id})`
                 : st.catatan
             );
           } else if (tahap === "collecting_siap") {
@@ -239,16 +229,16 @@ export default function AlurInteraktif({
               ...m,
               collectingInfo: rc
                 ? `${String(rc.bahasa || "—").toUpperCase()} · ${formatAngka(rc.jumlah_kata)} kata`
-                : "Konten siap",
+                : "Siap",
             }));
-            tambahLog("Ekstraksi Data Collecting selesai dan diteruskan ke model klasifikasi.");
+            tambahLog("Ekstraksi selesai.");
           } else if (tahap === "llm_mulai") {
             setNodeStatus((s) => ({ ...s, llm: "berjalan" }));
             setNodeMetrik((m) => ({
               ...m,
               llmInfo: String(ev.model || payload.model),
             }));
-            tambahLog(String(ev.pesan || "Memanggil Gemini API..."));
+            tambahLog(`Memanggil ${String(ev.model || payload.model)}...`);
           } else if (tahap === "llm_selesai") {
             const l = ev.llm as LlmData;
             const sl = ev.simpan_llm as SimpanLlmData;
@@ -257,17 +247,15 @@ export default function AlurInteraktif({
             setNodeStatus((s) => ({ ...s, llm: "selesai", output: "selesai" }));
             setNodeMetrik((m) => ({
               ...m,
-              llmInfo: `${l.nama_model} · ${l.latensi_ms} ms`,
-              outputInfo: `${labelKategori(l.hasil.kode_kategori)} · risiko ${l.hasil.skor_risiko}/100`,
+              llmInfo: `${l.latensi_ms} ms`,
+              outputInfo: `${labelKategori(l.hasil.kode_kategori)} · ${l.hasil.skor_risiko}/100`,
               umpanBalikAktif: sl.tersimpan_db,
             }));
             tambahLog(
-              `Klasifikasi selesai (${l.nama_model}, ${l.latensi_ms} ms): ${l.hasil.kode_kategori} · risiko ${l.hasil.skor_risiko}/100`
+              `Putusan (${l.latensi_ms} ms): ${l.hasil.kode_kategori} · risiko ${l.hasil.skor_risiko}/100`
             );
             if (sl.tersimpan_db && sl.id_analisis) {
-              tambahLog(
-                `Disimpan kembali ke fakta_hasil_analisis_llm (id_analisis=#${sl.id_analisis}).`
-              );
+              tambahLog(`Tersimpan di fakta_hasil_analisis_llm (#${sl.id_analisis}).`);
             }
           } else if (tahap === "selesai") {
             onSelesaiAnalisis();
@@ -287,43 +275,49 @@ export default function AlurInteraktif({
         }
       }
     } catch (err) {
-      setErrorPesan(err instanceof Error ? err.message : "Gagal menghubungi server analisis.");
+      setErrorPesan(err instanceof Error ? err.message : "Gagal menghubungi server.");
     } finally {
       setSedangJalan(false);
     }
   }
+
+  const tampilkanPanelHasil =
+    sedangJalan || logAktivitas.length > 0 || Boolean(crawlData) || Boolean(llmData);
 
   const risiko = llmData?.hasil.skor_risiko ?? 0;
   const warnaRisiko =
     risiko >= 70 ? "#B84A39" : risiko >= 35 ? "#D4A259" : "#788C5D";
 
   return (
-    <div className="space-y-12">
-      {/* Seksi 1: Editorial Hero + Tumpukan 3D Isometrik 5 Lapis (STACK.md) */}
-      <SystemStackHero
-        totalCrawl={totalCrawl}
-        totalMartBersih={totalMartBersih}
-        totalLlm={totalLlm}
-        onKlikUjiUrl={() =>
-          composerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
-        }
-        onKlikVisualisasi={onBukaVisualisasi}
-      />
+    <div>
+      {/* 1. HERO SEARCH ENGINE — Fokus utama langsung pada tempelan URL dengan ruang lega */}
+      <section className="mx-auto max-w-[740px] pt-10 pb-20 sm:pt-20 sm:pb-28">
+        <h1 className="font-serif-editorial text-center text-[36px] font-normal leading-[1.1] tracking-[-0.025em] text-[#141413] sm:text-[48px]">
+          Periksa keamanan situs
+        </h1>
 
-      {/* Seksi 2: Kotak Input URL Composer (SEARCH-LINK.md) + Grafik Alur Pipeline (PIPELINE.md) */}
-      <div ref={composerRef} className="scroll-mt-24 space-y-6">
-        <UrlComposer sedangJalan={sedangJalan} onSubmit={jalankanAlur} />
+        <div className="mt-8">
+          <UrlComposer sedangJalan={sedangJalan} onSubmit={jalankanAlur} />
+        </div>
 
         {errorPesan && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-xl border border-[#E8C5BE] bg-[#F9ECE9] px-4 py-3 text-sm text-[#9E3A2B]"
+            className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#E8C5BE] bg-[#F9ECE9] px-4 py-3 text-sm text-[#9E3A2B]"
           >
             <AlertCircle className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden />
             <span>{errorPesan}</span>
           </div>
         )}
 
+        <p className="mt-7 text-center font-mono text-[11px] tabular-nums text-[#87867F]">
+          {formatAngka(totalCrawl)} crawl · {formatAngka(totalMartBersih)} data bersih ·{" "}
+          {formatAngka(totalLlm)} analisis LLM
+        </p>
+      </section>
+
+      {/* 2. ALUR EKSEKUSI — Jarak lapang dari kotak search */}
+      <div className="border-t border-[#ECEAE1] py-20 sm:py-28">
         <PipelineGraph
           status={nodeStatus}
           metrik={nodeMetrik}
@@ -335,368 +329,269 @@ export default function AlurInteraktif({
             else setTabGelap("putusan");
           }}
         />
+
+        {/* Panel Hasil Langsung (Dark Showcase) — muncul bersih hanya saat ada eksekusi */}
+        <AnimatePresence>
+          {tampilkanPanelHasil && (
+            <motion.section
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="dark-showcase-band mt-10 px-6 py-8 sm:px-9 sm:py-10"
+            >
+              <div className="grid gap-8 lg:grid-cols-12">
+                {/* Kiri (5 kolom): Log & Bukti ID PostgreSQL */}
+                <div className="flex flex-col gap-5 lg:col-span-5">
+                  <div className="dark-panel p-4">
+                    <div className="mb-2.5 flex items-center justify-between border-b border-[#353431] pb-2">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#A8A69E]">
+                        Log Eksekusi
+                      </span>
+                      <span className="font-mono text-[11px] text-[#788C5D]">
+                        {sedangJalan ? "BERJALAN" : "SELESAI"}
+                      </span>
+                    </div>
+                    <div className="max-h-52 space-y-1.5 overflow-auto font-mono text-xs leading-relaxed text-[#D8D6CE]">
+                      {logAktivitas.map((line, i) => (
+                        <p key={i} className="break-words">
+                          {line}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+
+                  {storageData?.tersimpan_db && (
+                    <div className="dark-panel space-y-2 p-4 font-mono text-xs">
+                      <div className="flex justify-between text-[#A8A69E]">
+                        <span>stg_hasil_crawl</span>
+                        <span className="text-[#FAF9F5]">#{storageData.stg_id}</span>
+                      </div>
+                      <div className="flex justify-between text-[#A8A69E]">
+                        <span>dim_situs</span>
+                        <span className="text-[#FAF9F5]">#{storageData.id_situs}</span>
+                      </div>
+                      <div className="flex justify-between text-[#A8A69E]">
+                        <span>dim_konten</span>
+                        <span className="text-[#FAF9F5]">
+                          #{storageData.id_konten}
+                          {storageData.konten_sudah_ada ? " (duplikat)" : " (baru)"}
+                        </span>
+                      </div>
+                      {simpanLlmData?.id_analisis && (
+                        <div className="flex justify-between border-t border-[#353431] pt-2 text-[#A8A69E]">
+                          <span>fakta_hasil_analisis_llm</span>
+                          <span className="text-[#D97757]">#{simpanLlmData.id_analisis}</span>
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={onBukaDatabaseWeb}
+                        className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#353431] bg-[#2A2926] px-3 py-2 font-sans text-xs font-medium text-[#FAF9F5] transition hover:border-[#D97757]"
+                      >
+                        <span>Lihat di Database</span>
+                        <ArrowRight className="size-3.5" strokeWidth={1.75} aria-hidden />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Kanan (7 kolom): Hasil Putusan / Collecting / JSONB */}
+                <div className="dark-panel flex flex-col justify-between p-5 sm:p-6 lg:col-span-7">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#353431] pb-4">
+                    <div role="tablist" aria-label="Hasil analisis" className="flex flex-wrap gap-1.5">
+                      {[
+                        { id: "putusan" as const, label: "Putusan" },
+                        { id: "collecting" as const, label: "Collecting" },
+                        { id: "json" as const, label: "JSONB" },
+                      ].map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={tabGelap === t.id}
+                          onClick={() => setTabGelap(t.id)}
+                          className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                            tabGelap === t.id
+                              ? "bg-[#FAF9F5] text-[#141413]"
+                              : "bg-[#2A2926] text-[#A8A69E] hover:text-[#FAF9F5]"
+                          }`}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
+                    {llmData && (
+                      <span className="font-mono text-[11px] text-[#A8A69E]">
+                        {llmData.nama_model} · {formatAngka(llmData.latensi_ms)} ms
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-5 flex-1">
+                    {tabGelap === "putusan" && (
+                      <>
+                        {llmData ? (
+                          <div className="space-y-5">
+                            <div className="flex flex-wrap items-start justify-between gap-4">
+                              <div className="flex items-start gap-3">
+                                {llmData.hasil.status_legalitas === "legal" ? (
+                                  <ShieldCheck className="mt-1 size-6 text-[#788C5D]" strokeWidth={1.75} />
+                                ) : llmData.hasil.status_legalitas === "ilegal" ? (
+                                  <ShieldAlert className="mt-1 size-6 text-[#D97757]" strokeWidth={1.75} />
+                                ) : (
+                                  <ShieldQuestion className="mt-1 size-6 text-[#D4A259]" strokeWidth={1.75} />
+                                )}
+                                <div>
+                                  <p className="font-mono text-xs text-[#A8A69E]">
+                                    {crawlData?.domain}
+                                  </p>
+                                  <h3 className="font-serif-editorial mt-0.5 text-[28px] font-normal leading-tight text-[#FAF9F5]">
+                                    {labelKategori(llmData.hasil.kode_kategori)}
+                                  </h3>
+                                </div>
+                              </div>
+
+                              <div className="text-right">
+                                <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#A8A69E]">
+                                  Risiko
+                                </p>
+                                <p
+                                  className="font-mono text-3xl font-medium tabular-nums"
+                                  style={{ color: warnaRisiko }}
+                                >
+                                  {llmData.hasil.skor_risiko}
+                                  <span className="text-sm text-[#78766E]">/100</span>
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="h-2 w-full overflow-hidden rounded-full bg-[#2A2926]">
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${llmData.hasil.skor_risiko}%` }}
+                                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                                className="h-full rounded-full"
+                                style={{ backgroundColor: warnaRisiko }}
+                              />
+                            </div>
+
+                            <div className="flex flex-wrap gap-2">
+                              <span className="rounded-full border border-[#353431] bg-[#2A2926] px-3 py-1 font-mono text-xs text-[#FAF9F5]">
+                                {llmData.hasil.status_legalitas.replace("_", " ")}
+                              </span>
+                              <span className="rounded-full border border-[#353431] bg-[#2A2926] px-3 py-1 font-mono text-xs text-[#FAF9F5]">
+                                {llmData.hasil.status_keamanan.replace("_", " ")}
+                              </span>
+                              <span className="rounded-full border border-[#353431] bg-[#2A2926] px-3 py-1 font-mono text-xs text-[#A8A69E]">
+                                Keyakinan {(llmData.hasil.tingkat_keyakinan * 100).toFixed(0)}%
+                              </span>
+                            </div>
+
+                            <p className="border-t border-[#353431] pt-4 text-sm leading-[1.65] text-[#FAF9F5]">
+                              {llmData.hasil.ringkasan_analisis}
+                            </p>
+
+                            {llmData.hasil.indikator_terdeteksi.length > 0 && (
+                              <ul className="flex flex-wrap gap-2">
+                                {llmData.hasil.indikator_terdeteksi.map((ind, idx) => (
+                                  <li
+                                    key={idx}
+                                    className="rounded-md border border-[#353431] bg-[#141413] px-2.5 py-1 text-xs text-[#D8D6CE]"
+                                  >
+                                    {ind}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="py-16 text-center font-mono text-xs text-[#A8A69E]">
+                            Menunggu hasil klasifikasi LLM...
+                          </p>
+                        )}
+                      </>
+                    )}
+
+                    {tabGelap === "collecting" && (
+                      <>
+                        {crawlData ? (
+                          <div className="space-y-4 text-xs">
+                            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                              <div className="rounded-lg border border-[#353431] bg-[#141413] p-3">
+                                <dt className="text-[#A8A69E]">IP</dt>
+                                <dd className="mt-1 font-mono text-[#FAF9F5]">
+                                  {crawlData.ip_address || "—"}
+                                </dd>
+                              </div>
+                              <div className="rounded-lg border border-[#353431] bg-[#141413] p-3">
+                                <dt className="text-[#A8A69E]">SSL</dt>
+                                <dd className="mt-1 flex items-center gap-1 font-mono text-[#FAF9F5]">
+                                  <Lock className="size-3 text-[#788C5D]" />
+                                  {crawlData.ssl_valid ? "Valid" : "Invalid"}
+                                </dd>
+                              </div>
+                              <div className="rounded-lg border border-[#353431] bg-[#141413] p-3">
+                                <dt className="text-[#A8A69E]">HTTP</dt>
+                                <dd className="mt-1 font-mono text-[#FAF9F5]">
+                                  {crawlData.status_http ?? "—"} · {crawlData.waktu_respon_ms} ms
+                                </dd>
+                              </div>
+                            </dl>
+
+                            <div>
+                              <p className="text-[#A8A69E]">Judul</p>
+                              <p className="mt-1 text-sm text-[#FAF9F5]">
+                                {crawlData.judul || "(Kosong)"}
+                              </p>
+                            </div>
+
+                            <div>
+                              <p className="text-[#A8A69E]">SHA-256</p>
+                              <p className="mt-1 break-all rounded-md border border-[#353431] bg-[#141413] px-3 py-2 font-mono text-[11px] text-[#D8D6CE]">
+                                {crawlData.hash_konten}
+                              </p>
+                            </div>
+
+                            {crawlData.teks_pratinjau && (
+                              <div>
+                                <p className="text-[#A8A69E]">
+                                  Teks ({formatAngka(crawlData.jumlah_kata)} kata ·{" "}
+                                  {crawlData.bahasa.toUpperCase()})
+                                </p>
+                                <p className="mt-1 max-h-36 overflow-auto rounded-md border border-[#353431] bg-[#141413] p-3 leading-relaxed text-[#D8D6CE]">
+                                  {crawlData.teks_pratinjau}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="py-16 text-center font-mono text-xs text-[#A8A69E]">
+                            Menunggu hasil crawling...
+                          </p>
+                        )}
+                      </>
+                    )}
+
+                    {tabGelap === "json" && (
+                      <pre className="max-h-[340px] overflow-auto rounded-lg border border-[#353431] bg-[#141413] p-4 font-mono text-xs leading-relaxed text-[#D8D6CE]">
+                        {llmData
+                          ? JSON.stringify(llmData.hasil, null, 2)
+                          : "// Menunggu JSONB..."}
+                      </pre>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </motion.section>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* Seksi 3: Pita Gelap Kontras (dark-showcase-band #141413 — DESIGN-CLAUDE.md) */}
-      <section className="dark-showcase-band px-6 py-10 sm:px-9 sm:py-12">
-        <div className="grid gap-8 lg:grid-cols-12">
-          {/* Kiri (5 kolom): Terminal Log & Bukti Penulisan PostgreSQL */}
-          <div className="flex flex-col justify-between gap-6 lg:col-span-5">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.08em] text-[#A8A69E]">
-                <span
-                  aria-hidden
-                  className={`size-2 rounded-full ${
-                    sedangJalan ? "bg-[#D97757]" : "bg-[#788C5D]"
-                  }`}
-                />
-                <span>Telemetri Eksekusi &amp; PostgreSQL</span>
-              </div>
-              <h3 className="font-serif-editorial mt-3 text-[30px] font-normal leading-[1.14] tracking-[-0.02em] text-[#FAF9F5]">
-                Jejak data nyata dari crawler ke tabel fakta.
-              </h3>
-              <p className="mt-3 text-sm leading-[1.6] text-[#A8A69E]">
-                Setiap tautan yang dijalankan di atas langsung menulis baris baru ke{" "}
-                <code className="font-mono text-[#FAF9F5]">stg_hasil_crawl</code>,{" "}
-                <code className="font-mono text-[#FAF9F5]">dim_situs</code>,{" "}
-                <code className="font-mono text-[#FAF9F5]">dim_konten</code>, dan{" "}
-                <code className="font-mono text-[#FAF9F5]">fakta_hasil_analisis_llm</code>.
-              </p>
-            </div>
-
-            {/* Live Terminal Stream */}
-            <div className="dark-panel p-4">
-              <div className="mb-2.5 flex items-center justify-between border-b border-[#353431] pb-2">
-                <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#A8A69E]">
-                  stream /api/analisis-url
-                </span>
-                <span className="font-mono text-[11px] text-[#788C5D]">
-                  {sedangJalan ? "RUNNING" : logAktivitas.length > 0 ? "COMPLETED" : "IDLE"}
-                </span>
-              </div>
-              <div className="max-h-48 space-y-1.5 overflow-auto font-mono text-xs leading-relaxed text-[#D8D6CE]">
-                {logAktivitas.length === 0 ? (
-                  <p className="text-[#78766E]">
-                    $ menunggu input URL... masukkan tautan di kotak di atas untuk melihat aliran log nyata.
-                  </p>
-                ) : (
-                  logAktivitas.map((line, i) => (
-                    <p key={i} className="break-words">
-                      {line}
-                    </p>
-                  ))
-                )}
-              </div>
-            </div>
-
-            {/* Ringkasan ID PostgreSQL */}
-            {storageData?.tersimpan_db && (
-              <div className="dark-panel space-y-2 p-4 font-mono text-xs">
-                <div className="flex justify-between text-[#A8A69E]">
-                  <span>stg_hasil_crawl</span>
-                  <span className="text-[#FAF9F5]">stg_id = #{storageData.stg_id}</span>
-                </div>
-                <div className="flex justify-between text-[#A8A69E]">
-                  <span>dim_situs</span>
-                  <span className="text-[#FAF9F5]">id_situs = #{storageData.id_situs}</span>
-                </div>
-                <div className="flex justify-between text-[#A8A69E]">
-                  <span>dim_konten (SHA-256)</span>
-                  <span className="text-[#FAF9F5]">
-                    id_konten = #{storageData.id_konten}
-                    {storageData.konten_sudah_ada ? " (duplikat)" : " (baru)"}
-                  </span>
-                </div>
-                <div className="flex justify-between text-[#A8A69E]">
-                  <span>mart_situs_siap_model</span>
-                  <span className="text-[#788C5D]">
-                    {storageData.masuk_mart_bersih ? "Masuk Mart Bersih" : "Di bawah 20 kata"}
-                  </span>
-                </div>
-                {simpanLlmData?.id_analisis && (
-                  <div className="flex justify-between border-t border-[#353431] pt-2 text-[#A8A69E]">
-                    <span>fakta_hasil_analisis_llm</span>
-                    <span className="text-[#D97757]">
-                      id_analisis = #{simpanLlmData.id_analisis}
-                    </span>
-                  </div>
-                )}
-                <button
-                  type="button"
-                  onClick={onBukaDatabaseWeb}
-                  className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#353431] bg-[#2A2926] px-3 py-2 font-sans text-xs font-medium text-[#FAF9F5] transition hover:border-[#D97757]"
-                >
-                  <span>Verifikasi Baris Baru di Eksplorasi Database</span>
-                  <ArrowRight className="size-3.5" strokeWidth={1.75} aria-hidden />
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Kanan (7 kolom): Panel Hasil Putusan / Collecting / JSONB */}
-          <div className="dark-panel flex flex-col justify-between p-5 sm:p-6 lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#353431] pb-4">
-              <div role="tablist" aria-label="Inspeksi hasil analisis" className="flex flex-wrap gap-1.5">
-                {[
-                  { id: "putusan" as const, label: "Putusan LLM" },
-                  { id: "collecting" as const, label: "Data Collecting" },
-                  { id: "json" as const, label: "JSONB Mentah" },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={tabGelap === t.id}
-                    onClick={() => setTabGelap(t.id)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                      tabGelap === t.id
-                        ? "bg-[#FAF9F5] text-[#141413]"
-                        : "bg-[#2A2926] text-[#A8A69E] hover:text-[#FAF9F5]"
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              {llmData && (
-                <span className="font-mono text-[11px] text-[#A8A69E]">
-                  {llmData.nama_model} · {formatAngka(llmData.latensi_ms)} ms
-                </span>
-              )}
-            </div>
-
-            <div className="mt-5 flex-1">
-              {tabGelap === "putusan" && (
-                <>
-                  {llmData ? (
-                    <motion.div
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.24 }}
-                      className="space-y-5"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div className="flex items-start gap-3">
-                          {llmData.hasil.status_legalitas === "legal" ? (
-                            <ShieldCheck className="mt-1 size-6 text-[#788C5D]" strokeWidth={1.75} />
-                          ) : llmData.hasil.status_legalitas === "ilegal" ? (
-                            <ShieldAlert className="mt-1 size-6 text-[#D97757]" strokeWidth={1.75} />
-                          ) : (
-                            <ShieldQuestion className="mt-1 size-6 text-[#D4A259]" strokeWidth={1.75} />
-                          )}
-                          <div>
-                            <p className="font-mono text-xs text-[#A8A69E]">
-                              {crawlData?.domain}
-                            </p>
-                            <h4 className="font-serif-editorial mt-0.5 text-[28px] font-normal leading-tight text-[#FAF9F5]">
-                              {labelKategori(llmData.hasil.kode_kategori)}
-                            </h4>
-                          </div>
-                        </div>
-
-                        <div className="text-right">
-                          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#A8A69E]">
-                            Skor Risiko
-                          </p>
-                          <p
-                            className="font-mono text-3xl font-medium tabular-nums"
-                            style={{ color: warnaRisiko }}
-                          >
-                            {llmData.hasil.skor_risiko}
-                            <span className="text-sm text-[#78766E]">/100</span>
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#2A2926]">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${llmData.hasil.skor_risiko}%` }}
-                          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                          className="h-full rounded-full"
-                          style={{ backgroundColor: warnaRisiko }}
-                        />
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        <span className="rounded-full border border-[#353431] bg-[#2A2926] px-3 py-1 font-mono text-xs text-[#FAF9F5]">
-                          Legalitas: {llmData.hasil.status_legalitas.replace("_", " ")}
-                        </span>
-                        <span className="rounded-full border border-[#353431] bg-[#2A2926] px-3 py-1 font-mono text-xs text-[#FAF9F5]">
-                          Keamanan: {llmData.hasil.status_keamanan.replace("_", " ")}
-                        </span>
-                        <span className="rounded-full border border-[#353431] bg-[#2A2926] px-3 py-1 font-mono text-xs text-[#A8A69E]">
-                          Keyakinan: {(llmData.hasil.tingkat_keyakinan * 100).toFixed(1)}%
-                        </span>
-                      </div>
-
-                      <div className="border-t border-[#353431] pt-4">
-                        <p className="text-xs font-medium uppercase tracking-[0.06em] text-[#A8A69E]">
-                          Ringkasan Analisis
-                        </p>
-                        <p className="mt-1.5 text-sm leading-[1.65] text-[#FAF9F5]">
-                          {llmData.hasil.ringkasan_analisis}
-                        </p>
-                      </div>
-
-                      {llmData.hasil.indikator_terdeteksi.length > 0 && (
-                        <div>
-                          <p className="text-xs font-medium uppercase tracking-[0.06em] text-[#A8A69E]">
-                            Indikator Terdeteksi
-                          </p>
-                          <ul className="mt-2 flex flex-wrap gap-2">
-                            {llmData.hasil.indikator_terdeteksi.map((ind, idx) => (
-                              <li
-                                key={idx}
-                                className="rounded-md border border-[#353431] bg-[#141413] px-2.5 py-1 text-xs text-[#D8D6CE]"
-                              >
-                                {ind}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </motion.div>
-                  ) : (
-                    <div className="flex h-full min-h-[260px] flex-col items-center justify-center text-center">
-                      <p className="font-serif-editorial text-xl text-[#FAF9F5]">
-                        Belum ada hasil analisis pada sesi ini
-                      </p>
-                      <p className="mt-2 max-w-md text-xs leading-relaxed text-[#A8A69E]">
-                        Pilih model di komposer atas lalu kirim satu tautan URL. Hasil klasifikasi
-                        semantik, skor risiko, dan bukti penyimpanan PostgreSQL akan muncul di panel ini.
-                      </p>
-                    </div>
-                  )}
-                </>
-              )}
-
-              {tabGelap === "collecting" && (
-                <>
-                  {crawlData ? (
-                    <div className="space-y-4 text-xs">
-                      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                        <div className="rounded-lg border border-[#353431] bg-[#141413] p-3">
-                          <dt className="text-[#A8A69E]">Alamat IP</dt>
-                          <dd className="mt-1 font-mono text-[#FAF9F5]">
-                            {crawlData.ip_address || "—"}
-                          </dd>
-                        </div>
-                        <div className="rounded-lg border border-[#353431] bg-[#141413] p-3">
-                          <dt className="text-[#A8A69E]">SSL / TLS</dt>
-                          <dd className="mt-1 flex items-center gap-1 font-mono text-[#FAF9F5]">
-                            <Lock className="size-3 text-[#788C5D]" />
-                            {crawlData.ssl_valid ? "Valid" : "Invalid / HTTP"}
-                          </dd>
-                        </div>
-                        <div className="rounded-lg border border-[#353431] bg-[#141413] p-3">
-                          <dt className="text-[#A8A69E]">HTTP &amp; Latensi</dt>
-                          <dd className="mt-1 font-mono text-[#FAF9F5]">
-                            {crawlData.status_http ?? "—"} · {crawlData.waktu_respon_ms} ms
-                          </dd>
-                        </div>
-                      </dl>
-
-                      <div>
-                        <p className="text-[#A8A69E]">Judul Halaman</p>
-                        <p className="mt-1 text-sm text-[#FAF9F5]">
-                          {crawlData.judul || "(Kosong)"}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-[#A8A69E]">Sidik Jari Konten (SHA-256)</p>
-                        <p className="mt-1 break-all rounded-md border border-[#353431] bg-[#141413] px-3 py-2 font-mono text-[11px] text-[#D8D6CE]">
-                          {crawlData.hash_konten}
-                        </p>
-                      </div>
-
-                      {crawlData.teks_pratinjau && (
-                        <div>
-                          <p className="text-[#A8A69E]">
-                            Potongan Teks Bersih ({formatAngka(crawlData.jumlah_kata)} kata ·{" "}
-                            {crawlData.bahasa.toUpperCase()})
-                          </p>
-                          <p className="mt-1 max-h-36 overflow-auto rounded-md border border-[#353431] bg-[#141413] p-3 leading-relaxed text-[#D8D6CE]">
-                            {crawlData.teks_pratinjau}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <p className="py-16 text-center text-xs text-[#A8A69E]">
-                      Data hasil crawling akan tampil di sini setelah Tahap 02 selesai.
-                    </p>
-                  )}
-                </>
-              )}
-
-              {tabGelap === "json" && (
-                <pre className="max-h-[340px] overflow-auto rounded-lg border border-[#353431] bg-[#141413] p-4 font-mono text-xs leading-relaxed text-[#D8D6CE]">
-                  {llmData
-                    ? JSON.stringify(llmData.hasil, null, 2)
-                    : "// Output JSON terstruktur dari Gemini API akan ditampilkan di sini."}
-                </pre>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Seksi 4: Daftar Hairline Riwayat Uji Langsung (DESIGN-CLAUDE.md: daftar hairline bersih) */}
-      <section>
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-2 border-b border-[#DEDCD1] pb-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#5E5D59]">
-              Jejak Audit Langsung
-            </p>
-            <h3 className="font-serif-editorial mt-1 text-2xl font-normal text-[#141413]">
-              Riwayat URL yang diuji dari portal web
-            </h3>
-          </div>
-          <span className="font-mono text-xs text-[#5E5D59] tabular-nums">
-            {riwayat.length} entri terbaru di PostgreSQL
-          </span>
-        </div>
-
-        {riwayat.length === 0 ? (
-          <p className="py-8 text-sm text-[#5E5D59]">
-            Belum ada URL yang diuji melalui antarmuka web. Jalankan satu tautan di atas agar
-            tercatat langsung pada daftar audit ini.
-          </p>
-        ) : (
-          <ul className="divide-y divide-[#DEDCD1]">
-            {riwayat.map((r) => (
-              <li
-                key={r.id_analisis}
-                className="flex flex-wrap items-center justify-between gap-4 py-3.5 text-sm"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-mono text-[13.5px] font-medium text-[#141413]">
-                    {r.domain}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#5E5D59]">
-                    {r.nama_kategori} · {formatWaktuSingkat(r.dianalisis_pada)}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium uppercase ${gayaBadgeLegalitas(
-                      r.status_legalitas
-                    )}`}
-                  >
-                    {r.status_legalitas.replace("_", " ")}
-                  </span>
-                  <span className="font-mono text-xs font-medium tabular-nums text-[#30302E]">
-                    Risiko {r.skor_risiko}/100
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {/* 3. ARSITEKTUR — Visualisasi 3D Stack ditempatkan di bagian bawah */}
+      <div className="border-t border-[#ECEAE1] pt-20 pb-8 sm:pt-28">
+        <SystemStackHero onKlikVisualisasi={onBukaVisualisasi} />
+      </div>
     </div>
   );
 }

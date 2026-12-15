@@ -157,3 +157,15 @@ Estetika **Warm Editorial Intelligence**: tenang, hangat, intelektual, seperti p
 - Breakpoints: `<640px` (1 kolom, 20px), `640–1023px` (2 kolom, 32px), `1024–1279px` (12 kolom, 40px), `≥1280px` (maks 1180px).
 - Touch target minimal `44px` di layar `<768px`.
 - Wajib lolos 7 poin self-audit: `#FAF9F5` / `#141413`, nol emoji, Serif 400/500, nol gradasi ungu/shadow tebal, `#D97757` ≤ 10%, `#87867F` bukan body text, ritme layout bervariasi.
+
+
+---
+
+## 10. Taste Memory — Keputusan Desain Khusus Proyek Ini
+
+- **Urutan Halaman Utama (Search-Engine First):**
+  1. **Kotak Tempel URL (`UrlComposer`)** paling atas dengan ruang napas lega (`py-20` s.d. `py-28`) seperti search engine / Claude; dropdown mode & model membuka ke bawah.
+  2. **Alur Eksekusi (`PipelineGraph`)** dengan jarak vertikal lapang (`py-20` s.d. `py-28`), pola U / serpentine (`01 → 02 → 03 ↓ 04 → 05 → 06`), dan panel hasil gelap (`dark-showcase-band`) hanya tampil saat ada eksekusi aktif agar tampilan awal tidak sesak.
+  3. **Arsitektur (`SystemStackHero`)** di bagian bawah sebagai visualisasi 3D interaktif 5 lapisan sistem.
+- **Tanpa Jejak Audit Langsung:** Bagian riwayat audit di halaman depan dihapus; riwayat uji web cukup diakses lewat tab **Database → Uji Web**.
+- **Disiplin Teks Ringkas (Anti Pemborosan Kata):** Hindari judul bertele-tele atau imbuhan kurung berlebihan (misal gunakan **`Alur Eksekusi`**, bukan `"Alur Eksekusi Langsung (Workflow Graph)"`; gunakan **`Database`**, **`Visualisasi`**, **`Arsitektur`**).

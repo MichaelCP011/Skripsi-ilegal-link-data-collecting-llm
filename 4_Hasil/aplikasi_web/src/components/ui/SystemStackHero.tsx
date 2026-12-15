@@ -25,7 +25,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { formatAngka } from "@/lib/format";
 
 // =============================================================================
 // ISOMETRIC GEOMETRY (Adapted from STACK.md to DESIGN-CLAUDE.md Terracotta #D97757)
@@ -75,41 +74,41 @@ const STAGE_CARDS = {
   beadSeconds: 1.7,
 };
 
-// 5 Lapisan Nyata Sistem Penelitian Skripsi (Bawah ke Atas)
+// 5 Lapisan Sistem Penelitian (Bawah ke Atas)
 const STAGES = [
   {
-    title: "1. Data Collecting",
-    items: ["Go VPS", "YouTube", "6 Feed Publik"],
-    tag: "107K+ Crawl",
+    title: "Data Collecting",
+    items: ["Go VPS", "YouTube", "6 Feed"],
+    tag: "107K+",
     icon: Globe,
     side: "right" as const,
   },
   {
-    title: "2. Data Warehouse",
-    items: ["PostgreSQL 16", "ETL", "SHA-256"],
+    title: "Data Warehouse",
+    items: ["PostgreSQL 16", "SHA-256"],
     tag: "Star Schema",
     icon: Database,
     side: "left" as const,
   },
   {
-    title: "3. Pemodelan LLM",
-    items: ["Gemini 3.5 / 3.1", "JSON 9 Kategori"],
-    tag: "Lapisan Inti",
+    title: "Model LLM",
+    items: ["Gemini 3.5 / 3.1", "JSON"],
+    tag: "Inti",
     icon: Cpu,
     side: "right" as const,
     main: true,
   },
   {
-    title: "4. Data Mart Bersih",
-    items: ["31.955 Aktif", "Audit Imputation"],
-    tag: "Siap Model",
+    title: "Data Mart",
+    items: ["31.955 Aktif", "Audit Mutu"],
+    tag: "Bersih",
     icon: Layers,
     side: "left" as const,
   },
   {
-    title: "5. Hasil & Penyajian",
-    items: ["Tabel Fakta", "BAB IV", "Portal Web"],
-    tag: "Output Akhir",
+    title: "Hasil",
+    items: ["Tabel Fakta", "Portal Web"],
+    tag: "Output",
     icon: BarChart3,
     side: "right" as const,
   },
@@ -795,37 +794,16 @@ function HeroFloor() {
   );
 }
 
-function FlipLabel({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <span className="n3-flip-box">
-      <span className={cn("n3-flip-face", className)}>{children}</span>
-      <span aria-hidden className={cn("n3-flip-face n3-flip-back", className)}>
-        {children}
-      </span>
-    </span>
-  );
-}
-
 const subscribeVis = (cb: () => void) => {
   document.addEventListener("visibilitychange", cb);
   return () => document.removeEventListener("visibilitychange", cb);
 };
 
 interface Props {
-  totalCrawl: number;
-  totalMartBersih: number;
-  totalLlm: number;
-  onKlikUjiUrl: () => void;
   onKlikVisualisasi: () => void;
 }
 
-export default function SystemStackHero({
-  totalCrawl,
-  totalMartBersih,
-  totalLlm,
-  onKlikUjiUrl,
-  onKlikVisualisasi,
-}: Props) {
+export default function SystemStackHero({ onKlikVisualisasi }: Props) {
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
   const pointerType = useRef("mouse");
@@ -861,81 +839,94 @@ export default function SystemStackHero({
 
   return (
     <LazyMotion features={domAnimation}>
-      <section className="relative isolate overflow-hidden rounded-[20px] border border-[#DEDCD1] bg-[#FAF9F5] px-6 py-10 sm:px-10 lg:py-12">
-        <HeroFloor />
-
-        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Kolom Kiri (5 kolom): Editorial Serif Headline ala DESIGN-CLAUDE.md */}
-          <div className="lg:col-span-5">
-            <p className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#5E5D59]">
-              <span
-                aria-hidden
-                className="inline-block size-2 rounded-full bg-[#D97757] shadow-[0_0_0_4px_rgba(217,119,87,0.16)]"
-              />
-              Riset Data Warehouse &amp; Klasifikasi LLM
+      <section aria-label="Arsitektur Sistem" className="w-full">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-serif-editorial text-[28px] font-normal leading-[1.15] tracking-[-0.02em] text-[#141413] sm:text-[32px]">
+              Arsitektur
+            </h2>
+            <p className="mt-1.5 text-sm text-[#5E5D59]">
+              Lima lapisan sistem dari pengambilan data hingga klasifikasi.
             </p>
-
-            <h1 className="font-serif-editorial mt-5 text-[38px] font-normal leading-[1.08] tracking-[-0.025em] text-[#141413] sm:text-[46px] lg:text-[50px]">
-              Arsitektur deteksi situs ilegal dari{" "}
-              <span className="italic text-[#D97757]">big data</span> ke putusan semantik.
-            </h1>
-
-            <p className="mt-5 max-w-[54ch] text-[15.5px] leading-[1.65] text-[#30302E]">
-              Arahkan kursor pada tumpukan arsitektur di samping untuk melihat lima lapisan
-              sistem secara rinci, atau masukkan URL nyata di bawah untuk menguji proses
-              crawling, PostgreSQL, dan Gemini API secara langsung.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={onKlikUjiUrl}
-                className="n3-flip btn-clay inline-flex h-11 items-center gap-2"
-              >
-                <FlipLabel className="gap-2">
-                  <span>Uji URL Langsung</span>
-                  <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
-                </FlipLabel>
-              </button>
-              <button
-                type="button"
-                onClick={onKlikVisualisasi}
-                className="n3-flip btn-secondary inline-flex h-11 items-center gap-2 bg-[#FAF9F5]/80"
-              >
-                <FlipLabel className="gap-2">
-                  <span>Telusuri 30% Data Bersih</span>
-                </FlipLabel>
-              </button>
-            </div>
-
-            {/* Metrik Nyata dari PostgreSQL (bukan angka fiktif!) */}
-            <dl className="mt-9 grid grid-cols-3 border-t border-[#DEDCD1] pt-5">
-              <div className="pr-3">
-                <dt className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#5E5D59]">
-                  Rekaman Crawl
-                </dt>
-                <dd className="mt-1 font-mono text-lg font-medium tabular-nums text-[#141413]">
-                  {formatAngka(totalCrawl)}
-                </dd>
-              </div>
-              <div className="border-l border-[#DEDCD1] px-3">
-                <dt className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#5E5D59]">
-                  Mart Bersih
-                </dt>
-                <dd className="mt-1 font-mono text-lg font-medium tabular-nums text-[#788C5D]">
-                  {formatAngka(totalMartBersih)}
-                </dd>
-              </div>
-              <div className="border-l border-[#DEDCD1] pl-3">
-                <dt className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#5E5D59]">
-                  Analisis LLM
-                </dt>
-                <dd className="mt-1 font-mono text-lg font-medium tabular-nums text-[#D97757]">
-                  {formatAngka(totalLlm)}
-                </dd>
-              </div>
-            </dl>
           </div>
+          <button
+            type="button"
+            onClick={onKlikVisualisasi}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#141413] transition hover:text-[#D97757]"
+          >
+            <span>Lihat visualisasi data</span>
+            <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
+          </button>
+        </div>
+
+        <div className="relative isolate overflow-hidden rounded-[20px] border border-[#DEDCD1] bg-[#FAF9F5] px-6 py-8 sm:px-10 lg:py-10">
+          <HeroFloor />
+
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Kolom Kiri (5 kolom): Daftar Hairline 5 Lapisan Interaktif */}
+            <div className="lg:col-span-5">
+              <ol className="divide-y divide-[#DEDCD1] border-y border-[#DEDCD1]">
+                {STAGES.map((stage, i) => {
+                  const Icon = stage.icon;
+                  const aktif = hovered === i;
+                  return (
+                    <li key={stage.title}>
+                      <button
+                        type="button"
+                        onMouseEnter={() => {
+                          setHovered(i);
+                          if (!reduce) setOpen(true);
+                        }}
+                        onMouseLeave={() => setHovered(null)}
+                        onClick={() => {
+                          setOpen((v) => !v);
+                          setHovered((cur) => (cur === i ? null : i));
+                        }}
+                        className={cn(
+                          "flex w-full items-center justify-between gap-4 py-4 text-left transition-colors",
+                          aktif ? "text-[#141413]" : "text-[#30302E] hover:text-[#141413]"
+                        )}
+                      >
+                        <div className="flex items-center gap-3.5">
+                          <span
+                            className={cn(
+                              "font-mono text-xs tabular-nums transition-colors",
+                              aktif || stage.main ? "text-[#D97757]" : "text-[#87867F]"
+                            )}
+                          >
+                            0{i + 1}
+                          </span>
+                          <div>
+                            <p className="flex items-center gap-2 text-[15px] font-medium text-[#141413]">
+                              <Icon
+                                className={cn(
+                                  "size-4 transition-colors",
+                                  aktif || stage.main ? "text-[#D97757]" : "text-[#5E5D59]"
+                                )}
+                                strokeWidth={1.6}
+                                aria-hidden
+                              />
+                              <span>{stage.title}</span>
+                            </p>
+                            <p className="mt-0.5 text-xs text-[#5E5D59]">
+                              {stage.items.join(" · ")}
+                            </p>
+                          </div>
+                        </div>
+                        <span
+                          className={cn(
+                            "shrink-0 font-mono text-[11px]",
+                            stage.main ? "text-[#D97757]" : "text-[#87867F]"
+                          )}
+                        >
+                          {stage.tag}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
 
           {/* Kolom Kanan (7 kolom): Tumpukan Isometrik 5 Lapis yang Mekar saat Hover/Tap */}
           <div className="lg:col-span-7">
@@ -1080,7 +1071,7 @@ export default function SystemStackHero({
                 className="pointer-events-none absolute top-[84%] left-1/2 m-0 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#DEDCD1] bg-[#FAF9F5]/90 px-3 py-1 text-xs text-[#5E5D59]"
               >
                 <MousePointer2 className="size-3.5 text-[#D97757]" strokeWidth={1.75} />
-                <span>Arahkan kursor atau klik untuk membuka 5 lapis arsitektur</span>
+                <span>Arahkan kursor atau klik</span>
               </m.p>
 
               <button
@@ -1123,6 +1114,7 @@ export default function SystemStackHero({
               })}
             </ul>
           </div>
+        </div>
         </div>
       </section>
     </LazyMotion>
