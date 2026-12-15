@@ -13,8 +13,10 @@ Referensi pola komponen: **Workflow Pipeline Graph** (terinspirasi React Bits Pr
 5. **05 · Pemodelan LLM (Gemini API)** — pengiriman 1 panggilan asli Gemini API dengan *Structured Output JSON* 9 kategori.
 6. **06 · Output & Tabel Fakta** — keluaran skor risiko `0–100`, legalitas, indikator temuan, ringkasan Bahasa Indonesia, serta **garis umpan balik putus-putus** kembali ke Node 03 (`fakta_hasil_analisis_llm` JSONB).
 
-## Perilaku Animasi (Selaras `DESIGN-CLAUDE.md` & `prefers-reduced-motion`)
+## Perilaku Animasi & Tata Letak Serpentine (Selaras `DESIGN-CLAUDE.md` & `prefers-reduced-motion`)
 
+- **Tata letak desktop pola U / ular (*serpentine*) 5-kolom × 3-baris:** Baris atas mengalir kiri-ke-kanan (**Tahap 01 → 02 → 03**), kemudian **turun lurus ke bawah** dari Tahap 03 ke **Tahap 04**, lalu baris bawah mengalir kanan-ke-kiri (**Tahap 04 → 05 → 06**) tanpa garis menyilang panjang.
+- **Jalur umpan balik ortogonal tanpa tabrakan:** Dari bagian atas Tahap 06 (kiri bawah), garis putus-putus berbelok rapi di koridor tengah berlabel `Simpan balik JSONB ke Data Warehouse` dan masuk ke sisi kiri bawah Tahap 03 tanpa memotong jalur lurus 03 ↓ 04.
 - Saat setiap tahap aktif (berdasarkan stream NDJSON nyata dari `/api/analisis-url`), **paket cahaya terracotta (`#D97757`)** mengalir di sepanjang jalur penghubung SVG menuju node aktif.
 - Node yang selesai berubah batasnya ke Olive Sage (`#788C5D`) dengan tanda centang monoline dan metrik nyata (ms, `id_situs`, `id_analisis`).
 - Seluruh animasi menghormati `useReducedMotion()` agar tetap nyaman bagi pengguna dengan preferensi gerak minimal.
