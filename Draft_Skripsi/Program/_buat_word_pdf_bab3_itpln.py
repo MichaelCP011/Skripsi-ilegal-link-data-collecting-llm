@@ -501,7 +501,7 @@ INLINE_MATH_MAP = {
     r"FN_c": [("FN", False, False, False, False), ("c", False, True, True, False)],
 }
 
-TOKEN_RE = re.compile(r"(\*\*(?:(?!\*\*).)+\*\*|\*(?:(?!\*).)+\*|`[^`]+`|\$[^$]+\$)")
+TOKEN_RE = re.compile(r"(\*\*(?:(?!\*\*(?!\*)).)+?\*\*(?!\*)|\*(?:(?!\*).)+?\*|`[^`]+`|\$[^$]+\$)")
 
 
 def tambah_teks_inline(

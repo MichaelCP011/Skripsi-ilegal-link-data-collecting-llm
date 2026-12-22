@@ -402,14 +402,14 @@ def jalankan_uji_blackbox_portal(base_url: str = "http://localhost:3005") -> lis
     sesi = requests.Session()
 
     skenario = [
-        ("BB-01", "Halaman utama portal web Next.js", "GET", "/", None, "HTTP 200 dan memuat antarmuka portal"),
-        ("BB-02", "Kueri ringkasan Data Warehouse & Data Mart", "GET", "/api/ringkasan", None, "HTTP 200 dengan JSON statistik 31.955+ Data Mart"),
-        ("BB-03", "Kueri daftar klasifikasi database", "GET", "/api/situs?batas=5", None, "HTTP 200 dengan daftar situs terklasifikasi"),
-        ("BB-04", "Antarmuka blind Gold Standard (defanged URL)", "GET", "/api/gold-standard", None, "HTTP 200 dengan 250 item blind tanpa bocoran prediksi LLM"),
-        ("BB-05", "Validasi masukan URL kosong (negatif)", "POST", "/api/inspeksi", {"url": ""}, "HTTP 400 menolak masukan URL kosong"),
-        ("BB-06", "Validasi format URL tidak valid (negatif)", "POST", "/api/inspeksi", {"url": "bukan-url-valid!!!"}, "HTTP 400 menolak skema/format URL tidak sah"),
-        ("BB-07", "Proteksi Anti-SSRF loopback 127.0.0.1 (keamanan)", "POST", "/api/inspeksi", {"url": "http://127.0.0.1:5433"}, "HTTP 400 memblokir akses ke alamat lokal/loopback"),
-        ("BB-08", "Proteksi Anti-SSRF cloud metadata 169.254.169.254", "POST", "/api/inspeksi", {"url": "http://169.254.169.254/latest/meta-data/"}, "HTTP 400 memblokir akses ke IP link-local/privat"),
+        ("BB-01", "Halaman utama portal web Next.js", "GET", "/", None, "HTTP 200 memuat antarmuka portal web"),
+        ("BB-02", "Kueri statistik Data Warehouse & Data Mart", "GET", "/api/statistik", None, "HTTP 200 dengan JSON statistik 31.955+ Data Mart"),
+        ("BB-03", "Kueri daftar hasil klasifikasi database", "GET", "/api/database?batas=5", None, "HTTP 200 memuat daftar situs terklasifikasi"),
+        ("BB-04", "Antarmuka blind Gold Standard (defanged URL)", "GET", "/api/gold-standard", None, "HTTP 200 memuat 250 item blind tanpa prediksi LLM"),
+        ("BB-05", "Validasi masukan URL kosong (uji negatif)", "POST", "/api/analisis-url", {"url": ""}, "HTTP 400 menolak masukan URL kosong"),
+        ("BB-06", "Validasi format URL tidak sah (uji negatif)", "POST", "/api/analisis-url", {"url": "bukan-url-valid!!!"}, "HTTP 400 menolak skema/format URL tidak sah"),
+        ("BB-07", "Proteksi Anti-SSRF loopback 127.0.0.1 (keamanan)", "POST", "/api/analisis-url", {"url": "http://127.0.0.1:5433"}, "HTTP 400 memblokir akses ke alamat loopback lokal"),
+        ("BB-08", "Proteksi Anti-SSRF cloud metadata 169.254.169.254", "POST", "/api/analisis-url", {"url": "http://169.254.169.254/latest/meta-data/"}, "HTTP 400 memblokir akses ke IP link-local/privat"),
     ]
 
     for kode, nama, method, path, body, ekspektasi in skenario:
@@ -474,7 +474,7 @@ def buat_grafik_v2(ringkasan_v2: dict, daftar_error_c: list[dict]) -> list[Path]
     ax.set_xlabel("Label Prediksi Model Terbaik (Gemini 3.1 Flash-Lite, v2 Lengkap)", fontsize=10.5, fontweight="bold", labelpad=10)
     ax.set_ylabel("Label Aktual Gold Standard (N = 250)", fontsize=10.5, fontweight="bold", labelpad=8)
     ax.set_title(
-        f"Confusion Matrix 9 Kategori — Konfigurasi C Terbaik (Accuracy = {model_c['level1_9kategori']['accuracy']*100:.2f}%, "
+        f"Confusion Matrix 9 Kategori: Konfigurasi C Terbaik (Accuracy = {model_c['level1_9kategori']['accuracy']*100:.2f}%, "
         f"Macro-F1 = {model_c['level1_9kategori']['macro_f1']*100:.2f}%)",
         fontsize=11.0, fontweight="bold", pad=12,
     )
@@ -571,12 +571,12 @@ def buat_grafik_v2(ringkasan_v2: dict, daftar_error_c: list[dict]) -> list[Path]
     ax.set_yticklabels(y_lbls, fontsize=9.5)
     ax.set_xlim(0, 112)
     ax.set_xlabel("Skor Evaluasi (%)", fontsize=10.5, fontweight="bold")
-    ax.set_title("Rincian Precision, Recall, dan F1-Score per Kategori — Model Terbaik C (Gemini 3.1 Flash-Lite)", fontsize=10.8, fontweight="bold", pad=12)
+    ax.set_title("Rincian Precision, Recall, dan F1-Score per Kategori: Model Terbaik C (Gemini 3.1 Flash-Lite)", fontsize=10.8, fontweight="bold", pad=12)
     ax.grid(axis="x", linestyle="--", alpha=0.4)
     ax.set_axisbelow(True)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor="#DCDCDC", fontsize=8.8)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=4, frameon=False, fontsize=8.8)
     p3 = dir_gbr / "gambar_4_3_metrik_per_kategori.png"
     fig.tight_layout()
     fig.savefig(p3, dpi=300, bbox_inches="tight")
@@ -652,11 +652,17 @@ def buat_grafik_v2(ringkasan_v2: dict, daftar_error_c: list[dict]) -> list[Path]
     b_accc = ax.bar(xc, acc_c, w_c, label=f"Akurasi Empiris Model C (ECE={cal_c['ece_persen']:.1f}%)", color="#2A6F7B")
     b_acca = ax.bar(xc + w_c, acc_a, w_c, label=f"Akurasi Empiris Model A (ECE={cal_a['ece_persen']:.1f}%)", color="#C85A32")
 
+    for bars in (b_conf, b_accc, b_acca):
+        for bar in bars:
+            hv = bar.get_height()
+            if hv > 0.1:
+                ax.annotate(f"{hv:.1f}", xy=(bar.get_x() + bar.get_width() / 2, hv), xytext=(0, 2), textcoords="offset points", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
+
     for idx_b, b_info in enumerate(cal_c["rincian"]):
-        ax.text(xc[idx_b], max(conf_c[idx_b], acc_c[idx_b], acc_a[idx_b]) + 2.5, f"n_C={b_info['jumlah']}", ha="center", fontsize=8.0, style="italic", color="#444444")
+        ax.text(xc[idx_b], max(conf_c[idx_b], acc_c[idx_b], acc_a[idx_b]) + 7.5, f"n_C={b_info['jumlah']}", ha="center", fontsize=8.2, style="italic", color="#444444")
     ax.set_xticks(xc)
     ax.set_xticklabels(buckets, fontsize=9.5)
-    ax.set_ylim(0, 114)
+    ax.set_ylim(0, 118)
     ax.set_xlabel("Rentang Skor tingkat_keyakinan Keluaran LLM", fontsize=10.0, fontweight="bold")
     ax.set_ylabel("Persentase (%)", fontsize=10.0, fontweight="bold")
     ax.set_title("Evaluasi Kalibrasi Tingkat Keyakinan LLM terhadap Akurasi Empiris (N = 250)", fontsize=10.8, fontweight="bold", pad=10)
