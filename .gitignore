@@ -34,6 +34,7 @@ pnpm-debug.log*
 4_Hasil/output_json/*.jsonl
 4_Hasil/output_json/*.json
 4_Hasil/ekspor_bab4/*.csv
+4_Hasil/aplikasi_web/public/gold_screenshots/*.png
 
 # IDE & OS
 .DS_Store

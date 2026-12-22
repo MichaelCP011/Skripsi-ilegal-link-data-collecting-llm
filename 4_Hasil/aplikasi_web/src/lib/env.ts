@@ -64,3 +64,27 @@ export function ambilKonfigGemini() {
     model: (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim(),
   };
 }
+
+/**
+ * Mengambil kunci API layanan verifikasi independen (VirusTotal & urlscan.io).
+ * Jika kunci belum terbaca di memori, fungsi membaca ulang file `.env` proyek
+ * agar pengguna tidak perlu me-restart server Next.js setelah menambahkan API key.
+ */
+export function ambilKonfigVerifikasi() {
+  muatEnvProyek();
+  if (!process.env.VIRUSTOTAL_API_KEY || !process.env.URLSCAN_API_KEY) {
+    const cwd = process.cwd();
+    const kandidat = [
+      path.join(cwd, ".env.local"),
+      path.join(cwd, ".env"),
+      path.resolve(cwd, "..", "..", ".env"),
+    ];
+    for (const p of kandidat) {
+      parseEnvFile(p);
+    }
+  }
+  return {
+    virusTotalApiKey: (process.env.VIRUSTOTAL_API_KEY || "").trim(),
+    urlscanApiKey: (process.env.URLSCAN_API_KEY || "").trim(),
+  };
+}

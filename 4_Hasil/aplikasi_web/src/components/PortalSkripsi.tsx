@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import AlurInteraktif from "./AlurInteraktif";
+import AnotasiGold from "./AnotasiGold";
 import EksplorasiDatabase, { type FilterAwalDb } from "./EksplorasiDatabase";
 import VisualisasiData, { type DataStatistik } from "./VisualisasiData";
 import { formatAngka } from "@/lib/format";
 
-type HalamanAktif = "alur" | "database" | "visualisasi";
+type HalamanAktif = "alur" | "database" | "visualisasi" | "anotasi";
 
 function BrandMark() {
   return (
@@ -58,6 +59,7 @@ export default function PortalSkripsi() {
     { id: "alur", label: "Analisis" },
     { id: "database", label: "Database" },
     { id: "visualisasi", label: "Visualisasi" },
+    { id: "anotasi", label: "Anotasi Gold" },
   ];
 
   return (
@@ -151,6 +153,8 @@ export default function PortalSkripsi() {
                 }}
               />
             )}
+
+            {halaman === "anotasi" && <AnotasiGold />}
           </motion.div>
         </AnimatePresence>
       </main>

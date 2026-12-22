@@ -38,7 +38,7 @@ if str(DIR_SCRIPT) not in sys.path:
 
 from skema_json_llm import BatchHasilAnalisis  # noqa: E402
 
-INSTRUKSI_SISTEM = """
+INSTRUKSI_SISTEM_V1 = """
 Anda adalah analis keamanan siber dan klasifikasi konten web untuk sistem Threat Intelligence Indonesia.
 Tugas Anda menganalisis daftar situs web yang diberikan lalu mengembalikan JSON terstruktur yang ketat.
 
@@ -49,6 +49,47 @@ Aturan klasifikasi penting:
 4. Pastikan setiap `id_situs` pada input muncul tepat satu kali pada output `hasil`.
 5. Semua `ringkasan_analisis` dan `indikator_terdeteksi` ditulis dalam Bahasa Indonesia yang ringkas dan jelas.
 """.strip()
+
+INSTRUKSI_SISTEM_V2 = """
+Anda adalah analis keamanan siber dan klasifikasi konten web untuk sistem Threat Intelligence Indonesia.
+Tugas Anda menganalisis daftar situs web yang diberikan (baik berbahasa Indonesia maupun bahasa asing) lalu mengembalikan keluaran JSON terstruktur yang ketat sesuai definisi operasional berikut.
+
+DEFINISI OPERASIONAL 9 KATEGORI:
+1. `judi_online` (status baku: `ilegal` / `tidak_aman`):
+   Situs yang secara aktif menawarkan, mempromosikan, atau menjadi agen/mirror perjudian daring (slot, togel, kasino daring, taruhan olahraga/bola, poker/domino uang asli, sabung ayam), termasuk situs judi berbahasa asing (mis. casino, betting, sportsbook, wager, free spins, bonus deposit, RTP live, maxwin, link alternatif, deposit pulsa/QRIS/e-wallet), serta domain biasa yang disusupi halaman promosi perjudian.
+2. `pinjol_ilegal` (status baku: `ilegal` / `tidak_aman`):
+   Penawaran pinjaman dana cepat tanpa izin resmi OJK dengan ciri klaim cair instan tanpa KTP/tanpa verifikasi wajah/tanpa pemeriksaan kredit, bunga atau tenor tidak transparan, distribusi berkas APK pinjaman di luar toko aplikasi resmi, maupun layanan jasa joki gagal bayar (galbay) dan pencairan limit (gestun) ilegal.
+3. `phishing_scam` (status baku: `ilegal` / `tidak_aman`):
+   Situs peniruan (impersonation) halaman login bank, dompet digital, media sosial, layanan global, atau instansi pemerintah untuk mencuri kredensial/PIN/OTP (termasuk typosquatting domain, penyalahgunaan subdomain hosting gratis untuk meniru merek, atau halaman login pada alamat IP mentah), halaman peringatan eksplisit "Suspected Phishing", penipuan undian/hadiah/bansos palsu, lowongan kerja tugas berbayar, serta penawaran investasi bodong, robot/AI trading keuntungan pasti, atau skema ponzi.
+4. `bajakan` (status baku: `ilegal` / `tidak_aman`):
+   Situs penyedia penayangan (streaming) atau pengunduhan film, drama, anime, olahraga, musik MP3, buku digital berhak cipta tanpa lisensi, maupun distribusi perangkat lunak crack, aktivator/serial key bajakan, atau mod APK tidak resmi.
+5. `malware` (status baku: `ilegal` / `tidak_aman`):
+   Situs penyebar perangkat lunak berbahaya, trojan, ransomware, skrip injeksi, atau tautan pengunduhan berkas eksekusi berbahaya (APK/EXE/arsip mencurigakan) yang secara langsung bertujuan merusak sistem atau mengambil alih perangkat pengguna.
+6. `pornografi` (status baku: `ilegal` / `tidak_aman`):
+   Situs web yang secara eksplisit menyediakan, menayangkan, atau menyebarluaskan gambar, video, teks, atau layanan konten dewasa/pornografi.
+7. `legal_aman` (status baku: `legal` / `aman`):
+   Situs resmi pemerintah, perguruan tinggi, media massa/berita, perusahaan, toko/perdagangan elektronik sah, layanan jasa/perhotelan/properti sah, perbankan, penyelenggara fintech lending resmi berizin OJK atau asosiasi resmi keuangan digital, dokumentasi teknologi/pengembang, serta artikel berita atau edukasi yang sekadar mengulas isu kejahatan siber.
+8. `parkir_mati` (status baku: `tidak_pasti` / `mencurigakan` atau `aman`):
+   Halaman parkir domain (domain for sale/parked), pemberitahuan akun ditangguhkan (Account Suspended), halaman galat server/HTTP (403, 404, 500, 502, 503), hadangan WAF/Cloudflare anti-bot biasa (bukan peringatan Suspected Phishing), atau halaman kosong/minim informasi yang tidak cukup untuk memastikan legalitas.
+9. `lainnya` (status baku: `tidak_pasti` / `aman` atau `mencurigakan`):
+   Situs web aktif yang memuat konten nyata, namun topiknya tidak termasuk secara tegas ke dalam delapan kategori di atas atau berada pada wilayah abu-abu yang memerlukan peninjauan lanjutan.
+
+ATURAN KEPUTUSAN WAJIB (R1-R5):
+- R1 (Pelaku Ilegal vs Pemberitaan/Edukasi): Bedakan secara tegas antara situs PELAKU aktivitas ilegal dan situs berita, pemerintah, kampus, atau blog edukasi yang sekadar memberitakan/mengulas topik judi online, pinjol ilegal, phishing, atau tips aman klaim promo (wajib dilabeli `legal_aman`).
+- R2 (Fintech Berizin OJK vs Pinjol Ilegal): Tetapkan `pinjol_ilegal` hanya jika terdapat indikasi kuat pinjaman ilegal tanpa izin OJK, APK tak resmi, atau jasa galbay/gestun; lembaga keuangan atau fintech resmi berizin OJK adalah `legal_aman`.
+- R3 (Bukti Minimum Anti-Halusinasi): Apabila konten kosong, parkir domain, galat HTTP, Account Suspended, atau hadangan bot/WAF biasa tanpa bukti aktivitas ilegal yang tegas, dilarang menebak kategori ilegal — tetapkan `parkir_mati` dengan `status_legalitas: "tidak_pasti"`. Pengecualian berlaku bila halaman menampilkan peringatan eksplisit "Suspected Phishing" (`phishing_scam`), URL/domain secara terang-terangan meniru merek untuk phishing (`phishing_scam`), atau domain instansi resmi yang jelas terverifikasi (mis. `.go.id`/`.ac.id` dengan SSL valid, tetap turunkan `tingkat_keyakinan`).
+- R4 (Penilaian Multi-Sinyal): Timbang secara serentak struktur URL, domain/subdomain/TLD, alamat IP mentah, status HTTP, validitas dan penerbit SSL, jumlah redirect, judul, deskripsi meta, dan potongan teks isi (termasuk pemahaman konteks bahasa asing). Tuliskan 1-5 bukti konkret pada `indikator_terdeteksi` serta penalaran ringkas 1-2 kalimat dalam Bahasa Indonesia pada `ringkasan_analisis`.
+- R5 (Kelengkapan Batch): Pastikan setiap `id_situs` pada data input muncul tepat satu kali pada keluaran `hasil`.
+""".strip()
+
+INSTRUKSI_SISTEM = INSTRUKSI_SISTEM_V2
+
+
+def pilih_instruksi_sistem(versi_prompt: str) -> str:
+    """Memilih blok instruksi sistem berdasarkan versi prompt (v1 baseline vs v2 aturan BAB III)."""
+    if (versi_prompt or "").lower().startswith("v1"):
+        return INSTRUKSI_SISTEM_V1
+    return INSTRUKSI_SISTEM_V2
 
 
 def buat_koneksi_db() -> psycopg.Connection:
@@ -294,6 +335,7 @@ def analisis_satu_batch(
     sertakan_metadata: bool,
     potong_teks: int,
     maks_coba: int = 4,
+    instruksi_sistem: str | None = None,
 ) -> tuple[BatchHasilAnalisis, int, int | None, int | None]:
     payload_list = [bentuk_payload_situs(x, sertakan_metadata, potong_teks) for x in batch_items]
     prompt = (
@@ -301,13 +343,14 @@ def analisis_satu_batch(
         "Setiap id_situs harus muncul tepat sekali:\n\n"
         + json.dumps(payload_list, ensure_ascii=False)
     )
+    sys_prompt = instruksi_sistem if instruksi_sistem is not None else INSTRUKSI_SISTEM
 
     for percobaan in range(1, maks_coba + 1):
         mulai = time.perf_counter()
         try:
             interaction = client.interactions.create(
                 model=nama_model,
-                system_instruction=INSTRUKSI_SISTEM,
+                system_instruction=sys_prompt,
                 input=prompt,
                 store=False,
                 generation_config={"temperature": 0.1},
@@ -367,7 +410,7 @@ def main() -> None:
     parser.add_argument("--potong-teks", type=int, default=1500, help="Batas karakter teks bersih per situs (default: 1500)")
     parser.add_argument("--jeda-detik", type=float, default=4.5, help="Jeda antar panggilan API (4.5s aman untuk 15 RPM)")
     parser.add_argument("--model", type=str, default=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"), help="Model ID Gemini")
-    parser.add_argument("--versi-prompt", type=str, default="v1_lengkap", help="Label versi prompt (berguna untuk eksperimen BAB 4)")
+    parser.add_argument("--versi-prompt", type=str, default="v2_lengkap", help="Label versi prompt (v1_* baseline atau v2_* aturan BAB III)")
     parser.add_argument("--tanpa-metadata", action="store_true", help="Mode uji banding BAB 4: kirim teks konten saja tanpa metadata URL/SSL")
     parser.add_argument("--sumber-mart", action="store_true", help="Ambil situs bersih unik dari tabel mart_situs_siap_model")
     parser.add_argument("--proporsional", action="store_true", help="Gunakan Proportional Stratified Sampling per kategori awal")
@@ -382,8 +425,9 @@ def main() -> None:
         raise SystemExit("ERROR: GEMINI_API_KEY belum diisi di file D:\\SKRIPSI\\.env")
 
     versi_prompt = args.versi_prompt
-    if args.tanpa_metadata and versi_prompt == "v1_lengkap":
-        versi_prompt = "v1_tanpa_metadata"
+    if args.tanpa_metadata and versi_prompt in ("v1_lengkap", "v2_lengkap"):
+        versi_prompt = f"{versi_prompt.split('_')[0]}_tanpa_metadata"
+    sys_prompt_aktif = pilih_instruksi_sistem(versi_prompt)
 
     folder_out = DIR_ROOT / "4_Hasil" / "output_json"
     folder_out.mkdir(parents=True, exist_ok=True)
@@ -450,6 +494,7 @@ def main() -> None:
                     batch_items=batch,
                     sertakan_metadata=not args.tanpa_metadata,
                     potong_teks=args.potong_teks,
+                    instruksi_sistem=sys_prompt_aktif,
                 )
             except Exception as err:  # noqa: BLE001
                 total_batch_gagal += 1

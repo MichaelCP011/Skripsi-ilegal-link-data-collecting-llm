@@ -1,0 +1,1554 @@
+{
+  "waktu_evaluasi": "2026-12-22T11:58:20.551608+00:00",
+  "jumlah_gold": 250,
+  "distribusi_gold": {
+    "malware": 3,
+    "legal_aman": 90,
+    "parkir_mati": 24,
+    "judi_online": 46,
+    "bajakan": 30,
+    "lainnya": 7,
+    "pornografi": 4,
+    "pinjol_ilegal": 11,
+    "phishing_scam": 35
+  },
+  "eksperimen": {
+    "A_utama": {
+      "nama": "Konfigurasi A — Gemini 3.5 Flash-Lite (v2 Lengkap: URL+Metadata+Konten)",
+      "model": "gemini-3.5-flash-lite",
+      "versi_prompt": "v2_lengkap",
+      "sertakan_metadata": true,
+      "jumlah_terklasifikasi": 250,
+      "kepatuhan_json_persen": 100.0,
+      "level1_9kategori": {
+        "n": 250,
+        "benar": 161,
+        "accuracy": 0.644,
+        "macro_precision": 0.558,
+        "macro_recall": 0.4589,
+        "macro_f1": 0.4562,
+        "weighted_precision": 0.6536,
+        "weighted_recall": 0.644,
+        "weighted_f1": 0.6174,
+        "per_kelas": {
+          "judi_online": {
+            "support": 46,
+            "prediksi_total": 50,
+            "tp": 40,
+            "fp": 10,
+            "fn": 6,
+            "precision": 0.8,
+            "recall": 0.8696,
+            "f1": 0.8333
+          },
+          "pinjol_ilegal": {
+            "support": 11,
+            "prediksi_total": 1,
+            "tp": 1,
+            "fp": 0,
+            "fn": 10,
+            "precision": 1.0,
+            "recall": 0.0909,
+            "f1": 0.1667
+          },
+          "phishing_scam": {
+            "support": 35,
+            "prediksi_total": 17,
+            "tp": 11,
+            "fp": 6,
+            "fn": 24,
+            "precision": 0.6471,
+            "recall": 0.3143,
+            "f1": 0.4231
+          },
+          "bajakan": {
+            "support": 30,
+            "prediksi_total": 25,
+            "tp": 20,
+            "fp": 5,
+            "fn": 10,
+            "precision": 0.8,
+            "recall": 0.6667,
+            "f1": 0.7273
+          },
+          "malware": {
+            "support": 3,
+            "prediksi_total": 2,
+            "tp": 0,
+            "fp": 2,
+            "fn": 3,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "pornografi": {
+            "support": 4,
+            "prediksi_total": 5,
+            "tp": 4,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.8889
+          },
+          "legal_aman": {
+            "support": 90,
+            "prediksi_total": 120,
+            "tp": 77,
+            "fp": 43,
+            "fn": 13,
+            "precision": 0.6417,
+            "recall": 0.8556,
+            "f1": 0.7333
+          },
+          "parkir_mati": {
+            "support": 24,
+            "prediksi_total": 24,
+            "tp": 8,
+            "fp": 16,
+            "fn": 16,
+            "precision": 0.3333,
+            "recall": 0.3333,
+            "f1": 0.3333
+          },
+          "lainnya": {
+            "support": 7,
+            "prediksi_total": 6,
+            "tp": 0,
+            "fp": 6,
+            "fn": 7,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            40,
+            0,
+            1,
+            0,
+            0,
+            0,
+            4,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            10,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            11,
+            1,
+            1,
+            0,
+            10,
+            7,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            9,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            1,
+            1,
+            1,
+            77,
+            5,
+            3
+          ],
+          [
+            7,
+            0,
+            3,
+            2,
+            0,
+            0,
+            4,
+            8,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5,
+            2,
+            0
+          ]
+        ],
+        "urutan_kelas": [
+          "judi_online",
+          "pinjol_ilegal",
+          "phishing_scam",
+          "bajakan",
+          "malware",
+          "pornografi",
+          "legal_aman",
+          "parkir_mati",
+          "lainnya"
+        ]
+      },
+      "level2_3legalitas_baku": {
+        "n": 250,
+        "benar": 167,
+        "accuracy": 0.668,
+        "macro_precision": 0.5913,
+        "macro_recall": 0.6006,
+        "macro_f1": 0.5846,
+        "weighted_precision": 0.6968,
+        "weighted_recall": 0.668,
+        "weighted_f1": 0.6676,
+        "per_kelas": {
+          "ilegal": {
+            "support": 129,
+            "prediksi_total": 95,
+            "tp": 79,
+            "fp": 16,
+            "fn": 50,
+            "precision": 0.8316,
+            "recall": 0.6124,
+            "f1": 0.7054
+          },
+          "legal": {
+            "support": 90,
+            "prediksi_total": 122,
+            "tp": 78,
+            "fp": 44,
+            "fn": 12,
+            "precision": 0.6393,
+            "recall": 0.8667,
+            "f1": 0.7358
+          },
+          "tidak_pasti": {
+            "support": 31,
+            "prediksi_total": 33,
+            "tp": 10,
+            "fp": 23,
+            "fn": 21,
+            "precision": 0.303,
+            "recall": 0.3226,
+            "f1": 0.3125
+          }
+        },
+        "confusion_matrix": [
+          [
+            79,
+            35,
+            15
+          ],
+          [
+            4,
+            78,
+            8
+          ],
+          [
+            12,
+            9,
+            10
+          ]
+        ],
+        "urutan_kelas": [
+          "ilegal",
+          "legal",
+          "tidak_pasti"
+        ]
+      },
+      "level2_3legalitas_mentah": {
+        "n": 250,
+        "benar": 167,
+        "accuracy": 0.668,
+        "macro_precision": 0.5905,
+        "macro_recall": 0.6,
+        "macro_f1": 0.5846,
+        "weighted_precision": 0.6937,
+        "weighted_recall": 0.668,
+        "weighted_f1": 0.6669,
+        "per_kelas": {
+          "ilegal": {
+            "support": 128,
+            "prediksi_total": 95,
+            "tp": 78,
+            "fp": 17,
+            "fn": 50,
+            "precision": 0.8211,
+            "recall": 0.6094,
+            "f1": 0.6996
+          },
+          "legal": {
+            "support": 91,
+            "prediksi_total": 122,
+            "tp": 79,
+            "fp": 43,
+            "fn": 12,
+            "precision": 0.6475,
+            "recall": 0.8681,
+            "f1": 0.7418
+          },
+          "tidak_pasti": {
+            "support": 31,
+            "prediksi_total": 33,
+            "tp": 10,
+            "fp": 23,
+            "fn": 21,
+            "precision": 0.303,
+            "recall": 0.3226,
+            "f1": 0.3125
+          }
+        },
+        "confusion_matrix": [
+          [
+            78,
+            35,
+            15
+          ],
+          [
+            4,
+            79,
+            8
+          ],
+          [
+            13,
+            8,
+            10
+          ]
+        ],
+        "urutan_kelas": [
+          "ilegal",
+          "legal",
+          "tidak_pasti"
+        ]
+      },
+      "level3_biner_ilegal": {
+        "tp": 79,
+        "fp": 16,
+        "fn": 50,
+        "tn": 105,
+        "accuracy": 0.736,
+        "precision_ilegal": 0.8316,
+        "recall_ilegal": 0.6124,
+        "specificity_non_ilegal": 0.8678,
+        "f1_ilegal": 0.7054
+      },
+      "efisiensi_operasional": {
+        "rata_latensi_batch_ms": 27109.1,
+        "median_latensi_batch_ms": 9169.0,
+        "rata_token_in": 712.9,
+        "rata_token_out": 187.8,
+        "rata_keyakinan": 0.953,
+        "meta_run": {
+          "batch_dikirim": 25,
+          "batch_valid_json": 25,
+          "item_hilang_putaran_awal": 0,
+          "putaran_susulan": 0
+        }
+      }
+    },
+    "B_ablasi": {
+      "nama": "Konfigurasi B — Gemini 3.5 Flash-Lite (v2 Tanpa Metadata / Uji Ablasi)",
+      "model": "gemini-3.5-flash-lite",
+      "versi_prompt": "v2_tanpa_metadata",
+      "sertakan_metadata": false,
+      "jumlah_terklasifikasi": 250,
+      "kepatuhan_json_persen": 100.0,
+      "level1_9kategori": {
+        "n": 250,
+        "benar": 159,
+        "accuracy": 0.636,
+        "macro_precision": 0.5524,
+        "macro_recall": 0.4463,
+        "macro_f1": 0.443,
+        "weighted_precision": 0.6437,
+        "weighted_recall": 0.636,
+        "weighted_f1": 0.6019,
+        "per_kelas": {
+          "judi_online": {
+            "support": 46,
+            "prediksi_total": 50,
+            "tp": 41,
+            "fp": 9,
+            "fn": 5,
+            "precision": 0.82,
+            "recall": 0.8913,
+            "f1": 0.8542
+          },
+          "pinjol_ilegal": {
+            "support": 11,
+            "prediksi_total": 1,
+            "tp": 1,
+            "fp": 0,
+            "fn": 10,
+            "precision": 1.0,
+            "recall": 0.0909,
+            "f1": 0.1667
+          },
+          "phishing_scam": {
+            "support": 35,
+            "prediksi_total": 14,
+            "tp": 9,
+            "fp": 5,
+            "fn": 26,
+            "precision": 0.6429,
+            "recall": 0.2571,
+            "f1": 0.3673
+          },
+          "bajakan": {
+            "support": 30,
+            "prediksi_total": 23,
+            "tp": 17,
+            "fp": 6,
+            "fn": 13,
+            "precision": 0.7391,
+            "recall": 0.5667,
+            "f1": 0.6415
+          },
+          "malware": {
+            "support": 3,
+            "prediksi_total": 2,
+            "tp": 0,
+            "fp": 2,
+            "fn": 3,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "pornografi": {
+            "support": 4,
+            "prediksi_total": 5,
+            "tp": 4,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.8889
+          },
+          "legal_aman": {
+            "support": 90,
+            "prediksi_total": 127,
+            "tp": 79,
+            "fp": 48,
+            "fn": 11,
+            "precision": 0.622,
+            "recall": 0.8778,
+            "f1": 0.7281
+          },
+          "parkir_mati": {
+            "support": 24,
+            "prediksi_total": 23,
+            "tp": 8,
+            "fp": 15,
+            "fn": 16,
+            "precision": 0.3478,
+            "recall": 0.3333,
+            "f1": 0.3404
+          },
+          "lainnya": {
+            "support": 7,
+            "prediksi_total": 5,
+            "tp": 0,
+            "fp": 5,
+            "fn": 7,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            41,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            10,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            9,
+            1,
+            1,
+            0,
+            12,
+            6,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            17,
+            0,
+            0,
+            11,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            1,
+            1,
+            1,
+            79,
+            4,
+            2
+          ],
+          [
+            6,
+            0,
+            3,
+            2,
+            0,
+            0,
+            5,
+            8,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5,
+            2,
+            0
+          ]
+        ],
+        "urutan_kelas": [
+          "judi_online",
+          "pinjol_ilegal",
+          "phishing_scam",
+          "bajakan",
+          "malware",
+          "pornografi",
+          "legal_aman",
+          "parkir_mati",
+          "lainnya"
+        ]
+      },
+      "level2_3legalitas_baku": {
+        "n": 250,
+        "benar": 167,
+        "accuracy": 0.668,
+        "macro_precision": 0.6028,
+        "macro_recall": 0.6017,
+        "macro_f1": 0.5877,
+        "weighted_precision": 0.6975,
+        "weighted_recall": 0.668,
+        "weighted_f1": 0.6644,
+        "per_kelas": {
+          "ilegal": {
+            "support": 129,
+            "prediksi_total": 93,
+            "tp": 78,
+            "fp": 15,
+            "fn": 51,
+            "precision": 0.8387,
+            "recall": 0.6047,
+            "f1": 0.7027
+          },
+          "legal": {
+            "support": 90,
+            "prediksi_total": 129,
+            "tp": 79,
+            "fp": 50,
+            "fn": 11,
+            "precision": 0.6124,
+            "recall": 0.8778,
+            "f1": 0.7215
+          },
+          "tidak_pasti": {
+            "support": 31,
+            "prediksi_total": 28,
+            "tp": 10,
+            "fp": 18,
+            "fn": 21,
+            "precision": 0.3571,
+            "recall": 0.3226,
+            "f1": 0.339
+          }
+        },
+        "confusion_matrix": [
+          [
+            78,
+            40,
+            11
+          ],
+          [
+            4,
+            79,
+            7
+          ],
+          [
+            11,
+            10,
+            10
+          ]
+        ],
+        "urutan_kelas": [
+          "ilegal",
+          "legal",
+          "tidak_pasti"
+        ]
+      },
+      "level2_3legalitas_mentah": {
+        "n": 250,
+        "benar": 167,
+        "accuracy": 0.668,
+        "macro_precision": 0.6018,
+        "macro_recall": 0.6011,
+        "macro_f1": 0.5877,
+        "weighted_precision": 0.6939,
+        "weighted_recall": 0.668,
+        "weighted_f1": 0.6635,
+        "per_kelas": {
+          "ilegal": {
+            "support": 128,
+            "prediksi_total": 93,
+            "tp": 77,
+            "fp": 16,
+            "fn": 51,
+            "precision": 0.828,
+            "recall": 0.6016,
+            "f1": 0.6968
+          },
+          "legal": {
+            "support": 91,
+            "prediksi_total": 129,
+            "tp": 80,
+            "fp": 49,
+            "fn": 11,
+            "precision": 0.6202,
+            "recall": 0.8791,
+            "f1": 0.7273
+          },
+          "tidak_pasti": {
+            "support": 31,
+            "prediksi_total": 28,
+            "tp": 10,
+            "fp": 18,
+            "fn": 21,
+            "precision": 0.3571,
+            "recall": 0.3226,
+            "f1": 0.339
+          }
+        },
+        "confusion_matrix": [
+          [
+            77,
+            40,
+            11
+          ],
+          [
+            4,
+            80,
+            7
+          ],
+          [
+            12,
+            9,
+            10
+          ]
+        ],
+        "urutan_kelas": [
+          "ilegal",
+          "legal",
+          "tidak_pasti"
+        ]
+      },
+      "level3_biner_ilegal": {
+        "tp": 78,
+        "fp": 15,
+        "fn": 51,
+        "tn": 106,
+        "accuracy": 0.736,
+        "precision_ilegal": 0.8387,
+        "recall_ilegal": 0.6047,
+        "specificity_non_ilegal": 0.876,
+        "f1_ilegal": 0.7027
+      },
+      "efisiensi_operasional": {
+        "rata_latensi_batch_ms": 46747.2,
+        "median_latensi_batch_ms": 8342.0,
+        "rata_token_in": 599.3,
+        "rata_token_out": 184.8,
+        "rata_keyakinan": 0.9604,
+        "meta_run": {
+          "batch_dikirim": 25,
+          "batch_valid_json": 25,
+          "item_hilang_putaran_awal": 0,
+          "putaran_susulan": 0
+        }
+      }
+    },
+    "C_model31": {
+      "nama": "Konfigurasi C — Gemini 3.1 Flash-Lite (v2 Lengkap: Pembanding Model)",
+      "model": "gemini-3.1-flash-lite",
+      "versi_prompt": "v2_lengkap",
+      "sertakan_metadata": true,
+      "jumlah_terklasifikasi": 250,
+      "kepatuhan_json_persen": 100.0,
+      "level1_9kategori": {
+        "n": 250,
+        "benar": 165,
+        "accuracy": 0.66,
+        "macro_precision": 0.6344,
+        "macro_recall": 0.5251,
+        "macro_f1": 0.5227,
+        "weighted_precision": 0.6799,
+        "weighted_recall": 0.66,
+        "weighted_f1": 0.6389,
+        "per_kelas": {
+          "judi_online": {
+            "support": 46,
+            "prediksi_total": 52,
+            "tp": 43,
+            "fp": 9,
+            "fn": 3,
+            "precision": 0.8269,
+            "recall": 0.9348,
+            "f1": 0.8776
+          },
+          "pinjol_ilegal": {
+            "support": 11,
+            "prediksi_total": 1,
+            "tp": 1,
+            "fp": 0,
+            "fn": 10,
+            "precision": 1.0,
+            "recall": 0.0909,
+            "f1": 0.1667
+          },
+          "phishing_scam": {
+            "support": 35,
+            "prediksi_total": 18,
+            "tp": 11,
+            "fp": 7,
+            "fn": 24,
+            "precision": 0.6111,
+            "recall": 0.3143,
+            "f1": 0.4151
+          },
+          "bajakan": {
+            "support": 30,
+            "prediksi_total": 22,
+            "tp": 17,
+            "fp": 5,
+            "fn": 13,
+            "precision": 0.7727,
+            "recall": 0.5667,
+            "f1": 0.6538
+          },
+          "malware": {
+            "support": 3,
+            "prediksi_total": 2,
+            "tp": 1,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.5,
+            "recall": 0.3333,
+            "f1": 0.4
+          },
+          "pornografi": {
+            "support": 4,
+            "prediksi_total": 5,
+            "tp": 4,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.8889
+          },
+          "legal_aman": {
+            "support": 90,
+            "prediksi_total": 114,
+            "tp": 78,
+            "fp": 36,
+            "fn": 12,
+            "precision": 0.6842,
+            "recall": 0.8667,
+            "f1": 0.7647
+          },
+          "parkir_mati": {
+            "support": 24,
+            "prediksi_total": 21,
+            "tp": 8,
+            "fp": 13,
+            "fn": 16,
+            "precision": 0.381,
+            "recall": 0.3333,
+            "f1": 0.3556
+          },
+          "lainnya": {
+            "support": 7,
+            "prediksi_total": 15,
+            "tp": 2,
+            "fp": 13,
+            "fn": 5,
+            "precision": 0.1333,
+            "recall": 0.2857,
+            "f1": 0.1818
+          }
+        },
+        "confusion_matrix": [
+          [
+            43,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            10,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            11,
+            1,
+            0,
+            0,
+            7,
+            6,
+            7
+          ],
+          [
+            0,
+            0,
+            0,
+            17,
+            0,
+            0,
+            10,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4,
+            1,
+            1,
+            1,
+            78,
+            3,
+            2
+          ],
+          [
+            6,
+            0,
+            3,
+            2,
+            0,
+            0,
+            4,
+            8,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            2,
+            2
+          ]
+        ],
+        "urutan_kelas": [
+          "judi_online",
+          "pinjol_ilegal",
+          "phishing_scam",
+          "bajakan",
+          "malware",
+          "pornografi",
+          "legal_aman",
+          "parkir_mati",
+          "lainnya"
+        ]
+      },
+      "level2_3legalitas_baku": {
+        "n": 250,
+        "benar": 174,
+        "accuracy": 0.696,
+        "macro_precision": 0.6207,
+        "macro_recall": 0.6279,
+        "macro_f1": 0.6157,
+        "weighted_precision": 0.7136,
+        "weighted_recall": 0.696,
+        "weighted_f1": 0.6938,
+        "per_kelas": {
+          "ilegal": {
+            "support": 129,
+            "prediksi_total": 101,
+            "tp": 84,
+            "fp": 17,
+            "fn": 45,
+            "precision": 0.8317,
+            "recall": 0.6512,
+            "f1": 0.7304
+          },
+          "legal": {
+            "support": 90,
+            "prediksi_total": 119,
+            "tp": 79,
+            "fp": 40,
+            "fn": 11,
+            "precision": 0.6639,
+            "recall": 0.8778,
+            "f1": 0.756
+          },
+          "tidak_pasti": {
+            "support": 31,
+            "prediksi_total": 30,
+            "tp": 11,
+            "fp": 19,
+            "fn": 20,
+            "precision": 0.3667,
+            "recall": 0.3548,
+            "f1": 0.3607
+          }
+        },
+        "confusion_matrix": [
+          [
+            84,
+            31,
+            14
+          ],
+          [
+            6,
+            79,
+            5
+          ],
+          [
+            11,
+            9,
+            11
+          ]
+        ],
+        "urutan_kelas": [
+          "ilegal",
+          "legal",
+          "tidak_pasti"
+        ]
+      },
+      "level2_3legalitas_mentah": {
+        "n": 250,
+        "benar": 174,
+        "accuracy": 0.696,
+        "macro_precision": 0.6202,
+        "macro_recall": 0.6275,
+        "macro_f1": 0.6158,
+        "weighted_precision": 0.7109,
+        "weighted_recall": 0.696,
+        "weighted_f1": 0.6932,
+        "per_kelas": {
+          "ilegal": {
+            "support": 128,
+            "prediksi_total": 101,
+            "tp": 83,
+            "fp": 18,
+            "fn": 45,
+            "precision": 0.8218,
+            "recall": 0.6484,
+            "f1": 0.7249
+          },
+          "legal": {
+            "support": 91,
+            "prediksi_total": 119,
+            "tp": 80,
+            "fp": 39,
+            "fn": 11,
+            "precision": 0.6723,
+            "recall": 0.8791,
+            "f1": 0.7619
+          },
+          "tidak_pasti": {
+            "support": 31,
+            "prediksi_total": 30,
+            "tp": 11,
+            "fp": 19,
+            "fn": 20,
+            "precision": 0.3667,
+            "recall": 0.3548,
+            "f1": 0.3607
+          }
+        },
+        "confusion_matrix": [
+          [
+            83,
+            31,
+            14
+          ],
+          [
+            6,
+            80,
+            5
+          ],
+          [
+            12,
+            8,
+            11
+          ]
+        ],
+        "urutan_kelas": [
+          "ilegal",
+          "legal",
+          "tidak_pasti"
+        ]
+      },
+      "level3_biner_ilegal": {
+        "tp": 84,
+        "fp": 17,
+        "fn": 45,
+        "tn": 104,
+        "accuracy": 0.752,
+        "precision_ilegal": 0.8317,
+        "recall_ilegal": 0.6512,
+        "specificity_non_ilegal": 0.8595,
+        "f1_ilegal": 0.7304
+      },
+      "efisiensi_operasional": {
+        "rata_latensi_batch_ms": 7118.6,
+        "median_latensi_batch_ms": 5528.0,
+        "rata_token_in": 712.9,
+        "rata_token_out": 180.7,
+        "rata_keyakinan": 0.9617,
+        "meta_run": {
+          "batch_dikirim": 25,
+          "batch_valid_json": 25,
+          "item_hilang_putaran_awal": 0,
+          "putaran_susulan": 0
+        }
+      }
+    },
+    "D_baseline": {
+      "nama": "Konfigurasi D — Gemini 3.5 Flash-Lite (v1 Baseline Prompt Sederhana)",
+      "model": "gemini-3.5-flash-lite",
+      "versi_prompt": "v1_baseline",
+      "sertakan_metadata": true,
+      "jumlah_terklasifikasi": 250,
+      "kepatuhan_json_persen": 100.0,
+      "level1_9kategori": {
+        "n": 250,
+        "benar": 159,
+        "accuracy": 0.636,
+        "macro_precision": 0.5611,
+        "macro_recall": 0.4479,
+        "macro_f1": 0.4516,
+        "weighted_precision": 0.6544,
+        "weighted_recall": 0.636,
+        "weighted_f1": 0.6129,
+        "per_kelas": {
+          "judi_online": {
+            "support": 46,
+            "prediksi_total": 48,
+            "tp": 39,
+            "fp": 9,
+            "fn": 7,
+            "precision": 0.8125,
+            "recall": 0.8478,
+            "f1": 0.8298
+          },
+          "pinjol_ilegal": {
+            "support": 11,
+            "prediksi_total": 1,
+            "tp": 1,
+            "fp": 0,
+            "fn": 10,
+            "precision": 1.0,
+            "recall": 0.0909,
+            "f1": 0.1667
+          },
+          "phishing_scam": {
+            "support": 35,
+            "prediksi_total": 18,
+            "tp": 11,
+            "fp": 7,
+            "fn": 24,
+            "precision": 0.6111,
+            "recall": 0.3143,
+            "f1": 0.4151
+          },
+          "bajakan": {
+            "support": 30,
+            "prediksi_total": 23,
+            "tp": 17,
+            "fp": 6,
+            "fn": 13,
+            "precision": 0.7391,
+            "recall": 0.5667,
+            "f1": 0.6415
+          },
+          "malware": {
+            "support": 3,
+            "prediksi_total": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "pornografi": {
+            "support": 4,
+            "prediksi_total": 5,
+            "tp": 4,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.8889
+          },
+          "legal_aman": {
+            "support": 90,
+            "prediksi_total": 123,
+            "tp": 79,
+            "fp": 44,
+            "fn": 11,
+            "precision": 0.6423,
+            "recall": 0.8778,
+            "f1": 0.7418
+          },
+          "parkir_mati": {
+            "support": 24,
+            "prediksi_total": 18,
+            "tp": 8,
+            "fp": 10,
+            "fn": 16,
+            "precision": 0.4444,
+            "recall": 0.3333,
+            "f1": 0.381
+          },
+          "lainnya": {
+            "support": 7,
+            "prediksi_total": 14,
+            "tp": 0,
+            "fp": 14,
+            "fn": 7,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            39,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            10,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            11,
+            2,
+            0,
+            0,
+            8,
+            4,
+            7
+          ],
+          [
+            0,
+            0,
+            0,
+            17,
+            0,
+            0,
+            10,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4,
+            1,
+            0,
+            1,
+            79,
+            2,
+            3
+          ],
+          [
+            6,
+            0,
+            3,
+            2,
+            0,
+            0,
+            5,
+            8,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5,
+            2,
+            0
+          ]
+        ],
+        "urutan_kelas": [
+          "judi_online",
+          "pinjol_ilegal",
+          "phishing_scam",
+          "bajakan",
+          "malware",
+          "pornografi",
+          "legal_aman",
+          "parkir_mati",
+          "lainnya"
+        ]
+      },
+      "level2_3legalitas_baku": {
+        "n": 250,
+        "benar": 156,
+        "accuracy": 0.624,
+        "macro_precision": 0.5609,
+        "macro_recall": 0.5744,
+        "macro_f1": 0.5466,
+        "weighted_precision": 0.6767,
+        "weighted_recall": 0.624,
+        "weighted_f1": 0.6238,
+        "per_kelas": {
+          "ilegal": {
+            "support": 129,
+            "prediksi_total": 81,
+            "tp": 66,
+            "fp": 15,
+            "fn": 63,
+            "precision": 0.8148,
+            "recall": 0.5116,
+            "f1": 0.6286
+          },
+          "legal": {
+            "support": 90,
+            "prediksi_total": 127,
+            "tp": 80,
+            "fp": 47,
+            "fn": 10,
+            "precision": 0.6299,
+            "recall": 0.8889,
+            "f1": 0.7373
+          },
+          "tidak_pasti": {
+            "support": 31,
+            "prediksi_total": 42,
+            "tp": 10,
+            "fp": 32,
+            "fn": 21,
+            "precision": 0.2381,
+            "recall": 0.3226,
+            "f1": 0.274
+          }
+        },
+        "confusion_matrix": [
+          [
+            66,
+            37,
+            26
+          ],
+          [
+            4,
+            80,
+            6
+          ],
+          [
+            11,
+            10,
+            10
+          ]
+        ],
+        "urutan_kelas": [
+          "ilegal",
+          "legal",
+          "tidak_pasti"
+        ]
+      },
+      "level2_3legalitas_mentah": {
+        "n": 250,
+        "benar": 156,
+        "accuracy": 0.624,
+        "macro_precision": 0.5595,
+        "macro_recall": 0.5735,
+        "macro_f1": 0.5464,
+        "weighted_precision": 0.6725,
+        "weighted_recall": 0.624,
+        "weighted_f1": 0.6229,
+        "per_kelas": {
+          "ilegal": {
+            "support": 128,
+            "prediksi_total": 81,
+            "tp": 65,
+            "fp": 16,
+            "fn": 63,
+            "precision": 0.8025,
+            "recall": 0.5078,
+            "f1": 0.622
+          },
+          "legal": {
+            "support": 91,
+            "prediksi_total": 127,
+            "tp": 81,
+            "fp": 46,
+            "fn": 10,
+            "precision": 0.6378,
+            "recall": 0.8901,
+            "f1": 0.7431
+          },
+          "tidak_pasti": {
+            "support": 31,
+            "prediksi_total": 42,
+            "tp": 10,
+            "fp": 32,
+            "fn": 21,
+            "precision": 0.2381,
+            "recall": 0.3226,
+            "f1": 0.274
+          }
+        },
+        "confusion_matrix": [
+          [
+            65,
+            37,
+            26
+          ],
+          [
+            4,
+            81,
+            6
+          ],
+          [
+            12,
+            9,
+            10
+          ]
+        ],
+        "urutan_kelas": [
+          "ilegal",
+          "legal",
+          "tidak_pasti"
+        ]
+      },
+      "level3_biner_ilegal": {
+        "tp": 66,
+        "fp": 15,
+        "fn": 63,
+        "tn": 106,
+        "accuracy": 0.688,
+        "precision_ilegal": 0.8148,
+        "recall_ilegal": 0.5116,
+        "specificity_non_ilegal": 0.876,
+        "f1_ilegal": 0.6286
+      },
+      "efisiensi_operasional": {
+        "rata_latensi_batch_ms": 23445.8,
+        "median_latensi_batch_ms": 10551.0,
+        "rata_token_in": 603.2,
+        "rata_token_out": 181.6,
+        "rata_keyakinan": 0.9393,
+        "meta_run": {
+          "batch_dikirim": 25,
+          "batch_valid_json": 25,
+          "item_hilang_putaran_awal": 0,
+          "putaran_susulan": 0
+        }
+      }
+    }
+  },
+  "uji_mcnemar": {
+    "A (v2 Lengkap) vs B (v2 Tanpa Metadata / Uji Ablasi)": {
+      "a_benar_b_salah": 5,
+      "a_salah_b_benar": 3,
+      "keduanya_benar": 156,
+      "keduanya_salah": 86,
+      "chi2_edwards": 0.125,
+      "p_value_exact": 0.72656,
+      "signifikan_005": false
+    },
+    "A (Gemini 3.5 Flash-Lite) vs C (Gemini 3.1 Flash-Lite)": {
+      "a_benar_b_salah": 4,
+      "a_salah_b_benar": 8,
+      "keduanya_benar": 157,
+      "keduanya_salah": 81,
+      "chi2_edwards": 0.75,
+      "p_value_exact": 0.3877,
+      "signifikan_005": false
+    },
+    "A (v2 Aturan BAB III) vs D (v1 Prompt Baseline)": {
+      "a_benar_b_salah": 4,
+      "a_salah_b_benar": 2,
+      "keduanya_benar": 157,
+      "keduanya_salah": 87,
+      "chi2_edwards": 0.1667,
+      "p_value_exact": 0.6875,
+      "signifikan_005": false
+    }
+  }
+}

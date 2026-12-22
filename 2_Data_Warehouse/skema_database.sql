@@ -177,9 +177,43 @@ CREATE TABLE IF NOT EXISTS tabel_evaluasi_gold (
     id_situs                    BIGINT NOT NULL UNIQUE REFERENCES dim_situs(id_situs),
     id_kategori_sebenarnya      INTEGER NOT NULL REFERENCES dim_kategori(id_kategori),
     status_legalitas_sebenarnya VARCHAR(20) NOT NULL CHECK (status_legalitas_sebenarnya IN ('ilegal', 'legal', 'tidak_pasti')),
-    sumber_verifikasi           VARCHAR(100) NOT NULL, -- manual, ojk, urlhaus, openphish, tranco
+    status_keamanan_sebenarnya  VARCHAR(20) NOT NULL DEFAULT 'mencurigakan' CHECK (status_keamanan_sebenarnya IN ('tidak_aman', 'aman', 'mencurigakan')),
+    sumber_verifikasi           VARCHAR(100) NOT NULL, -- manual_blind, manual_dan_otoritas, ojk, openphish, tranco
     catatan                     TEXT,
     diverifikasi_pada           TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Tabel Antrean Sampel Uji Blind Terstratifikasi (250 Situs, seed=42)
+-- Kolom strata_sampling disembunyikan dari UI anotasi agar proses pelabelan 100% blind.
+CREATE TABLE IF NOT EXISTS antrean_sampel_gold (
+    urutan_uji        INTEGER PRIMARY KEY,
+    id_situs          BIGINT NOT NULL UNIQUE REFERENCES dim_situs(id_situs),
+    strata_sampling   VARCHAR(50) NOT NULL,
+    catatan_otoritas  TEXT DEFAULT '',
+    seed_sampling     INTEGER NOT NULL DEFAULT 42,
+    dibuat_pada       TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Tabel Bukti Triangulasi Independen untuk Anotasi Gold Standard (NON-LLM)
+-- Menyimpan tangkapan layar PNG sandbox urlscan.io, reputasi multi-engine VirusTotal,
+-- serta cache terjemahan literal non-LLM ke Bahasa Indonesia.
+CREATE TABLE IF NOT EXISTS bukti_verifikasi_gold (
+    id_situs              BIGINT PRIMARY KEY REFERENCES dim_situs(id_situs),
+    screenshot_path       TEXT DEFAULT '',
+    urlscan_uuid          VARCHAR(80) DEFAULT '',
+    urlscan_malicious     BOOLEAN,
+    urlscan_skor          INTEGER,
+    urlscan_ringkasan     TEXT DEFAULT '',
+    vt_malicious          INTEGER,
+    vt_suspicious         INTEGER,
+    vt_harmless           INTEGER,
+    vt_undetected         INTEGER,
+    vt_kategori           JSONB DEFAULT '[]'::jsonb,
+    vt_sumber             VARCHAR(20) DEFAULT '',
+    vt_diperiksa_pada     TIMESTAMPTZ,
+    judul_terjemahan_id   TEXT DEFAULT '',
+    teks_terjemahan_id    TEXT DEFAULT '',
+    diperbarui_pada       TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- -----------------------------------------------------------------------------

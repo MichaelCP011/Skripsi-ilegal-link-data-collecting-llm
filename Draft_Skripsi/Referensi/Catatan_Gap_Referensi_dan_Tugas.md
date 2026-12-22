@@ -53,7 +53,8 @@
 - [ ] Siapkan berkas **Sidang Proposal** (Abstrak ID/EN, Daftar Isi/Tabel/Gambar otomatis, cek Turnitin **< 30%**).
 
 ### Tahap D — Eksperimen Evaluasi Kuantitatif (Program BAB IV)
-- [ ] Buat skrip `3_Modelling/buat_sampel_uji.py` (ambil sampel uji terstratifikasi untuk *Gold Standard* terverifikasi manual, mis. 200–300 situs).
+- [x] Buat skrip `3_Modelling/buat_sampel_uji.py` (penarikan 250 sampel uji terstratifikasi `seed=42`) & halaman lokal aman **"Anotasi Gold Standard"** (*zero-click*, URL *defanged*, *blind*, pintasan keyboard `1`–`9`, simpan langsung ke `tabel_evaluasi_gold` PostgreSQL).
+- [ ] Jalankan verifikasi manual 250 sampel uji pada tab **Anotasi Gold** (`http://localhost:3005`) setelah Docker PostgreSQL dinyalakan.
 - [ ] Buat skrip `3_Modelling/evaluasi_model.py` (hitung *Confusion Matrix*, *Accuracy*, *Precision*, *Recall*, *Macro-F1*, *Weighted-F1*, uji banding **dengan vs tanpa URL/metadata**, dan perbandingan `gemini-3.5-flash-lite` vs `gemini-3.1-flash-lite`).
 - [ ] Perbarui grafik & angka hasil evaluasi di portal web `4_Hasil/aplikasi_web/` + ekspor tabel/grafik 300 DPI berpola hemat tinta standar ITPLN untuk BAB IV.
 
