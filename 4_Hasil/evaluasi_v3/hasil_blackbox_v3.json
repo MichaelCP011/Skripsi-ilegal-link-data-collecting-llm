@@ -1,0 +1,82 @@
+[
+  {
+    "kode": "BB-01",
+    "skenario": "Halaman utama portal web Next.js",
+    "masukan": "GET /",
+    "ekspektasi": "HTTP 200 memuat antarmuka portal web",
+    "status_http": 200,
+    "latensi_ms": 43,
+    "cuplikan_respon": "<!DOCTYPE html><!--pLZ29vAkGto8cGTqUF5pj--><html lang=\"id\" class=\"__variable_170677 __variable_b9aa11 __variable_5f34dc\"><head><meta charSet",
+    "status": "Lulus"
+  },
+  {
+    "kode": "BB-02",
+    "skenario": "Kueri statistik Data Warehouse & Data Mart",
+    "masukan": "GET /api/statistik",
+    "ekspektasi": "HTTP 200 dengan JSON statistik 31.955+ Data Mart",
+    "status_http": 200,
+    "latensi_ms": 1728,
+    "cuplikan_respon": "{\"sumber_data\":\"postgresql_live\",\"koneksi_db\":{\"terhubung\":true,\"pesan\":\"Terhubung ke PostgreSQL (skripsi_warehouse)\"},\"ringkasan\":{\"total_m",
+    "status": "Lulus"
+  },
+  {
+    "kode": "BB-03",
+    "skenario": "Kueri daftar hasil klasifikasi database",
+    "masukan": "GET /api/database?batas=5",
+    "ekspektasi": "HTTP 200 memuat daftar situs terklasifikasi",
+    "status_http": 200,
+    "latensi_ms": 281,
+    "cuplikan_respon": "{\"sumber_data\":\"postgresql_live\",\"tabel\":\"llm\",\"total\":2277,\"halaman\":1,\"ukuran\":25,\"baris\":[{\"id_analisis\":\"2528\",\"id_situs\":\"107853\",\"doma",
+    "status": "Lulus"
+  },
+  {
+    "kode": "BB-04",
+    "skenario": "Antarmuka blind Gold Standard (defanged URL)",
+    "masukan": "GET /api/gold-standard",
+    "ekspektasi": "HTTP 200 memuat 250 item blind tanpa prediksi LLM",
+    "status_http": 200,
+    "latensi_ms": 233,
+    "cuplikan_respon": "{\"koneksi_db\":{\"terhubung\":true,\"pesan\":\"Terhubung ke PostgreSQL (skripsi_warehouse)\"},\"antrean_tersedia\":true,\"vt_siap\":true,\"ringkasan\":{\"",
+    "status": "Lulus"
+  },
+  {
+    "kode": "BB-05",
+    "skenario": "Validasi masukan URL kosong (uji negatif)",
+    "masukan": "POST /api/analisis-url ({\"url\": \"\"})",
+    "ekspektasi": "HTTP 400 menolak masukan URL kosong",
+    "status_http": 400,
+    "latensi_ms": 11,
+    "cuplikan_respon": "{\"error\":\"URL tidak boleh kosong.\"}",
+    "status": "Lulus"
+  },
+  {
+    "kode": "BB-06",
+    "skenario": "Validasi format URL tidak sah (uji negatif)",
+    "masukan": "POST /api/analisis-url ({\"url\": \"bukan-url-valid!!!\"})",
+    "ekspektasi": "HTTP 400 menolak skema/format URL tidak sah",
+    "status_http": 400,
+    "latensi_ms": 7,
+    "cuplikan_respon": "{\"error\":\"Format nama domain tidak valid. Contoh: https://www.kompas.com\"}",
+    "status": "Lulus"
+  },
+  {
+    "kode": "BB-07",
+    "skenario": "Proteksi Anti-SSRF loopback 127.0.0.1 (keamanan)",
+    "masukan": "POST /api/analisis-url ({\"url\": \"http://127.0.0.1:5433\"})",
+    "ekspektasi": "HTTP 400 memblokir akses ke alamat loopback lokal",
+    "status_http": 400,
+    "latensi_ms": 3,
+    "cuplikan_respon": "{\"error\":\"Alamat lokal/privat tidak diizinkan demi keamanan jaringan.\"}",
+    "status": "Lulus"
+  },
+  {
+    "kode": "BB-08",
+    "skenario": "Proteksi Anti-SSRF cloud metadata 169.254.169.254",
+    "masukan": "POST /api/analisis-url ({\"url\": \"http://169.254.169.254/latest/meta-data/\"})",
+    "ekspektasi": "HTTP 400 memblokir akses ke IP link-local/privat",
+    "status_http": 400,
+    "latensi_ms": 2,
+    "cuplikan_respon": "{\"error\":\"Alamat lokal/privat tidak diizinkan demi keamanan jaringan.\"}",
+    "status": "Lulus"
+  }
+]

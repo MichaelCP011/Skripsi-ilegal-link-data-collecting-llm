@@ -4,8 +4,10 @@
 !.env.example
 *.env.local
 
-# Python
+# Python & cache model lokal
 .venv/
+.hf_cache/
+.tmp_pip/
 __pycache__/
 *.py[cod]
 *.egg-info/

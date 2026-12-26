@@ -120,6 +120,12 @@ export function normalisasiInputUrl(input: string): string {
   ) {
     throw new Error("Alamat lokal/privat tidak diizinkan demi keamanan jaringan.");
   }
+  if (!net.isIP(host)) {
+    const validHost = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+    if (!validHost.test(host)) {
+      throw new Error("Format nama domain tidak valid. Contoh: https://www.kompas.com");
+    }
+  }
   return parsed.toString();
 }
 

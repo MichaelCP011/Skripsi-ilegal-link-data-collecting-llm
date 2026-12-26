@@ -121,6 +121,22 @@
 
 ---
 
+## Klaster 8 — Tambahan Versi 3: SBERT, Clustering, Cosine, Tranco, Zero-Shot & Qwen3 (9 Referensi OpenAlex)
+
+| No | Kunci BibTeX | Sitasi Format IEEE & Tautan Resmi | Kegunaan Utama & Contoh Pengantar Sitasi |
+| :---: | --- | --- | --- |
+| **[55]** | `reimers2019sbert` | N. Reimers and I. Gurevych, "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks," in *Proc. EMNLP-IJCNLP*, pp. 3980–3990, 2019. DOI: https://doi.org/10.18653/v1/d19-1410 | **BAB II & III (`M2`, `M4` · 26.987 sitasi):** Dasar arsitektur *Sentence-BERT* untuk menghasilkan vektor makna kalimat yang cepat dibandingkan memakai *Cosine Similarity*. |
+| **[56]** | `reimers2020multilingual` | N. Reimers and I. Gurevych, "Making Monolingual Sentence Embeddings Multilingual using Knowledge Distillation," in *Proc. EMNLP*, pp. 4512–4525, 2020. DOI: https://doi.org/10.18653/v1/2020.emnlp-main.365 | **BAB II & III (`M2`, `M4` · 2.070 sitasi):** Landasan resmi model `paraphrase-multilingual-MiniLM-L12-v2` yang memetakan 50+ bahasa ke ruang vektor 384 dimensi yang sama. |
+| **[57]** | `sculley2010minibatch` | D. Sculley, "Web-Scale K-Means Clustering," in *Proc. 19th Int. Conf. World Wide Web (WWW)*, pp. 1177–1178, 2010. DOI: https://doi.org/10.1145/1772690.1772862 | **BAB II & III (`M1`, `M2` · 1.736 sitasi):** Formulasi *MiniBatch K-Means* untuk *clustering* dokumen web skala besar dengan kompleksitas memori dan waktu efisien. |
+| **[58]** | `lepochat2019tranco` | V. Le Pochat, T. Van Goethem, S. Tajalizadehkhoob, M. Korczyński, and W. Joosen, "Tranco: A Research-Oriented Top Sites Ranking Hardened Against Manipulation," in *Proc. NDSS*, 2019. DOI: https://doi.org/10.14722/ndss.2019.23386 | **BAB III & IV (*Silver Standard* · 1.187 sitasi):** Dasar ilmiah penggunaan daftar Tranco Top 1 Million sebagai referensi situs populer tahan manipulasi dalam riset web. |
+| **[59]** | `yin2019zeroshot` | W. Yin, J. Hay, and D. Roth, "Benchmarking Zero-shot Text Classification: Datasets, Evaluation and Entailment Approach," in *Proc. EMNLP-IJCNLP*, pp. 3912–3921, 2019. DOI: https://doi.org/10.18653/v1/d19-1404 | **BAB I & II (933 sitasi):** Definisi formal dan tolok ukur *zero-shot text classification* tanpa data latih berlabel khusus. |
+| **[60]** | `qwen2025qwen3` | A. Yang et al., "Qwen3 Technical Report," *arXiv preprint arXiv:2505.09388*, 2025. DOI: https://doi.org/10.48550/arXiv.2505.09388 | **BAB II & III (`M5` · 22.907 sitasi):** Laporan teknis resmi keluarga model terbuka Qwen3 (termasuk varian 4 miliar parameter `qwen3:4b` untuk inferensi lokal). |
+| **[61]** | `rousseeuw1987silhouette` | P. J. Rousseeuw, "Silhouettes: a graphical aid to the interpretation and validation of cluster analysis," *J. Comput. Appl. Math.*, vol. 20, pp. 53–65, 1987. DOI: https://doi.org/10.1016/0377-0427(87)90125-7 | **BAB III & IV (28.906 sitasi):** Formulasi matematis *Silhouette Score* untuk evaluasi struktur internal *clustering*. |
+| **[62]** | `davies1979dbi` | D. L. Davies and D. W. Bouldin, "A Cluster Separation Measure," *IEEE Trans. Pattern Anal. Mach. Intell.*, vol. PAMI-1, no. 2, pp. 224–227, 1979. DOI: https://doi.org/10.1109/TPAMI.1979.4766909 | **BAB III & IV (11.667 sitasi):** Formulasi *Davies-Bouldin Index* (DBI) untuk mengukur rasio penyebaran internal terhadap jarak antar-cluster. |
+| **[63]** | `hubert1985ari` | L. Hubert and P. Arabie, "Comparing partitions," *J. Classification*, vol. 2, no. 1, pp. 193–218, 1985. DOI: https://doi.org/10.1007/BF01908075 | **BAB III & IV (12.333 sitasi):** Formulasi *Adjusted Rand Index* (ARI) untuk mengukur stabilitas *clustering* dan kesepakatan partisi terhadap acuan eksternal. |
+
+---
+
 ## Ringkasan Formulasi Matematis Arsitektur LLM (Siap Pakai untuk BAB II & BAB III!)
 
 *Seluruh persamaan di bawah bersumber langsung dari pustaka terverifikasi `[5]`, `[6]`, `[7]`, `[8]`, dan `[11]` untuk menjawab arahan dosen pembimbing agar skripsi membedah secara mendalam bagaimana input URL & konten halaman diproses hingga menghasilkan output klasifikasi tertentu.*

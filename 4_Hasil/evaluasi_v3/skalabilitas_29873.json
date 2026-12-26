@@ -1,0 +1,262 @@
+{
+  "waktu_eksekusi": "2026-12-26T21:47:29.003399+00:00",
+  "n_konten_unik_datamart": 29883,
+  "perangkat_gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "waktu_muat_sbert_detik": 18.98,
+  "waktu_encode_29873_detik": 62.86,
+  "throughput_encode_sbert_dok_per_detik": 475.4,
+  "vram_sbert_peak_mib": 977,
+  "ram_sbert_peak_mb": 1850.6,
+  "skalabilitas": {
+    "M1_tfidf_kmeans": [
+      {
+        "n_dokumen": 100,
+        "waktu_detik": 0.249,
+        "throughput_dok_per_detik": 401.3,
+        "ram_mb": 1868.9,
+        "vram_mib": 0
+      },
+      {
+        "n_dokumen": 500,
+        "waktu_detik": 0.438,
+        "throughput_dok_per_detik": 1141.0,
+        "ram_mb": 1898.4,
+        "vram_mib": 0
+      },
+      {
+        "n_dokumen": 1000,
+        "waktu_detik": 0.822,
+        "throughput_dok_per_detik": 1216.7,
+        "ram_mb": 1915.0,
+        "vram_mib": 0
+      },
+      {
+        "n_dokumen": 5000,
+        "waktu_detik": 3.637,
+        "throughput_dok_per_detik": 1374.6,
+        "ram_mb": 2017.7,
+        "vram_mib": 0
+      },
+      {
+        "n_dokumen": 10000,
+        "waktu_detik": 6.89,
+        "throughput_dok_per_detik": 1451.4,
+        "ram_mb": 2088.2,
+        "vram_mib": 0
+      },
+      {
+        "n_dokumen": 29883,
+        "waktu_detik": 20.116,
+        "throughput_dok_per_detik": 1485.5,
+        "ram_mb": 2023.3,
+        "vram_mib": 0
+      }
+    ],
+    "M2_sbert_kmeans": [
+      {
+        "n_dokumen": 100,
+        "waktu_detik": 0.335,
+        "waktu_encode_detik": 0.218,
+        "throughput_dok_per_detik": 298.8,
+        "ram_mb": 1851.8,
+        "vram_mib": 977
+      },
+      {
+        "n_dokumen": 500,
+        "waktu_detik": 1.236,
+        "waktu_encode_detik": 1.077,
+        "throughput_dok_per_detik": 404.4,
+        "ram_mb": 1898.7,
+        "vram_mib": 977
+      },
+      {
+        "n_dokumen": 1000,
+        "waktu_detik": 2.304,
+        "waktu_encode_detik": 2.136,
+        "throughput_dok_per_detik": 434.0,
+        "ram_mb": 1916.4,
+        "vram_mib": 977
+      },
+      {
+        "n_dokumen": 5000,
+        "waktu_detik": 11.098,
+        "waktu_encode_detik": 10.753,
+        "throughput_dok_per_detik": 450.5,
+        "ram_mb": 1978.1,
+        "vram_mib": 977
+      },
+      {
+        "n_dokumen": 10000,
+        "waktu_detik": 21.252,
+        "waktu_encode_detik": 21.035,
+        "throughput_dok_per_detik": 470.5,
+        "ram_mb": 2096.0,
+        "vram_mib": 977
+      },
+      {
+        "n_dokumen": 29883,
+        "waktu_detik": 63.474,
+        "waktu_encode_detik": 62.859,
+        "throughput_dok_per_detik": 470.8,
+        "ram_mb": 2022.3,
+        "vram_mib": 977
+      }
+    ],
+    "M3_tfidf_cosine": [
+      {
+        "n_dokumen": 100,
+        "waktu_detik": 0.086,
+        "throughput_dok_per_detik": 1160.6,
+        "ram_mb": 1857.0,
+        "vram_mib": 0
+      },
+      {
+        "n_dokumen": 500,
+        "waktu_detik": 0.315,
+        "throughput_dok_per_detik": 1588.5,
+        "ram_mb": 1905.0,
+        "vram_mib": 0
+      },
+      {
+        "n_dokumen": 1000,
+        "waktu_detik": 0.63,
+        "throughput_dok_per_detik": 1588.1,
+        "ram_mb": 1888.5,
+        "vram_mib": 0
+      },
+      {
+        "n_dokumen": 5000,
+        "waktu_detik": 3.184,
+        "throughput_dok_per_detik": 1570.5,
+        "ram_mb": 2034.9,
+        "vram_mib": 0
+      },
+      {
+        "n_dokumen": 10000,
+        "waktu_detik": 6.419,
+        "throughput_dok_per_detik": 1557.8,
+        "ram_mb": 2142.3,
+        "vram_mib": 0
+      },
+      {
+        "n_dokumen": 29883,
+        "waktu_detik": 18.37,
+        "throughput_dok_per_detik": 1626.7,
+        "ram_mb": 2135.3,
+        "vram_mib": 0
+      }
+    ],
+    "M4_sbert_cosine": [
+      {
+        "n_dokumen": 100,
+        "waktu_detik": 0.221,
+        "waktu_encode_detik": 0.218,
+        "throughput_dok_per_detik": 452.6,
+        "ram_mb": 1857.1,
+        "vram_mib": 977
+      },
+      {
+        "n_dokumen": 500,
+        "waktu_detik": 1.077,
+        "waktu_encode_detik": 1.077,
+        "throughput_dok_per_detik": 464.1,
+        "ram_mb": 1905.0,
+        "vram_mib": 977
+      },
+      {
+        "n_dokumen": 1000,
+        "waktu_detik": 2.139,
+        "waktu_encode_detik": 2.136,
+        "throughput_dok_per_detik": 467.6,
+        "ram_mb": 1889.5,
+        "vram_mib": 977
+      },
+      {
+        "n_dokumen": 5000,
+        "waktu_detik": 10.754,
+        "waktu_encode_detik": 10.753,
+        "throughput_dok_per_detik": 464.9,
+        "ram_mb": 2039.1,
+        "vram_mib": 977
+      },
+      {
+        "n_dokumen": 10000,
+        "waktu_detik": 21.037,
+        "waktu_encode_detik": 21.035,
+        "throughput_dok_per_detik": 475.4,
+        "ram_mb": 2147.5,
+        "vram_mib": 977
+      },
+      {
+        "n_dokumen": 29883,
+        "waktu_detik": 62.869,
+        "waktu_encode_detik": 62.859,
+        "throughput_dok_per_detik": 475.3,
+        "ram_mb": 2158.7,
+        "vram_mib": 977
+      }
+    ]
+  },
+  "kualitas_internal_29873": {
+    "M1_tfidf_kmeans": {
+      "n_dokumen": 29883,
+      "proporsi_cluster1_atau_berisiko_persen": 57.05,
+      "stabilitas_ari_5seed": 0.4928,
+      "ruang_sbert_384d": {
+        "silhouette": 0.0516,
+        "davies_bouldin": 6.9986,
+        "calinski_harabasz": 599.51
+      },
+      "ruang_tfidf_svd100d": {
+        "silhouette": 0.1473,
+        "davies_bouldin": 3.0753,
+        "calinski_harabasz": 2963.72
+      }
+    },
+    "M2_sbert_kmeans": {
+      "n_dokumen": 29883,
+      "proporsi_cluster1_atau_berisiko_persen": 25.78,
+      "stabilitas_ari_5seed": 0.756,
+      "ruang_sbert_384d": {
+        "silhouette": 0.079,
+        "davies_bouldin": 3.4734,
+        "calinski_harabasz": 1742.43
+      },
+      "ruang_tfidf_svd100d": {
+        "silhouette": 0.0693,
+        "davies_bouldin": 5.5494,
+        "calinski_harabasz": 744.07
+      }
+    },
+    "M3_tfidf_cosine": {
+      "n_dokumen": 29883,
+      "proporsi_cluster1_atau_berisiko_persen": 61.77,
+      "stabilitas_ari_5seed": 1.0,
+      "ruang_sbert_384d": {
+        "silhouette": 0.0435,
+        "davies_bouldin": 7.4947,
+        "calinski_harabasz": 502.27
+      },
+      "ruang_tfidf_svd100d": {
+        "silhouette": 0.035,
+        "davies_bouldin": 5.7956,
+        "calinski_harabasz": 813.99
+      }
+    },
+    "M4_sbert_cosine": {
+      "n_dokumen": 29883,
+      "proporsi_cluster1_atau_berisiko_persen": 72.08,
+      "stabilitas_ari_5seed": 1.0,
+      "ruang_sbert_384d": {
+        "silhouette": 0.073,
+        "davies_bouldin": 5.6278,
+        "calinski_harabasz": 763.97
+      },
+      "ruang_tfidf_svd100d": {
+        "silhouette": 0.0058,
+        "davies_bouldin": 7.8606,
+        "calinski_harabasz": 375.5
+      }
+    }
+  }
+}
