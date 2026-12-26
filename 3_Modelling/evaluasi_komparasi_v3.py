@@ -536,7 +536,8 @@ def buat_grafik_komparasi_v3(ringkasan: dict, skal: dict) -> list[Path]:
     ax.set_yscale("log")
     ax.set_xlabel("Jumlah Dokumen Unik Data Mart (Skala Logaritmik)", fontsize=10.0, fontweight="bold")
     ax.set_ylabel("Total Waktu Pemrosesan (Detik, Skala Log)", fontsize=10.0, fontweight="bold")
-    ax.set_title("Kurva Skalabilitas Waktu Pemrosesan M1-M6 dari 100 hingga 29.873 Konten Unik", fontsize=10.6, fontweight="bold", pad=10)
+    n_dm_str = f"{skal['n_konten_unik_datamart']:,}".replace(",", ".")
+    ax.set_title(f"Kurva Skalabilitas Waktu Pemrosesan M1-M6 dari 100 hingga {n_dm_str} Konten Unik", fontsize=10.6, fontweight="bold", pad=10)
     ax.grid(True, which="both", linestyle="--", alpha=0.3)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -805,13 +806,14 @@ def main() -> None:
     lats_m5_warm = lats_m5[1:] if len(lats_m5) > 1 else lats_m5
     mean_m5_s = statistics.mean(lats_m5_warm) / 1000.0
     tp_m5 = 1.0 / max(mean_m5_s, 1e-6)
+    n_dm_f = float(skal["n_konten_unik_datamart"])
     ef_m5 = {
         "median_latensi_ms": round(statistics.median(lats_m5_warm), 1),
         "rata_latensi_ms": round(statistics.mean(lats_m5_warm), 1),
         "p95_latensi_ms": round(float(np.percentile(lats_m5_warm, 95)), 1),
         "total_waktu_300_detik": round(sum(lats_m5) / 1000.0, 1),
         "estimasi_waktu_1000_detik": round(1000.0 / tp_m5, 1),
-        "waktu_29873_detik": round(29873.0 / tp_m5, 1),
+        "waktu_29873_detik": round(n_dm_f / tp_m5, 1),
         "throughput_dok_per_detik": round(tp_m5, 3),
         "ram_mb": round(max(peta_m5[int(x["id_situs"])]["ram_mb"] for x in uji_items), 1),
         "vram_mib": int(max(peta_m5[int(x["id_situs"])]["vram_mib"] for x in uji_items)),
@@ -830,14 +832,14 @@ def main() -> None:
     tp_m6 = 1.0 / max(mean_m6_s, 1e-6)
     # Tarif referensi tier berbayar Gemini Flash-Lite: USD 0,10 / 1M in, USD 0,40 / 1M out
     biaya_1k_m6 = round((tin_m6 * 1000 / 1e6) * 0.10 + (tout_m6 * 1000 / 1e6) * 0.40, 4)
-    biaya_29k_m6 = round((tin_m6 * 29873 / 1e6) * 0.10 + (tout_m6 * 29873 / 1e6) * 0.40, 2)
+    biaya_29k_m6 = round((tin_m6 * n_dm_f / 1e6) * 0.10 + (tout_m6 * n_dm_f / 1e6) * 0.40, 2)
     ef_m6 = {
         "median_latensi_batch_ms": round(statistics.median(lats_m6_batch), 1),
         "rata_latensi_batch_ms": round(statistics.mean(lats_m6_batch), 1),
         "p95_latensi_batch_ms": round(float(np.percentile(lats_m6_batch, 95)), 1),
         "rata_latensi_per_situs_ms": round(statistics.mean(lats_m6_situs), 1),
         "estimasi_waktu_1000_detik": round(1000.0 / tp_m6, 1),
-        "waktu_29873_detik": round(29873.0 / tp_m6, 1),
+        "waktu_29873_detik": round(n_dm_f / tp_m6, 1),
         "throughput_dok_per_detik": round(tp_m6, 3),
         "ram_mb": ambil_ram_mb(),
         "vram_mib": 0,
