@@ -256,22 +256,29 @@ def panggil_gemini_batch(client: genai.Client, batch: list[dict], nama_model: st
                 input=prompt_user,
                 system_instruction=INSTRUKSI_LLM_2KELAS,
                 generation_config={"temperature": 0.1},
-                response_format=skema,
-                response_mime_type="application/json",
+                response_format={
+                    "type": "text",
+                    "mime_type": "application/json",
+                    "schema": skema,
+                },
                 store=False,
             )
             ms = int((time.perf_counter() - t0) * 1000)
-            teks_out = ""
-            for out in getattr(inter, "outputs", []) or []:
-                if getattr(out, "type", None) == "text" and getattr(out, "text", None):
-                    teks_out += out.text
+            teks_out = getattr(inter, "output_text", None) or ""
+            if not teks_out:
+                for out in getattr(inter, "outputs", []) or []:
+                    if getattr(out, "type", None) == "text" and getattr(out, "text", None):
+                        teks_out += out.text
             parsed = BatchHasilRisiko.model_validate_json(teks_out)
             usage = getattr(inter, "usage", None)
-            t_in = int(getattr(usage, "total_input_tokens", 0) or 0)
-            t_out = int(getattr(usage, "total_output_tokens", 0) or 0)
+            t_in = int(getattr(usage, "total_input_tokens", None) or getattr(usage, "input_tokens", 0) or 0)
+            t_out = int(getattr(usage, "total_output_tokens", None) or getattr(usage, "output_tokens", 0) or 0)
             return parsed, ms, t_in, t_out
         except Exception as exc:
-            print(f"  [Gemini Warning] Percobaan {coba}/4 gagal: {str(exc)[:130]}")
+            msg = str(exc)
+            if "prohibited_content" in msg or "Input blocked" in msg:
+                raise RuntimeError(f"PROHIBITED_CONTENT: {msg[:180]}") from exc
+            print(f"  [Gemini Warning] Percobaan {coba}/4 gagal: {msg[:130]}")
             if coba == 4:
                 raise
             time.sleep(5 * coba)
@@ -294,9 +301,57 @@ def jalankan_m6_gemini(
     print(f"\n=== MENJALANKAN {label_run} (Gemini 3.1 Flash-Lite | batch={ukuran_batch} | {len(sisa)}/{len(items)} tersisa) ===")
     mode = "a" if path_jsonl.exists() else "w"
     with path_jsonl.open(mode, encoding="utf-8") as fout:
+        def proses_satu_item(it: dict) -> None:
+            sid = int(it["id_situs"])
+            try:
+                parsed_1, ms_1, tin_1, tout_1 = panggil_gemini_batch(client, [it])
+                h1 = parsed_1.hasil[0]
+                rek = {
+                    "id_situs": sid,
+                    "domain": it["domain"],
+                    "prediksi": h1.kategori_risiko,
+                    "tingkat_keyakinan": round(float(h1.tingkat_keyakinan), 4),
+                    "alasan_singkat": h1.alasan_singkat.strip()[:300],
+                    "valid_json": True,
+                    "api_blocked": False,
+                    "latensi_batch_ms": ms_1,
+                    "latensi_per_situs_ms": float(ms_1),
+                    "token_input": float(tin_1),
+                    "token_output": float(tout_1),
+                }
+            except RuntimeError as rerr:
+                if "PROHIBITED_CONTENT" not in str(rerr):
+                    raise
+                print(f"    [Cloud Policy Block] #{sid} ({it['domain']}) ditolak filter konten Gemini API (prohibited_content).")
+                rek = {
+                    "id_situs": sid,
+                    "domain": it["domain"],
+                    "prediksi": "Tidak Berisiko",
+                    "tingkat_keyakinan": 0.0,
+                    "alasan_singkat": "Ditolak filter kebijakan konten Cloud API (prohibited_content); abstensi konservatif.",
+                    "valid_json": False,
+                    "api_blocked": True,
+                    "latensi_batch_ms": 0,
+                    "latensi_per_situs_ms": 0.0,
+                    "token_input": 0.0,
+                    "token_output": 0.0,
+                }
+            fout.write(json.dumps(rek, ensure_ascii=False) + "\n")
+            fout.flush()
+            peta[sid] = rek
+
         for start in range(0, len(sisa), ukuran_batch):
             batch = sisa[start : start + ukuran_batch]
-            parsed, ms_batch, tin_b, tout_b = panggil_gemini_batch(client, batch)
+            try:
+                parsed, ms_batch, tin_b, tout_b = panggil_gemini_batch(client, batch)
+            except RuntimeError as rerr:
+                if "PROHIBITED_CONTENT" in str(rerr):
+                    print(f"  [{label_run}] Batch {start//ukuran_batch + 1:2d} terkena prohibited_content -> isolasi per situs (1-by-1)...")
+                    for it_sub in batch:
+                        proses_satu_item(it_sub)
+                        time.sleep(4.2)
+                    continue
+                raise
             by_id = {int(h.id_situs): h for h in parsed.hasil}
             n_ok = 0
             for it in batch:
@@ -311,6 +366,7 @@ def jalankan_m6_gemini(
                     "tingkat_keyakinan": round(float(h.tingkat_keyakinan), 4),
                     "alasan_singkat": h.alasan_singkat.strip()[:300],
                     "valid_json": True,
+                    "api_blocked": False,
                     "latensi_batch_ms": ms_batch,
                     "latensi_per_situs_ms": round(ms_batch / len(batch), 1),
                     "token_input": round(tin_b / len(batch), 1),
@@ -331,24 +387,7 @@ def jalankan_m6_gemini(
         terlewat = [x for x in items if int(x["id_situs"]) not in peta]
         for it in terlewat:
             time.sleep(4.2)
-            parsed, ms_b, tin_b, tout_b = panggil_gemini_batch(client, [it])
-            h = parsed.hasil[0]
-            sid = int(it["id_situs"])
-            rek = {
-                "id_situs": sid,
-                "domain": it["domain"],
-                "prediksi": h.kategori_risiko,
-                "tingkat_keyakinan": round(float(h.tingkat_keyakinan), 4),
-                "alasan_singkat": h.alasan_singkat.strip()[:300],
-                "valid_json": True,
-                "latensi_batch_ms": ms_b,
-                "latensi_per_situs_ms": float(ms_b),
-                "token_input": float(tin_b),
-                "token_output": float(tout_b),
-            }
-            fout.write(json.dumps(rek, ensure_ascii=False) + "\n")
-            fout.flush()
-            peta[sid] = rek
+            proses_satu_item(it)
     return peta
 
 
@@ -429,10 +468,11 @@ def buat_grafik_komparasi_v3(ringkasan: dict, skal: dict) -> list[Path]:
     b3 = ax.bar(x + 0.5 * w, mf1_v, w, label="Macro-F1", color="#2A6F7B")
     b4 = ax.bar(x + 1.5 * w, nmi_v, w, label="NMI (x100)", color="#5B8266")
 
-    for bars in (b1, b2, b3, b4):
-        for bar in bars:
+    for b_idx, bars in enumerate((b1, b2, b3, b4)):
+        for i_bar, bar in enumerate(bars):
             hv = bar.get_height()
-            ax.annotate(f"{hv:.1f}", xy=(bar.get_x() + bar.get_width() / 2, hv), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=7.2, fontweight="bold")
+            y_pos_lbl = hv + acc_err_hi[i_bar] if b_idx == 0 else hv
+            ax.annotate(f"{hv:.1f}", xy=(bar.get_x() + bar.get_width() / 2, y_pos_lbl), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=7.2, fontweight="bold")
     ax.axvline(1.5, color="#999", linestyle="--", lw=0.9)
     ax.axvline(3.5, color="#999", linestyle="--", lw=0.9)
     ax.text(0.5, 104, "Clustering", ha="center", fontsize=8.8, style="italic", color="#444")
@@ -549,21 +589,30 @@ def buat_grafik_komparasi_v3(ringkasan: dict, skal: dict) -> list[Path]:
     paths.append(p4)
 
     # 5. Pareto Trade-off: F1-Score vs Waktu per 1.000 Dokumen (Log X)
-    fig, ax = plt.subplots(figsize=(9.0, 4.9), dpi=300)
+    fig, ax = plt.subplots(figsize=(9.6, 5.1), dpi=300)
+    offsets_p5 = {
+        "M1_tfidf_kmeans": (10, -4, "left"),
+        "M2_sbert_kmeans": (10, -4, "left"),
+        "M3_tfidf_cosine": (0, 14, "left"),
+        "M4_sbert_cosine": (10, -14, "left"),
+        "M5_qwen3_4b": (-10, 14, "right"),
+        "M6_gemini31": (10, -4, "left"),
+    }
     for (k, lbl), col in zip(urutan, warna):
         w_1k = met[k]["efisiensi"]["estimasi_waktu_1000_detik"]
         f1_s = met[k]["eksternal_300"]["f1_berisiko"]
-        acc_s = met[k]["eksternal_300"]["accuracy"]
+        dx, dy, ha_al = offsets_p5[k]
         ax.scatter(w_1k, f1_s, s=160, color=col, edgecolors="#141413", linewidth=1.0, zorder=4)
         ax.annotate(
             f"{lbl.replace(chr(10), ' ')}\n(F1={f1_s:.1f}%, {w_1k:.1f}s/1k)",
-            xy=(w_1k, f1_s), xytext=(8, -6 if k != "M3_tfidf_cosine" else 8),
-            textcoords="offset points", fontsize=8.0, fontweight="bold", color="#141413",
+            xy=(w_1k, f1_s), xytext=(dx, dy),
+            textcoords="offset points", ha=ha_al, fontsize=8.0, fontweight="bold", color="#141413",
         )
     ax.set_xscale("log")
-    ax.set_ylim(max(0, min(f1_v) - 12), 104)
-    ax.set_xlabel("Estimasi Waktu Pemrosesan per 1.000 Situs (Detik, Skala Log — Makin Kiri Makin Cepat)", fontsize=9.5, fontweight="bold")
-    ax.set_ylabel("F1-Score Kelas Berisiko (% — Makin Atas Makin Akurat)", fontsize=9.5, fontweight="bold")
+    ax.set_xlim(0.35, 13000)
+    ax.set_ylim(0, 96)
+    ax.set_xlabel("Estimasi Waktu Pemrosesan per 1.000 Situs (Detik, Skala Log; Makin Kiri Makin Cepat)", fontsize=9.4, fontweight="bold")
+    ax.set_ylabel("F1-Score Kelas Berisiko (%; Makin Atas Makin Akurat)", fontsize=9.4, fontweight="bold")
     ax.set_title("Analisis Trade-Off Kecepatan Komputasi melawan Kualitas Kategorisasi (M1-M6)", fontsize=10.6, fontweight="bold", pad=10)
     ax.grid(True, which="both", linestyle="--", alpha=0.35)
     ax.spines["top"].set_visible(False)
@@ -581,11 +630,15 @@ def buat_grafik_komparasi_v3(ringkasan: dict, skal: dict) -> list[Path]:
     sil_vals = [met[k]["internal_300"]["ruang_sbert_384d"]["silhouette"] for k, _ in urutan]
     ari_vals = [met[k]["eksternal_300"]["ari"] for k, _ in urutan]
     ax1.barh(y_pos, sil_vals, height=0.55, color="#5A7D95")
+    ax1.axvline(0.0, color="#333", lw=0.8)
     for i, v in enumerate(sil_vals):
-        ax1.text(v + 0.005, i, f"{v:.4f}", va="center", fontsize=8.2, fontweight="bold")
+        if v >= 0:
+            ax1.text(v + 0.004, i, f"{v:.4f}", va="center", ha="left", fontsize=8.2, fontweight="bold")
+        else:
+            ax1.text(v - 0.004, i, f"{v:.4f}", va="center", ha="right", fontsize=8.2, fontweight="bold")
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels(lbls_short, fontsize=8.5)
-    ax1.set_xlim(min(0, min(sil_vals) - 0.05), max(sil_vals) + 0.08)
+    ax1.set_xlim(-0.115, 0.115)
     ax1.set_xlabel("Silhouette Score (Ruang SBERT 384-d)", fontsize=9.2, fontweight="bold")
     ax1.set_title("(a) Kualitas Struktur Internal Tanpa Label", fontsize=10.0, fontweight="bold")
     ax1.grid(axis="x", linestyle="--", alpha=0.35)
@@ -593,11 +646,12 @@ def buat_grafik_komparasi_v3(ringkasan: dict, skal: dict) -> list[Path]:
     ax1.spines["right"].set_visible(False)
 
     ax2.barh(y_pos, ari_vals, height=0.55, color="#C85A32")
+    ax2.axvline(0.0, color="#333", lw=0.8)
     for i, v in enumerate(ari_vals):
-        ax2.text(v + 0.015, i, f"{v:.4f}", va="center", fontsize=8.2, fontweight="bold")
+        ax2.text(max(v, 0.0) + 0.012, i, f"{v:.4f}", va="center", ha="left", fontsize=8.2, fontweight="bold")
     ax2.set_yticks(y_pos)
     ax2.set_yticklabels(["" for _ in lbls_short])
-    ax2.set_xlim(min(0, min(ari_vals) - 0.08), max(1.0, max(ari_vals) + 0.16))
+    ax2.set_xlim(-0.04, 0.46)
     ax2.set_xlabel("Adjusted Rand Index (ARI) vs Silver Standard", fontsize=9.2, fontweight="bold")
     ax2.set_title("(b) Kesesuaian Eksternal terhadap Kategori Risiko", fontsize=10.0, fontweight="bold")
     ax2.grid(axis="x", linestyle="--", alpha=0.35)
@@ -674,7 +728,11 @@ def main() -> None:
 
     # Embed 2 deskripsi kelas dengan SBERT (cepat, 1 detik)
     from sentence_transformers import SentenceTransformer
-    sbert_cpu = SentenceTransformer("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", device="cpu")
+    sbert_cpu = SentenceTransformer(
+        "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        device="cpu",
+        local_files_only=True,
+    )
     emb_desc = sbert_cpu.encode([DESKRIPSI_BERISIKO, DESKRIPSI_TIDAK_BERISIKO], normalize_embeddings=True)
     del sbert_cpu
 
@@ -824,10 +882,11 @@ def main() -> None:
         "rata_token_out": round(statistics.mean(peta_m5[int(x["id_situs"])]["token_output"] for x in uji_items), 1),
     }
 
-    lats_m6_situs = [peta_m6[int(x["id_situs"])]["latensi_per_situs_ms"] for x in uji_items]
-    lats_m6_batch = [peta_m6[int(x["id_situs"])]["latensi_batch_ms"] for x in uji_items[::10]]
-    tin_m6 = statistics.mean(peta_m6[int(x["id_situs"])]["token_input"] for x in uji_items)
-    tout_m6 = statistics.mean(peta_m6[int(x["id_situs"])]["token_output"] for x in uji_items)
+    lats_m6_situs = [peta_m6[int(x["id_situs"])]["latensi_per_situs_ms"] for x in uji_items if peta_m6[int(x["id_situs"])].get("valid_json")]
+    lats_m6_batch = [peta_m6[int(x["id_situs"])]["latensi_batch_ms"] for x in uji_items[::10] if peta_m6[int(x["id_situs"])].get("valid_json") and peta_m6[int(x["id_situs"])]["latensi_batch_ms"] > 0]
+    tin_m6 = statistics.mean(peta_m6[int(x["id_situs"])]["token_input"] for x in uji_items if peta_m6[int(x["id_situs"])].get("valid_json"))
+    tout_m6 = statistics.mean(peta_m6[int(x["id_situs"])]["token_output"] for x in uji_items if peta_m6[int(x["id_situs"])].get("valid_json"))
+    n_m6_blocked = sum(1 for x in uji_items if peta_m6[int(x["id_situs"])].get("api_blocked"))
     mean_m6_s = statistics.mean(lats_m6_situs) / 1000.0
     tp_m6 = 1.0 / max(mean_m6_s, 1e-6)
     # Tarif referensi tier berbayar Gemini Flash-Lite: USD 0,10 / 1M in, USD 0,40 / 1M out
@@ -848,6 +907,7 @@ def main() -> None:
         "biaya_api_usd_per_1000": biaya_1k_m6,
         "biaya_api_usd_29873": biaya_29k_m6,
         "valid_json_persen": round(sum(1 for x in uji_items if peta_m6[int(x["id_situs"])]["valid_json"]) / len(uji_items) * 100.0, 2),
+        "diblokir_filter_cloud": n_m6_blocked,
     }
 
     semua_pred = {

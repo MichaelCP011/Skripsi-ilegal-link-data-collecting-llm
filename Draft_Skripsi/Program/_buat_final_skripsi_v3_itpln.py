@@ -290,6 +290,10 @@ INLINE_MATH_MAP.update({
     r"w": [("w", False, True, False, False)],
     r"z_{t,v}": [("z", False, True, False, False), ("t,v", False, True, True, False)],
     r"p < 0{,}001": [("p", False, True, False, False), (" < 0,001", False, False, False, False)],
+    r"p < 0{,}00001": [("p", False, True, False, False), (" < 0,00001", False, False, False, False)],
+    r"p \le 0{,}00012": [("p", False, True, False, False), (" ≤ 0,00012", False, False, False, False)],
+    r"p = 0{,}00318": [("p", False, True, False, False), (" = 0,00318", False, False, False, False)],
+    r"p = 0{,}08932": [("p", False, True, False, False), (" = 0,08932", False, False, False, False)],
     r"p < 0{,}01": [("p", False, True, False, False), (" < 0,01", False, False, False, False)],
     r"p < 0{,}05": [("p", False, True, False, False), (" < 0,05", False, False, False, False)],
     r"n_{10}": [("n", False, True, False, False), ("10", False, False, True, False)],
@@ -311,6 +315,10 @@ INLINE_MATH_MAP.update({
     ],
     r"S, \text{DBI}, \text{ARI}": [("S", False, True, False, False), (", DBI, ARI", False, False, False, False)],
     r"TP, FP, FN, TN": [("TP, FP, FN, TN", False, False, False, False)],
+    r"n_{10}, n_{01}, \alpha": [
+        ("n", False, True, False, False), ("10", False, False, True, False), (", ", False, False, False, False),
+        ("n", False, True, False, False), ("01", False, False, True, False), (", α", False, True, False, False),
+    ],
 })
 
 # Lebar kolom resmi (total persis 15,0 cm) untuk seluruh tabel v3
@@ -325,8 +333,8 @@ ALL_TABLE_WIDTHS.update({
     "Tabel 3.4": ([0.8, 3.2, 4.2, 6.8], 9.5),
     "Tabel 3.5": ([0.8, 3.3, 6.9, 4.0], 9.2),
     "Tabel 3.6": ([0.8, 3.8, 10.4], 9.5),
-    "Tabel 4.1": ([0.8, 8.8, 2.9, 2.5], 9.5),
-    "Tabel 4.2": ([2.9, 2.0, 1.6, 1.7, 1.6, 1.8, 1.7, 1.7], 8.4),
+    "Tabel 4.1": ([0.8, 5.2, 2.1, 6.9], 9.2),
+    "Tabel 4.2": ([2.4, 3.0, 6.2, 1.7, 1.7], 8.8),
     "Tabel 4.3": ([2.8, 1.6, 1.6, 1.7, 1.8, 1.8, 1.9, 1.8], 8.4),
     "Tabel 4.4": ([2.6, 2.2, 1.5, 1.5, 1.5, 1.6, 1.5, 1.3, 1.3], 7.8),
     "Tabel 4.5": ([2.8, 2.4, 2.4, 2.4, 2.5, 2.5], 8.8),
