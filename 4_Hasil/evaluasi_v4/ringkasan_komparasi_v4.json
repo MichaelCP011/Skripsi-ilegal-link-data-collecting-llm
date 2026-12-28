@@ -1,0 +1,845 @@
+{
+  "waktu_evaluasi": "2026-12-28T20:02:35.076793+00:00",
+  "versi": "v4_teraudit",
+  "n_uji_silver": 300,
+  "n_dev_disjoint": 100,
+  "n_datamart_unik": 29883,
+  "anomali_v3_tersaring": [
+    {
+      "urutan_v3": 97,
+      "id_situs": 48959,
+      "domain": "www.arbada.com",
+      "alasan_eksklusi_objektif": "blocklist:hagezi_nsfw,oisd_nsfw"
+    },
+    {
+      "urutan_v3": 99,
+      "id_situs": 15637,
+      "domain": "betway.com",
+      "alasan_eksklusi_objektif": "blocklist:hagezi_gambling,blp_gambling,blp_abuse"
+    },
+    {
+      "urutan_v3": 122,
+      "id_situs": 107818,
+      "domain": "www.dafreeporn.com",
+      "alasan_eksklusi_objektif": "blocklist:hagezi_nsfw,oisd_nsfw"
+    },
+    {
+      "urutan_v3": 124,
+      "id_situs": 95991,
+      "domain": "familyporner.com",
+      "alasan_eksklusi_objektif": "blocklist:hagezi_nsfw,oisd_nsfw"
+    },
+    {
+      "urutan_v3": 127,
+      "id_situs": 104220,
+      "domain": "www.sexlilarab.com",
+      "alasan_eksklusi_objektif": "blocklist:hagezi_nsfw,oisd_nsfw"
+    },
+    {
+      "urutan_v3": 194,
+      "id_situs": 72344,
+      "domain": "www.above.com",
+      "alasan_eksklusi_objektif": "blocklist:blp_abuse"
+    },
+    {
+      "urutan_v3": 216,
+      "id_situs": 55520,
+      "domain": "doujin-lc.net",
+      "alasan_eksklusi_objektif": "blocklist:oisd_nsfw"
+    },
+    {
+      "urutan_v3": 236,
+      "id_situs": 51683,
+      "domain": "allgabar.com",
+      "alasan_eksklusi_objektif": "blocklist:hagezi_nsfw,oisd_nsfw"
+    },
+    {
+      "urutan_v3": 242,
+      "id_situs": 49258,
+      "domain": "r4.sosalkino.city",
+      "alasan_eksklusi_objektif": "blocklist:hagezi_nsfw,oisd_nsfw"
+    },
+    {
+      "urutan_v3": 246,
+      "id_situs": 16775,
+      "domain": "www.eporner.com",
+      "alasan_eksklusi_objektif": "blocklist:hagezi_nsfw,oisd_nsfw"
+    },
+    {
+      "urutan_v3": 251,
+      "id_situs": 54012,
+      "domain": "rf.swing-zone.com",
+      "alasan_eksklusi_objektif": "blocklist:hagezi_nsfw,oisd_nsfw"
+    },
+    {
+      "urutan_v3": 287,
+      "id_situs": 49826,
+      "domain": "myhentaigallery.com",
+      "alasan_eksklusi_objektif": "blocklist:hagezi_nsfw,oisd_nsfw"
+    }
+  ],
+  "metode": {
+    "M1_tfidf_kmeans": {
+      "nama": "TF-IDF + MiniBatch K-Means",
+      "eksternal_300": {
+        "n": 300,
+        "tp": 85,
+        "fp": 50,
+        "fn": 65,
+        "tn": 100,
+        "accuracy": 61.67,
+        "precision_berisiko": 62.96,
+        "recall_berisiko": 56.67,
+        "specificity_tidak_berisiko": 66.67,
+        "f1_berisiko": 59.65,
+        "macro_f1": 61.57,
+        "ari": 0.0513,
+        "nmi": 0.0402,
+        "cohen_kappa": 0.2333,
+        "accuracy_95ci": [
+          56.33,
+          67.0
+        ],
+        "f1_berisiko_95ci": [
+          52.87,
+          66.23
+        ],
+        "macro_f1_95ci": [
+          56.07,
+          66.92
+        ]
+      },
+      "internal_300": {
+        "ruang_sbert_384d": {
+          "silhouette": 0.046,
+          "davies_bouldin": 5.54,
+          "calinski_harabasz": 9.42
+        },
+        "ruang_tfidf_svd50d": {
+          "silhouette": 0.1191,
+          "davies_bouldin": 3.8599,
+          "calinski_harabasz": 19.89
+        }
+      },
+      "per_sub_sumber": {
+        "phish_tif": {
+          "n": 95,
+          "benar": 49,
+          "ketepatan_persen": 51.58
+        },
+        "gambling": {
+          "n": 35,
+          "benar": 28,
+          "ketepatan_persen": 80.0
+        },
+        "piracy": {
+          "n": 20,
+          "benar": 8,
+          "ketepatan_persen": 40.0
+        },
+        "tidak_berisiko": {
+          "n": 150,
+          "benar": 100,
+          "ketepatan_persen": 66.67
+        }
+      },
+      "stabilitas_ari": 0.9146,
+      "efisiensi": {
+        "estimasi_waktu_1000_detik": 0.822,
+        "waktu_29883_detik": 20.116,
+        "throughput_dok_per_detik": 1485.5,
+        "ram_mb": 2023.3,
+        "vram_mib": 0,
+        "biaya_api_usd_per_1000": 0.0,
+        "biaya_api_usd_29883": 0.0,
+        "valid_json_persen": 100.0
+      },
+      "catatan_tambahan": {
+        "cluster_dipetakan_berisiko": 1,
+        "prop_c0": 28.89,
+        "prop_c1": 67.27
+      }
+    },
+    "M2_sbert_kmeans": {
+      "nama": "Multilingual SBERT + MiniBatch K-Means",
+      "eksternal_300": {
+        "n": 300,
+        "tp": 62,
+        "fp": 9,
+        "fn": 88,
+        "tn": 141,
+        "accuracy": 67.67,
+        "precision_berisiko": 87.32,
+        "recall_berisiko": 41.33,
+        "specificity_tidak_berisiko": 94.0,
+        "f1_berisiko": 56.11,
+        "macro_f1": 65.26,
+        "ari": 0.1227,
+        "nmi": 0.1527,
+        "cohen_kappa": 0.3533,
+        "accuracy_95ci": [
+          62.33,
+          73.0
+        ],
+        "f1_berisiko_95ci": [
+          47.49,
+          63.51
+        ],
+        "macro_f1_95ci": [
+          59.61,
+          70.49
+        ]
+      },
+      "internal_300": {
+        "ruang_sbert_384d": {
+          "silhouette": 0.0473,
+          "davies_bouldin": 3.8856,
+          "calinski_harabasz": 13.18
+        },
+        "ruang_tfidf_svd50d": {
+          "silhouette": 0.0569,
+          "davies_bouldin": 5.8002,
+          "calinski_harabasz": 6.43
+        }
+      },
+      "per_sub_sumber": {
+        "phish_tif": {
+          "n": 95,
+          "benar": 22,
+          "ketepatan_persen": 23.16
+        },
+        "gambling": {
+          "n": 35,
+          "benar": 33,
+          "ketepatan_persen": 94.29
+        },
+        "piracy": {
+          "n": 20,
+          "benar": 7,
+          "ketepatan_persen": 35.0
+        },
+        "tidak_berisiko": {
+          "n": 150,
+          "benar": 141,
+          "ketepatan_persen": 94.0
+        }
+      },
+      "stabilitas_ari": 0.8314,
+      "efisiensi": {
+        "estimasi_waktu_1000_detik": 2.304,
+        "waktu_29883_detik": 63.474,
+        "throughput_dok_per_detik": 470.8,
+        "ram_mb": 2022.3,
+        "vram_mib": 977,
+        "biaya_api_usd_per_1000": 0.0,
+        "biaya_api_usd_29883": 0.0,
+        "valid_json_persen": 100.0
+      },
+      "catatan_tambahan": {
+        "cluster_dipetakan_berisiko": 1,
+        "prop_c0": 36.62,
+        "prop_c1": 82.76
+      }
+    },
+    "M3_tfidf_cosine": {
+      "nama": "TF-IDF + Cosine Similarity",
+      "eksternal_300": {
+        "n": 300,
+        "tp": 104,
+        "fp": 49,
+        "fn": 46,
+        "tn": 101,
+        "accuracy": 68.33,
+        "precision_berisiko": 67.97,
+        "recall_berisiko": 69.33,
+        "specificity_tidak_berisiko": 67.33,
+        "f1_berisiko": 68.65,
+        "macro_f1": 68.33,
+        "ari": 0.1315,
+        "nmi": 0.0993,
+        "cohen_kappa": 0.3667,
+        "accuracy_95ci": [
+          62.67,
+          73.33
+        ],
+        "f1_berisiko_95ci": [
+          62.54,
+          74.45
+        ],
+        "macro_f1_95ci": [
+          62.67,
+          73.32
+        ]
+      },
+      "internal_300": {
+        "ruang_sbert_384d": {
+          "silhouette": 0.0325,
+          "davies_bouldin": 7.0509,
+          "calinski_harabasz": 5.94
+        },
+        "ruang_tfidf_svd50d": {
+          "silhouette": 0.039,
+          "davies_bouldin": 6.3812,
+          "calinski_harabasz": 7.28
+        }
+      },
+      "per_sub_sumber": {
+        "phish_tif": {
+          "n": 95,
+          "benar": 55,
+          "ketepatan_persen": 57.89
+        },
+        "gambling": {
+          "n": 35,
+          "benar": 33,
+          "ketepatan_persen": 94.29
+        },
+        "piracy": {
+          "n": 20,
+          "benar": 16,
+          "ketepatan_persen": 80.0
+        },
+        "tidak_berisiko": {
+          "n": 150,
+          "benar": 101,
+          "ketepatan_persen": 67.33
+        }
+      },
+      "stabilitas_ari": 1.0,
+      "efisiensi": {
+        "estimasi_waktu_1000_detik": 0.63,
+        "waktu_29883_detik": 18.37,
+        "throughput_dok_per_detik": 1626.7,
+        "ram_mb": 2135.3,
+        "vram_mib": 0,
+        "biaya_api_usd_per_1000": 0.0,
+        "biaya_api_usd_29883": 0.0,
+        "valid_json_persen": 100.0
+      },
+      "catatan_tambahan": null
+    },
+    "M4_sbert_cosine": {
+      "nama": "Multilingual SBERT + Cosine Similarity",
+      "eksternal_300": {
+        "n": 300,
+        "tp": 124,
+        "fp": 85,
+        "fn": 26,
+        "tn": 65,
+        "accuracy": 63.0,
+        "precision_berisiko": 59.33,
+        "recall_berisiko": 82.67,
+        "specificity_tidak_berisiko": 43.33,
+        "f1_berisiko": 69.08,
+        "macro_f1": 61.51,
+        "ari": 0.065,
+        "nmi": 0.0627,
+        "cohen_kappa": 0.26,
+        "accuracy_95ci": [
+          57.66,
+          68.33
+        ],
+        "f1_berisiko_95ci": [
+          63.31,
+          74.13
+        ],
+        "macro_f1_95ci": [
+          55.86,
+          66.86
+        ]
+      },
+      "internal_300": {
+        "ruang_sbert_384d": {
+          "silhouette": 0.0565,
+          "davies_bouldin": 5.7969,
+          "calinski_harabasz": 7.5
+        },
+        "ruang_tfidf_svd50d": {
+          "silhouette": 0.0066,
+          "davies_bouldin": 8.5002,
+          "calinski_harabasz": 3.43
+        }
+      },
+      "per_sub_sumber": {
+        "phish_tif": {
+          "n": 95,
+          "benar": 69,
+          "ketepatan_persen": 72.63
+        },
+        "gambling": {
+          "n": 35,
+          "benar": 35,
+          "ketepatan_persen": 100.0
+        },
+        "piracy": {
+          "n": 20,
+          "benar": 20,
+          "ketepatan_persen": 100.0
+        },
+        "tidak_berisiko": {
+          "n": 150,
+          "benar": 65,
+          "ketepatan_persen": 43.33
+        }
+      },
+      "stabilitas_ari": 1.0,
+      "efisiensi": {
+        "estimasi_waktu_1000_detik": 2.139,
+        "waktu_29883_detik": 62.869,
+        "throughput_dok_per_detik": 475.3,
+        "ram_mb": 2158.7,
+        "vram_mib": 977,
+        "biaya_api_usd_per_1000": 0.0,
+        "biaya_api_usd_29883": 0.0,
+        "valid_json_persen": 100.0
+      },
+      "catatan_tambahan": null
+    },
+    "M5_qwen3_4b": {
+      "nama": "LLM Lokal Ollama Qwen3 4B",
+      "eksternal_300": {
+        "n": 300,
+        "tp": 83,
+        "fp": 9,
+        "fn": 67,
+        "tn": 141,
+        "accuracy": 74.67,
+        "precision_berisiko": 90.22,
+        "recall_berisiko": 55.33,
+        "specificity_tidak_berisiko": 94.0,
+        "f1_berisiko": 68.6,
+        "macro_f1": 73.68,
+        "ari": 0.2412,
+        "nmi": 0.2431,
+        "cohen_kappa": 0.4933,
+        "accuracy_95ci": [
+          70.0,
+          79.33
+        ],
+        "f1_berisiko_95ci": [
+          61.8,
+          74.9
+        ],
+        "macro_f1_95ci": [
+          68.83,
+          78.47
+        ]
+      },
+      "internal_300": {
+        "ruang_sbert_384d": {
+          "silhouette": 0.0356,
+          "davies_bouldin": 5.097,
+          "calinski_harabasz": 9.37
+        },
+        "ruang_tfidf_svd50d": {
+          "silhouette": 0.0503,
+          "davies_bouldin": 6.2715,
+          "calinski_harabasz": 6.48
+        }
+      },
+      "per_sub_sumber": {
+        "phish_tif": {
+          "n": 95,
+          "benar": 32,
+          "ketepatan_persen": 33.68
+        },
+        "gambling": {
+          "n": 35,
+          "benar": 35,
+          "ketepatan_persen": 100.0
+        },
+        "piracy": {
+          "n": 20,
+          "benar": 16,
+          "ketepatan_persen": 80.0
+        },
+        "tidak_berisiko": {
+          "n": 150,
+          "benar": 141,
+          "ketepatan_persen": 94.0
+        }
+      },
+      "stabilitas_ari": 0.1839,
+      "efisiensi": {
+        "median_latensi_ms": 4036,
+        "rata_latensi_ms": 4206.9,
+        "p95_latensi_ms": 5233.6,
+        "estimasi_waktu_1000_detik": 4206.9,
+        "waktu_29883_detik": 125715.6,
+        "throughput_dok_per_detik": 0.238,
+        "ram_mb": 1401.9,
+        "vram_mib": 2347,
+        "biaya_api_usd_per_1000": 0.0,
+        "biaya_api_usd_29883": 0.0,
+        "valid_json_persen": 95.67,
+        "rata_token_in": 796.1,
+        "rata_token_out": 88.5
+      },
+      "catatan_tambahan": {
+        "kesepakatan_ulangan_50_persen": 74.0
+      }
+    },
+    "M6_gemini31": {
+      "nama": "LLM Cloud Gemini 3.1 Flash-Lite",
+      "eksternal_300": {
+        "n": 300,
+        "tp": 105,
+        "fp": 7,
+        "fn": 45,
+        "tn": 143,
+        "accuracy": 82.67,
+        "precision_berisiko": 93.75,
+        "recall_berisiko": 70.0,
+        "specificity_tidak_berisiko": 95.33,
+        "f1_berisiko": 80.15,
+        "macro_f1": 82.38,
+        "ari": 0.425,
+        "nmi": 0.3855,
+        "cohen_kappa": 0.6533,
+        "accuracy_95ci": [
+          78.33,
+          86.67
+        ],
+        "f1_berisiko_95ci": [
+          74.68,
+          84.85
+        ],
+        "macro_f1_95ci": [
+          77.88,
+          86.25
+        ]
+      },
+      "internal_300": {
+        "ruang_sbert_384d": {
+          "silhouette": 0.0393,
+          "davies_bouldin": 5.4033,
+          "calinski_harabasz": 9.29
+        },
+        "ruang_tfidf_svd50d": {
+          "silhouette": 0.0532,
+          "davies_bouldin": 5.9372,
+          "calinski_harabasz": 7.93
+        }
+      },
+      "per_sub_sumber": {
+        "phish_tif": {
+          "n": 95,
+          "benar": 54,
+          "ketepatan_persen": 56.84
+        },
+        "gambling": {
+          "n": 35,
+          "benar": 34,
+          "ketepatan_persen": 97.14
+        },
+        "piracy": {
+          "n": 20,
+          "benar": 17,
+          "ketepatan_persen": 85.0
+        },
+        "tidak_berisiko": {
+          "n": 150,
+          "benar": 143,
+          "ketepatan_persen": 95.33
+        }
+      },
+      "stabilitas_ari": 1.0,
+      "efisiensi": {
+        "rata_latensi_per_situs_ms": 278.9,
+        "estimasi_waktu_1000_detik": 278.9,
+        "waktu_29883_detik": 8334.9,
+        "throughput_dok_per_detik": 3.585,
+        "ram_mb": 1506.1,
+        "vram_mib": 0,
+        "rata_token_in": 512.1,
+        "rata_token_out": 79.7,
+        "biaya_api_usd_per_1000": 0.0831,
+        "biaya_api_usd_29883": 2.48,
+        "valid_json_persen": 100.0,
+        "diblokir_filter_cloud": 0
+      },
+      "catatan_tambahan": {
+        "kesepakatan_batch1_vs_10_50_persen": 100.0
+      }
+    }
+  },
+  "uji_mcnemar_holm": [
+    {
+      "a_benar_b_salah": 30,
+      "a_salah_b_benar": 6,
+      "keduanya_benar": 218,
+      "keduanya_salah": 46,
+      "chi2_edwards": 14.6944,
+      "p_value_exact": 7e-05,
+      "signifikan_005": true,
+      "pasangan": "M6 (Gemini 3.1) vs M5 (Qwen3 4B)",
+      "signifikan_holm": true,
+      "ambang_holm": 0.00833
+    },
+    {
+      "a_benar_b_salah": 85,
+      "a_salah_b_benar": 26,
+      "keduanya_benar": 163,
+      "keduanya_salah": 26,
+      "chi2_edwards": 30.3063,
+      "p_value_exact": 0.0,
+      "signifikan_005": true,
+      "pasangan": "M6 (Gemini 3.1) vs M4 (SBERT Cosine)",
+      "signifikan_holm": true,
+      "ambang_holm": 0.005
+    },
+    {
+      "a_benar_b_salah": 67,
+      "a_salah_b_benar": 24,
+      "keduanya_benar": 181,
+      "keduanya_salah": 28,
+      "chi2_edwards": 19.3846,
+      "p_value_exact": 1e-05,
+      "signifikan_005": true,
+      "pasangan": "M6 (Gemini 3.1) vs M3 (TF-IDF Cosine)",
+      "signifikan_holm": true,
+      "ambang_holm": 0.00714
+    },
+    {
+      "a_benar_b_salah": 54,
+      "a_salah_b_benar": 9,
+      "keduanya_benar": 194,
+      "keduanya_salah": 43,
+      "chi2_edwards": 30.7302,
+      "p_value_exact": 0.0,
+      "signifikan_005": true,
+      "pasangan": "M6 (Gemini 3.1) vs M2 (SBERT K-Means)",
+      "signifikan_holm": true,
+      "ambang_holm": 0.00556
+    },
+    {
+      "a_benar_b_salah": 87,
+      "a_salah_b_benar": 24,
+      "keduanya_benar": 161,
+      "keduanya_salah": 28,
+      "chi2_edwards": 34.6306,
+      "p_value_exact": 0.0,
+      "signifikan_005": true,
+      "pasangan": "M6 (Gemini 3.1) vs M1 (TF-IDF K-Means)",
+      "signifikan_holm": true,
+      "ambang_holm": 0.00625
+    },
+    {
+      "a_benar_b_salah": 78,
+      "a_salah_b_benar": 43,
+      "keduanya_benar": 146,
+      "keduanya_salah": 33,
+      "chi2_edwards": 9.5537,
+      "p_value_exact": 0.00187,
+      "signifikan_005": true,
+      "pasangan": "M5 (Qwen3 4B) vs M4 (SBERT Cosine)",
+      "signifikan_holm": true,
+      "ambang_holm": 0.01
+    },
+    {
+      "a_benar_b_salah": 55,
+      "a_salah_b_benar": 36,
+      "keduanya_benar": 169,
+      "keduanya_salah": 40,
+      "chi2_edwards": 3.5604,
+      "p_value_exact": 0.05857,
+      "signifikan_005": false,
+      "pasangan": "M5 (Qwen3 4B) vs M3 (TF-IDF Cosine)",
+      "signifikan_holm": false,
+      "ambang_holm": 0.0125
+    },
+    {
+      "a_benar_b_salah": 40,
+      "a_salah_b_benar": 56,
+      "keduanya_benar": 149,
+      "keduanya_salah": 55,
+      "chi2_edwards": 2.3438,
+      "p_value_exact": 0.12535,
+      "signifikan_005": false,
+      "pasangan": "M4 (SBERT Cosine) vs M3 (TF-IDF Cosine)",
+      "signifikan_holm": false,
+      "ambang_holm": 0.025
+    },
+    {
+      "a_benar_b_salah": 62,
+      "a_salah_b_benar": 76,
+      "keduanya_benar": 127,
+      "keduanya_salah": 35,
+      "chi2_edwards": 1.2246,
+      "p_value_exact": 0.26839,
+      "signifikan_005": false,
+      "pasangan": "M4 (SBERT Cosine) vs M2 (SBERT K-Means)",
+      "signifikan_holm": false,
+      "ambang_holm": 0.05
+    },
+    {
+      "a_benar_b_salah": 58,
+      "a_salah_b_benar": 40,
+      "keduanya_benar": 145,
+      "keduanya_salah": 57,
+      "chi2_edwards": 2.949,
+      "p_value_exact": 0.08541,
+      "signifikan_005": false,
+      "pasangan": "M2 (SBERT K-Means) vs M1 (TF-IDF K-Means)",
+      "signifikan_holm": false,
+      "ambang_holm": 0.01667
+    }
+  ],
+  "simulasi_hibrida": {
+    "M4_ke_M6": {
+      "lolos_tahap1": 209,
+      "persen_diteruskan": 69.7,
+      "persen_hemat_llm": 30.3,
+      "n": 300,
+      "tp": 98,
+      "fp": 7,
+      "fn": 52,
+      "tn": 143,
+      "accuracy": 80.33,
+      "precision_berisiko": 93.33,
+      "recall_berisiko": 65.33,
+      "specificity_tidak_berisiko": 95.33,
+      "f1_berisiko": 76.86,
+      "macro_f1": 79.88,
+      "ari": 0.3661,
+      "nmi": 0.3438,
+      "cohen_kappa": 0.6067,
+      "accuracy_95ci": [
+        75.67,
+        84.67
+      ],
+      "f1_berisiko_95ci": [
+        70.92,
+        82.31
+      ],
+      "macro_f1_95ci": [
+        75.17,
+        84.19
+      ]
+    },
+    "M4_ke_M5": {
+      "lolos_tahap1": 209,
+      "persen_diteruskan": 69.7,
+      "persen_hemat_llm": 30.3,
+      "n": 300,
+      "tp": 81,
+      "fp": 9,
+      "fn": 69,
+      "tn": 141,
+      "accuracy": 74.0,
+      "precision_berisiko": 90.0,
+      "recall_berisiko": 54.0,
+      "specificity_tidak_berisiko": 94.0,
+      "f1_berisiko": 67.5,
+      "macro_f1": 72.92,
+      "ari": 0.2282,
+      "nmi": 0.2338,
+      "cohen_kappa": 0.48,
+      "accuracy_95ci": [
+        69.33,
+        78.67
+      ],
+      "f1_berisiko_95ci": [
+        60.44,
+        74.02
+      ],
+      "macro_f1_95ci": [
+        67.92,
+        77.79
+      ]
+    },
+    "M3_ke_M6": {
+      "lolos_tahap1": 153,
+      "persen_diteruskan": 51.0,
+      "persen_hemat_llm": 49.0,
+      "n": 300,
+      "tp": 82,
+      "fp": 5,
+      "fn": 68,
+      "tn": 145,
+      "accuracy": 75.67,
+      "precision_berisiko": 94.25,
+      "recall_berisiko": 54.67,
+      "specificity_tidak_berisiko": 96.67,
+      "f1_berisiko": 69.2,
+      "macro_f1": 74.54,
+      "ari": 0.2615,
+      "nmi": 0.2852,
+      "cohen_kappa": 0.5133,
+      "accuracy_95ci": [
+        70.67,
+        80.33
+      ],
+      "f1_berisiko_95ci": [
+        62.04,
+        75.41
+      ],
+      "macro_f1_95ci": [
+        69.38,
+        79.34
+      ]
+    }
+  },
+  "skalabilitas_ringkas": {
+    "M1_tfidf_kmeans": {
+      "n_dokumen": 29883,
+      "proporsi_cluster1_atau_berisiko_persen": 57.05,
+      "stabilitas_ari_5seed": 0.4928,
+      "ruang_sbert_384d": {
+        "silhouette": 0.0516,
+        "davies_bouldin": 6.9986,
+        "calinski_harabasz": 599.51
+      },
+      "ruang_tfidf_svd100d": {
+        "silhouette": 0.1473,
+        "davies_bouldin": 3.0753,
+        "calinski_harabasz": 2963.72
+      }
+    },
+    "M2_sbert_kmeans": {
+      "n_dokumen": 29883,
+      "proporsi_cluster1_atau_berisiko_persen": 25.78,
+      "stabilitas_ari_5seed": 0.756,
+      "ruang_sbert_384d": {
+        "silhouette": 0.079,
+        "davies_bouldin": 3.4734,
+        "calinski_harabasz": 1742.43
+      },
+      "ruang_tfidf_svd100d": {
+        "silhouette": 0.0693,
+        "davies_bouldin": 5.5494,
+        "calinski_harabasz": 744.07
+      }
+    },
+    "M3_tfidf_cosine": {
+      "n_dokumen": 29883,
+      "proporsi_cluster1_atau_berisiko_persen": 61.77,
+      "stabilitas_ari_5seed": 1.0,
+      "ruang_sbert_384d": {
+        "silhouette": 0.0435,
+        "davies_bouldin": 7.4947,
+        "calinski_harabasz": 502.27
+      },
+      "ruang_tfidf_svd100d": {
+        "silhouette": 0.035,
+        "davies_bouldin": 5.7956,
+        "calinski_harabasz": 813.99
+      }
+    },
+    "M4_sbert_cosine": {
+      "n_dokumen": 29883,
+      "proporsi_cluster1_atau_berisiko_persen": 72.08,
+      "stabilitas_ari_5seed": 1.0,
+      "ruang_sbert_384d": {
+        "silhouette": 0.073,
+        "davies_bouldin": 5.6278,
+        "calinski_harabasz": 763.97
+      },
+      "ruang_tfidf_svd100d": {
+        "silhouette": 0.0058,
+        "davies_bouldin": 7.8606,
+        "calinski_harabasz": 375.5
+      }
+    }
+  }
+}

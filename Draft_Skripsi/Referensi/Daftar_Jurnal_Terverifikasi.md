@@ -166,3 +166,13 @@
    Agar keluaran selalu valid dalam skema JSON 9 kategori (tanpa teks bebas di luar skema), *logit* token yang melanggar tata bahasa skema JSON pada langkah ke-$t$ dimasking menjadi $-\infty$ sebelum operasi *softmax*:
    $$\tilde{z}_{t,v} = \begin{cases} z_{t,v}, & \text{jika } v \in \mathcal{V}_{\text{valid}}(s_t) \\ -\infty, & \text{jika } v \notin \mathcal{V}_{\text{valid}}(s_t) \end{cases}$$
    sehingga probabilitas token tidak valid menjadi nol dan keluaran otomatis dapat disimpan langsung ke kolom `JSONB` pada PostgreSQL.
+
+---
+
+## Klaster 9 — Tambahan Versi 4: Landasan Ilmiah VirusTotal Multi-Engine Consensus (3 Referensi OpenAlex)
+
+| No | Kunci BibTeX | Sitasi Format IEEE & Tautan Resmi | Kegunaan Utama & Contoh Pengantar Sitasi |
+| :---: | --- | --- | --- |
+| **[64]** | `peng2019virustotal` | P. Peng, L. Yang, L. Song, and G. Wang, "Opening the Blackbox of VirusTotal: Analyzing Online Phishing Scan Engines," in *Proc. ACM Internet Measurement Conference (IMC)*, 2019. DOI: https://doi.org/10.1145/3355369.3355585 (OpenAlex: https://openalex.org/W2980720901) | **BAB II & III (172 sitasi):** Menganalisis perilaku 60+ mesin pemindai URL pada VirusTotal serta menegaskan keunggulan ambang konsensus multi-mesin dibanding satu pemindai tunggal. |
+| **[65]** | `zhu2020virustotal` | S. Zhu, J. Shi, L. Yang, B. Qin, Z. Zhang, L. Song, and G. Wang, "Measuring and Modeling the Label Dynamics of Online Anti-Malware Engines," in *Proc. 29th USENIX Security Symposium*, 2020. URL: https://openalex.org/W3029868457 | **BAB II & III (236 sitasi):** Membuktikan kestabilan konsensus multi-mesin VirusTotal untuk pelabelan objektif skala besar sekaligus menjelaskan keterbatasan dinamika pelabelan pada situs non-malware. |
+| **[66]** | `choo2023virustotal` | E. Choo, M. Nabeel, D. Kim, R. De Silva, T. Yu, and I. M. Khalil, "A Large Scale Study and Classification of VirusTotal Reports on Phishing and Malware URLs," *Proc. ACM Meas. Anal. Comput. Syst.*, 2023. DOI: https://doi.org/10.1145/3626790 (OpenAlex: https://openalex.org/W4389628379) | **BAB II & III (44 sitasi):** Studi skala besar pelaporan VirusTotal pada URL *phishing* dan *malware* untuk mendukung desain penyaringan konsensus ganda *Silver Standard*. |
