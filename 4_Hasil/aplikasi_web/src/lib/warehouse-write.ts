@@ -2,6 +2,8 @@ import type { HasilCrawlLangsung } from "./crawler";
 import { ambilPool } from "./db";
 
 export interface HasilKlasifikasiLlm {
+  metode_kode?: "M1" | "M2" | "M3" | "M4" | "M5" | "M6";
+  kategori_risiko?: "Berisiko" | "Tidak Berisiko";
   kode_kategori:
     | "judi_online"
     | "pinjol_ilegal"
@@ -11,7 +13,9 @@ export interface HasilKlasifikasiLlm {
     | "pornografi"
     | "legal_aman"
     | "parkir_mati"
-    | "lainnya";
+    | "lainnya"
+    | "berisiko"
+    | "tidak_berisiko";
   status_legalitas: "ilegal" | "legal" | "tidak_pasti";
   status_keamanan: "tidak_aman" | "aman" | "mencurigakan";
   skor_risiko: number;
@@ -19,6 +23,7 @@ export interface HasilKlasifikasiLlm {
   nama_brand: string | null;
   indikator_terdeteksi: string[];
   ringkasan_analisis: string;
+  detail_metode?: Record<string, unknown>;
 }
 
 export interface InfoSimpanCrawl {

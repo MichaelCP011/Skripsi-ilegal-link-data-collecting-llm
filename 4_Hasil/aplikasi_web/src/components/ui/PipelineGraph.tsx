@@ -91,8 +91,8 @@ const DAFTAR_NODE: readonly DefinisiNode[] = [
   {
     id: "llm",
     nomor: "05",
-    judul: "Model LLM",
-    sub: "Gemini API",
+    judul: "Model Klasifikasi",
+    sub: "M1–M6 (Vektor & LLM)",
     ikon: Cpu,
     desktopGridClass: "md:col-start-3 md:row-start-3",
   },

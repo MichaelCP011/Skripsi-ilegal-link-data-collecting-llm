@@ -156,7 +156,9 @@ export async function GET(req: NextRequest) {
   const params: unknown[] = [];
 
   if (tabel === "web_live") {
-    where.push(`a.versi_prompt IN ('v1_web_interaktif', 'v1_web_tanpa_metadata')`);
+    where.push(
+      `a.versi_prompt IN ('v1_web_interaktif', 'v1_web_tanpa_metadata', 'v5_web_6metode', 'v5_web_6metode_teks')`
+    );
   }
   if (q) {
     params.push(`%${q}%`);

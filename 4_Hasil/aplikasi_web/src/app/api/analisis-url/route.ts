@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { crawlSitusLangsung, normalisasiInputUrl } from "@/lib/crawler";
 import { klasifikasiSatuSitusGemini } from "@/lib/gemini";
+import { klasifikasiSatuSitusLokal, MODEL_LOKAL_TERSEDIA } from "@/lib/model-lokal";
 import {
   simpanAnalisisLlmKeWarehouse,
   simpanCrawlKeWarehouse,
@@ -15,7 +16,7 @@ function jeda(ms: number) {
 
 export async function POST(req: NextRequest) {
   let rawUrl = "";
-  let modelDipilih = "gemini-3.5-flash-lite";
+  let modelDipilih = "m6-gemini-3.1-flash-lite";
   let tanpaMetadata = false;
   try {
     const body = (await req.json()) as {
@@ -100,20 +101,28 @@ export async function POST(req: NextRequest) {
 
         await jeda(450);
 
-        // TAHAP 4: PEMODELAN KLASIFIKASI LLM (ASLI 1 PANGGILAN GEMINI API)
+        // TAHAP 4: PEMODELAN KATEGORISASI (M1-M5 LOKAL ATAU M6 CLOUD GEMINI API)
+        const pakaiLokal = MODEL_LOKAL_TERSEDIA.has(modelDipilih);
         kirim("llm_mulai", {
           model: modelDipilih,
           tanpa_metadata: tanpaMetadata,
-          pesan: tanpaMetadata
-            ? `Mengirim teks konten saja (uji banding tanpa metadata) ke ${modelDipilih}...`
-            : `Mengirim potongan konten bersih + metadata teknis ke ${modelDipilih} untuk klasifikasi JSON...`,
+          pesan: pakaiLokal
+            ? `Menjalankan model lokal terlatih (${modelDipilih}) pada teks situs web...`
+            : tanpaMetadata
+              ? `Mengirim teks konten saja (tanpa metadata) ke ${modelDipilih}...`
+              : `Mengirim teks seragam situs ke ${modelDipilih} untuk kategorisasi JSON 2 kelas...`,
         });
-        const hasilGemini = await klasifikasiSatuSitusGemini(hasilCrawl, {
-          model: modelDipilih,
-          sertakanMetadata: !tanpaMetadata,
-        });
+        const hasilModel = pakaiLokal
+          ? await klasifikasiSatuSitusLokal(hasilCrawl, {
+              model: modelDipilih,
+              sertakanMetadata: !tanpaMetadata,
+            })
+          : await klasifikasiSatuSitusGemini(hasilCrawl, {
+              model: modelDipilih,
+              sertakanMetadata: !tanpaMetadata,
+            });
 
-        // TAHAP 5: SIMPAN HASIL LLM KEMBALI KE DATA WAREHOUSE
+        // TAHAP 5: SIMPAN HASIL KATEGORISASI KEMBALI KE DATA WAREHOUSE
         let infoSimpanLlm = {
           tersimpan_db: false,
           id_analisis: null as number | null,
@@ -123,17 +132,17 @@ export async function POST(req: NextRequest) {
           infoSimpanLlm = await simpanAnalisisLlmKeWarehouse({
             id_situs: infoSimpan.id_situs,
             id_konten: infoSimpan.id_konten,
-            nama_model: hasilGemini.nama_model,
-            versi_prompt: tanpaMetadata ? "v1_web_tanpa_metadata" : "v1_web_interaktif",
-            hasil: hasilGemini.hasil,
-            latensi_ms: hasilGemini.latensi_ms,
-            token_input: hasilGemini.token_input,
-            token_output: hasilGemini.token_output,
+            nama_model: hasilModel.nama_model,
+            versi_prompt: tanpaMetadata ? "v5_web_6metode_teks" : "v5_web_6metode",
+            hasil: hasilModel.hasil,
+            latensi_ms: hasilModel.latensi_ms,
+            token_input: hasilModel.token_input,
+            token_output: hasilModel.token_output,
           });
         }
 
         kirim("llm_selesai", {
-          llm: hasilGemini,
+          llm: hasilModel,
           simpan_llm: infoSimpanLlm,
         });
 

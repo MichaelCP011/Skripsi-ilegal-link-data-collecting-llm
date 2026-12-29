@@ -154,6 +154,10 @@ INLINE_MATH_MAP.update({
     r"p < 0{,}00001": [("p", False, True, False, False), (" < 0,00001", False, False, False, False)],
     r"p < 0{,}0001": [("p", False, True, False, False), (" < 0,0001", False, False, False, False)],
     r"p < 0{,}05": [("p", False, True, False, False), (" < 0,05", False, False, False, False)],
+    r"d_k = 4": [("d", False, True, False, False), ("k", False, True, True, False), (" = 4", False, False, False, False)],
+    r"p \le 0{,}00004": [("p", False, True, False, False), (" ≤ 0,00004", False, False, False, False)],
+    r"p = 0{,}00245": [("p", False, True, False, False), (" = 0,00245", False, False, False, False)],
+    r"p = 0{,}07255": [("p", False, True, False, False), (" = 0,07255", False, False, False, False)],
     r"p \le 0{,}00012": [("p", False, True, False, False), (" ≤ 0,00012", False, False, False, False)],
     r"p \le 0{,}0001": [("p", False, True, False, False), (" ≤ 0,0001", False, False, False, False)],
     r"p \le 0{,}0002": [("p", False, True, False, False), (" ≤ 0,0002", False, False, False, False)],
@@ -838,18 +842,22 @@ def tambah_lampiran_v4(doc: Document, bm_counter: list[int], daftar_lampiran_bm:
         "(*centroid*) terdekat berdasarkan jarak kuadrat Euclidean, lalu nama *cluster* ditentukan lewat `dev_100`:",
         bold_head="E.3 Penetapan Kelompok MiniBatch K-Means (M1 & M2):",
     )
+    m2_map = r_v4["metode"]["M2_sbert_kmeans"]["catatan_tambahan"]
+    c_ber = m2_map["cluster_dipetakan_berisiko"]
+    p_ber_c = _fmt_id(m2_map["prop_c1"] if c_ber == 1 else m2_map["prop_c0"])
+    p_amn_c = _fmt_id(m2_map["prop_c0"] if c_ber == 1 else m2_map["prop_c1"])
     tulis_kode(
-        "Misalkan proyeksi vektor situs x = [0.80, 0.60], centroid mu_0 = [0.75, 0.65], dan mu_1 = [0.10, 0.99]:\n"
-        "1. Jarak kuadrat ke Cluster 0: ||x - mu_0||^2 = (0.80 - 0.75)^2 + (0.60 - 0.65)^2 = 0.0025 + 0.0025 = 0.0050\n"
-        "2. Jarak kuadrat ke Cluster 1: ||x - mu_1||^2 = (0.80 - 0.10)^2 + (0.60 - 0.99)^2 = 0.4900 + 0.1521 = 0.6421\n"
-        "3. Karena 0.0050 < 0.6421, dokumen masuk ke Cluster 0.\n"
-        "4. Pemetaan label via dev_100 (disjoint): pada M2, 90,48% anggota Cluster 0 di dev_100 adalah Berisiko\n"
-        "   (dibanding 39,24% di Cluster 1) -> maka Cluster 0 dipetakan menjadi kelas 'Berisiko'."
+        "Misalkan proyeksi vektor situs x = [0.80, 0.60], centroid mu_0 = [0.10, 0.99], dan mu_1 = [0.75, 0.65]:\n"
+        "1. Jarak kuadrat ke Cluster 0: ||x - mu_0||^2 = (0.80 - 0.10)^2 + (0.60 - 0.99)^2 = 0.4900 + 0.1521 = 0.6421\n"
+        "2. Jarak kuadrat ke Cluster 1: ||x - mu_1||^2 = (0.80 - 0.75)^2 + (0.60 - 0.65)^2 = 0.0025 + 0.0025 = 0.0050\n"
+        "3. Karena 0.0050 < 0.6421, dokumen masuk ke Cluster 1.\n"
+        f"4. Pemetaan label via dev_100 (disjoint): pada M2, {p_ber_c}% anggota Cluster {c_ber} di dev_100 adalah Berisiko\n"
+        f"   (dibanding {p_amn_c}% di Cluster {1 - c_ber}) -> maka Cluster {c_ber} dipetakan menjadi kelas 'Berisiko'."
     )
 
     # E.4 Self-Attention & Constrained Softmax LLM (M5/M6)
     tulis_p(
-        "Ilustrasi numerik ringkas dua token (`slot`, `deposit`) dengan dimensi *key* d_k = 4 (sqrt(d_k) = 2) "
+        "Ilustrasi numerik ringkas dua token (`slot`, `deposit`) dengan dimensi *key* $d_k = 4$ (akar kuadratnya 2) "
         "memperlihatkan bagaimana *Self-Attention* dan *Constrained Decoding* ($T = 0{,}1$) menghasilkan JSON ketat:",
         bold_head="E.4 Mekanisme Self-Attention dan Constrained JSON Softmax (M5 & M6):",
     )

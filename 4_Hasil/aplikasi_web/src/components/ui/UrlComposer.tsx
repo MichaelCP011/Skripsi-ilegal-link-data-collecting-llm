@@ -27,27 +27,51 @@ export interface ModelKlasifikasi {
 
 const MODEL_AWAL: ModelKlasifikasi[] = [
   {
-    id: "gemini-3.5-flash-lite",
-    nama: "Gemini 3.5 Flash Lite",
-    sub: "Utama · JSON 9 Kategori",
-    kuota: "500 RPD",
+    id: "m6-gemini-3.1-flash-lite",
+    nama: "M6 · Gemini 3.1 Flash-Lite",
+    sub: "LLM Cloud · Acc 82,7% · F1 80,2%",
+    kuota: "Cloud API",
     tersedia: true,
     favorit: true,
   },
   {
-    id: "gemini-3.1-flash-lite",
-    nama: "Gemini 3.1 Flash Lite",
-    sub: "Alternatif · JSON 9 Kategori",
-    kuota: "500 RPD",
+    id: "m5-qwen3-4b",
+    nama: "M5 · Ollama Qwen3 4B",
+    sub: "LLM Lokal GPU · Acc 74,3% · F1 68,3%",
+    kuota: "GPU 4 GB",
     tersedia: true,
     favorit: true,
   },
   {
-    id: "svm-tfidf",
-    nama: "SVM + TF-IDF",
-    sub: "Baseline ML Tradisional",
-    kuota: "Segera",
-    tersedia: false,
+    id: "m3-tfidf-cosine",
+    nama: "M3 · TF-IDF + Cosine",
+    sub: "Vektor Leksikal · Acc 68,3% · F1 68,7%",
+    kuota: "CPU Cepat",
+    tersedia: true,
+    favorit: true,
+  },
+  {
+    id: "m2-sbert-kmeans",
+    nama: "M2 · SBERT + K-Means",
+    sub: "Clustering Semantik · Acc 67,7%",
+    kuota: "Lokal 384d",
+    tersedia: true,
+    favorit: false,
+  },
+  {
+    id: "m4-sbert-cosine",
+    nama: "M4 · SBERT + Cosine",
+    sub: "Cosine Semantik · Recall 82,7%",
+    kuota: "Lokal 384d",
+    tersedia: true,
+    favorit: false,
+  },
+  {
+    id: "m1-tfidf-kmeans",
+    nama: "M1 · TF-IDF + K-Means",
+    sub: "Clustering Leksikal · Acc 61,7%",
+    kuota: "CPU Cepat",
+    tersedia: true,
     favorit: false,
   },
 ];
@@ -82,16 +106,16 @@ export default function UrlComposer({ sedangJalan, onSubmit }: Props) {
   const [modeOpen, setModeOpen] = useState(false);
 
   const [models, setModels] = useState<ModelKlasifikasi[]>(MODEL_AWAL);
-  const [activeModelId, setActiveModelId] = useState("gemini-3.5-flash-lite");
+  const [activeModelId, setActiveModelId] = useState("m6-gemini-3.1-flash-lite");
   const [modelOpen, setModelOpen] = useState(false);
-  const [filterTab, setFilterTab] = useState<"fav" | "all">("fav");
+  const [filterTab, setFilterTab] = useState<"fav" | "all">("all");
   const [cariModel, setCariModel] = useState("");
 
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("skripsi_fav_models");
+      const saved = localStorage.getItem("skripsi_fav_models_v5");
       if (saved) {
         const ids = JSON.parse(saved) as string[];
         if (Array.isArray(ids)) {
@@ -134,7 +158,7 @@ export default function UrlComposer({ sedangJalan, onSubmit }: Props) {
       const next = prev.map((m) => (m.id === id ? { ...m, favorit: !m.favorit } : m));
       try {
         localStorage.setItem(
-          "skripsi_fav_models",
+          "skripsi_fav_models_v5",
           JSON.stringify(next.filter((x) => x.favorit).map((x) => x.id))
         );
       } catch {
@@ -253,7 +277,7 @@ export default function UrlComposer({ sedangJalan, onSubmit }: Props) {
               {modelOpen && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="absolute top-[calc(100%+8px)] left-0 z-40 w-[290px] rounded-xl border border-[#C2C0B6] bg-[#FFFFFF] p-2 shadow-[0_12px_32px_rgba(20,20,19,0.11)]"
+                  className="absolute top-[calc(100%+8px)] left-0 z-40 w-[336px] rounded-xl border border-[#C2C0B6] bg-[#FFFFFF] p-2 shadow-[0_12px_32px_rgba(20,20,19,0.11)]"
                 >
                   <div className="relative mb-2">
                     <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[#87867F]" />
@@ -294,7 +318,7 @@ export default function UrlComposer({ sedangJalan, onSubmit }: Props) {
                     </button>
                   </div>
 
-                  <div className="space-y-1">
+                  <div className="max-h-[320px] space-y-1 overflow-y-auto pr-0.5">
                     {daftarModelTampil.map((m) => (
                       <div
                         key={m.id}

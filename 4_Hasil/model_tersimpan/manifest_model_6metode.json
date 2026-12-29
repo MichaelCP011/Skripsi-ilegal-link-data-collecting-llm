@@ -1,0 +1,67 @@
+{
+  "dibuat_pada": "2026-12-29T21:30:43.566786+00:00",
+  "versi_eksperimen": "v4_v5_teraudit",
+  "n_fit_nontest": 29583,
+  "n_uji_silver": 300,
+  "artefak": {
+    "tfidf_vectorizer.joblib": {
+      "ukuran_bytes": 185285,
+      "sha256": "e2e66488552025f39e559f43d7dc57258608d8097bf64dbb7c2c5ef5da45ab16"
+    },
+    "m1_tfidf_kmeans.joblib": {
+      "ukuran_bytes": 219071,
+      "sha256": "0cfd75858a55d7f9ce0606382dfd3d9fb53c41cb4e2146589a9dd3fee3d21662"
+    },
+    "m2_sbert_kmeans.joblib": {
+      "ukuran_bytes": 12656,
+      "sha256": "1ed19d600f9a0fb4d2bc5adc69e3bd7a71bdac149a2d4e975452fa5f87aaf20e"
+    },
+    "m3_tfidf_cosine_proto.joblib": {
+      "ukuran_bytes": 2419,
+      "sha256": "8fc0a9cfaeb3b3d878e2081a5d310098b600ab2325ca10ef0782b3ba1165f142"
+    },
+    "m4_sbert_cosine_proto.npz": {
+      "ukuran_bytes": 3103,
+      "sha256": "aa8dffe403a37127820664cd99f65a3b0a84f9c75f59f3001f8e76884df88de0"
+    }
+  },
+  "metode": {
+    "m1-tfidf-kmeans": {
+      "kode": "M1",
+      "nama": "TF-IDF + MiniBatch K-Means",
+      "akurasi_silver_300": 61.67,
+      "cluster_berisiko": 1
+    },
+    "m2-sbert-kmeans": {
+      "kode": "M2",
+      "nama": "Multilingual SBERT + MiniBatch K-Means",
+      "akurasi_silver_300": 67.67,
+      "cluster_berisiko": 1,
+      "sbert_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    },
+    "m3-tfidf-cosine": {
+      "kode": "M3",
+      "nama": "TF-IDF + Cosine Similarity",
+      "akurasi_silver_300": 68.33
+    },
+    "m4-sbert-cosine": {
+      "kode": "M4",
+      "nama": "Multilingual SBERT + Cosine Similarity",
+      "akurasi_silver_300": 63.0,
+      "sbert_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    },
+    "m5-qwen3-4b": {
+      "kode": "M5",
+      "nama": "LLM Lokal Ollama Qwen3 4B",
+      "ollama_model": "qwen3:4b",
+      "lokasi_model": "D:\\ollama_models",
+      "akurasi_silver_300": 74.33
+    },
+    "m6-gemini-3.1-flash-lite": {
+      "kode": "M6",
+      "nama": "LLM Cloud Gemini 3.1 Flash-Lite",
+      "gemini_model": "gemini-3.1-flash-lite",
+      "akurasi_silver_300": 82.67
+    }
+  }
+}

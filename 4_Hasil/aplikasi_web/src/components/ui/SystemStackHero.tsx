@@ -91,8 +91,8 @@ const STAGES = [
     side: "left" as const,
   },
   {
-    title: "Model LLM",
-    items: ["Gemini 3.5 / 3.1", "JSON"],
+    title: "6 Metode Model",
+    items: ["M1–M4 Vektor", "M5–M6 LLM"],
     tag: "Inti",
     icon: Cpu,
     side: "right" as const,
@@ -100,7 +100,7 @@ const STAGES = [
   },
   {
     title: "Data Mart",
-    items: ["31.955 Aktif", "Audit Mutu"],
+    items: ["29.883 Unik", "Audit Mutu"],
     tag: "Bersih",
     icon: Layers,
     side: "left" as const,

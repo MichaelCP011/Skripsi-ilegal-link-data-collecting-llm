@@ -3,72 +3,42 @@ import type { HasilCrawlLangsung } from "./crawler";
 import { ambilKonfigGemini } from "./env";
 import type { HasilKlasifikasiLlm } from "./warehouse-write";
 
-const INSTRUKSI_SISTEM = `
-Anda adalah analis keamanan siber dan klasifikasi konten web untuk sistem Threat Intelligence Indonesia.
-Tugas Anda menganalisis satu situs web yang diberikan lalu mengembalikan JSON terstruktur yang ketat.
-
-Aturan klasifikasi penting:
-1. Bedakan dengan teliti antara situs PELAKU ilegal vs situs BERITA/EDUKASI/PEMERINTAH yang hanya memberitakan topik ilegal (mis. berita Kompas/Antara tentang judi online atau halaman OJK tentang daftar pinjol ilegal adalah \`legal_aman\`, BUKAN \`judi_online\` atau \`pinjol_ilegal\`).
-2. Bedakan pinjaman online resmi/berizin OJK (\`legal_aman\`) vs pinjaman online ilegal (\`pinjol_ilegal\`).
-3. Jika konten halaman kosong/hanya halaman error/parkir/WAF tanpa informasi cukup untuk menentukan legalitas pasti, gunakan \`kode_kategori: "parkir_mati"\` dan \`status_legalitas: "tidak_pasti"\`, KECUALI domain tersebut sangat jelas merupakan situs resmi dikenal luas (mis. domain \`.go.id\` / \`.ac.id\` resmi yang terverifikasi SSL valid, tetap catat keterbatasan konten pada \`indikator_terdeteksi\` dan \`tingkat_keyakinan\`).
-4. Semua \`ringkasan_analisis\` dan \`indikator_terdeteksi\` ditulis dalam Bahasa Indonesia yang ringkas, jelas, dan faktual.
+const INSTRUKSI_SISTEM_2KELAS = `
+Anda adalah analis kategorisasi teks situs web untuk pengayaan Data Warehouse.
+Berdasarkan teks domain, judul, deskripsi, dan cuplikan konten situs (berbahasa Indonesia maupun bahasa asing), klasifikasikan situs ke dalam TEPAT SATU dari dua kategori risiko berikut:
+1. 'Berisiko': Situs yang memuat indikasi perjudian/kasino/slot/taruhan daring, phishing atau penipuan pencurian kredensial/investasi bodong, penawaran pinjaman ilegal tanpa izin, pembajakan film/musik/software crack/mod apk, penyebaran malware, atau konten pornografi.
+2. 'Tidak Berisiko': Situs resmi pemerintah, pendidikan, media berita, perusahaan bisnis wajar, teknologi, dokumentasi, perdagangan elektronik resmi, artikel edukasi/berita (meski membahas topik kejahatan siber), atau situs yang tidak menunjukkan indikasi risiko berdasarkan teks yang tersedia.
+Aturan wajib:
+(a) Bedakan pelaku aktivitas berisiko dari berita atau edukasi;
+(b) Berikan alasan singkat 1 kalimat yang faktual dalam Bahasa Indonesia serta maksimal 4 indikator singkat;
+(c) Kembalikan JSON ketat sesuai skema.
 `.trim();
 
-const SKEMA_JSON_SATU_SITUS = {
+const SKEMA_JSON_2KELAS = {
   type: "object",
   properties: {
-    kode_kategori: {
+    kategori_risiko: {
       type: "string",
-      enum: [
-        "judi_online",
-        "pinjol_ilegal",
-        "phishing_scam",
-        "bajakan",
-        "malware",
-        "pornografi",
-        "legal_aman",
-        "parkir_mati",
-        "lainnya",
-      ],
-    },
-    status_legalitas: {
-      type: "string",
-      enum: ["ilegal", "legal", "tidak_pasti"],
-    },
-    status_keamanan: {
-      type: "string",
-      enum: ["tidak_aman", "aman", "mencurigakan"],
-    },
-    skor_risiko: {
-      type: "integer",
-      minimum: 0,
-      maximum: 100,
+      enum: ["Berisiko", "Tidak Berisiko"],
     },
     tingkat_keyakinan: {
       type: "number",
       minimum: 0,
       maximum: 1,
     },
-    nama_brand: {
-      type: "string",
-      nullable: true,
-    },
     indikator_terdeteksi: {
       type: "array",
       items: { type: "string" },
     },
-    ringkasan_analisis: {
+    alasan_singkat: {
       type: "string",
     },
   },
   required: [
-    "kode_kategori",
-    "status_legalitas",
-    "status_keamanan",
-    "skor_risiko",
+    "kategori_risiko",
     "tingkat_keyakinan",
     "indikator_terdeteksi",
-    "ringkasan_analisis",
+    "alasan_singkat",
   ],
 };
 
@@ -81,61 +51,47 @@ export interface ResponKlasifikasiGemini {
 }
 
 export const MODEL_GEMINI_TERSEDIA = new Set([
-  "gemini-3.5-flash-lite",
+  "m6-gemini-3.1-flash-lite",
   "gemini-3.1-flash-lite",
+  "gemini-3.5-flash-lite",
 ]);
 
 export async function klasifikasiSatuSitusGemini(
   crawl: HasilCrawlLangsung,
   opsi?: { model?: string; sertakanMetadata?: boolean }
 ): Promise<ResponKlasifikasiGemini> {
-  const { apiKey, model: modelDefault } = ambilKonfigGemini();
+  const { apiKey } = ambilKonfigGemini();
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY belum terkonfigurasi di lingkungan server (.env).");
   }
 
-  const kandidatModel = (opsi?.model || "").trim();
-  const model = MODEL_GEMINI_TERSEDIA.has(kandidatModel) ? kandidatModel : modelDefault;
+  const kandidat = (opsi?.model || "").trim();
+  const apiModel =
+    kandidat === "gemini-3.5-flash-lite"
+      ? "gemini-3.5-flash-lite"
+      : "gemini-3.1-flash-lite";
   const sertakanMetadata = opsi?.sertakanMetadata !== false;
 
   const ai = new GoogleGenAI({ apiKey });
-  const payload: Record<string, unknown> = {
-    judul: crawl.judul.slice(0, 280),
-    deskripsi_meta: crawl.deskripsi_meta.slice(0, 350),
-    potongan_teks: crawl.teks_bersih.slice(0, 2500),
-    status_crawl: crawl.status_crawl,
-    pesan_error: crawl.pesan_error,
-  };
-  if (sertakanMetadata) {
-    payload.metadata_teknis = {
-      domain: crawl.domain,
-      url_kanonikal: crawl.url_kanonikal.slice(0, 300),
-      tld: crawl.tld,
-      status_http: crawl.status_http,
-      ssl_valid: crawl.ssl_valid,
-      ssl_issuer: crawl.ssl_issuer,
-      jumlah_redirect: crawl.rantai_redirect.length,
-      adalah_shortener: crawl.adalah_shortener,
-      bahasa: crawl.bahasa,
-      jumlah_kata: crawl.jumlah_kata,
-    };
-  }
+  const dokSeragam = sertakanMetadata
+    ? `Domain: ${crawl.domain} | Judul: ${crawl.judul.slice(0, 280)} | Deskripsi: ${crawl.deskripsi_meta.slice(0, 350)} | Konten: ${crawl.teks_bersih.slice(0, 1500)}`
+    : `Judul: ${crawl.judul.slice(0, 280)} | Konten: ${crawl.teks_bersih.slice(0, 1500)}`;
 
   const prompt =
-    "Analisis situs web berikut dan kembalikan hasil klasifikasi JSON sesuai skema:\n\n" +
-    JSON.stringify(payload, null, 2);
+    "Klasifikasikan situs web berikut menjadi 'Berisiko' atau 'Tidak Berisiko' sesuai skema JSON:\n\n" +
+    dokSeragam;
 
   const mulai = Date.now();
   const interaction = await ai.interactions.create({
-    model,
-    system_instruction: INSTRUKSI_SISTEM,
+    model: apiModel,
+    system_instruction: INSTRUKSI_SISTEM_2KELAS,
     input: prompt,
     store: false,
     generation_config: { temperature: 0.1 },
     response_format: {
       type: "text",
       mime_type: "application/json",
-      schema: SKEMA_JSON_SATU_SITUS,
+      schema: SKEMA_JSON_2KELAS,
     },
   });
   const latensiMs = Date.now() - mulai;
@@ -145,24 +101,44 @@ export async function klasifikasiSatuSitusGemini(
     throw new Error("Gemini API mengembalikan respons kosong.");
   }
 
-  const parsed = JSON.parse(teksJson) as HasilKlasifikasiLlm;
+  const parsed = JSON.parse(teksJson) as {
+    kategori_risiko?: "Berisiko" | "Tidak Berisiko";
+    tingkat_keyakinan?: number;
+    indikator_terdeteksi?: string[];
+    alasan_singkat?: string;
+  };
   const usage = interaction.usage as
     | { total_input_tokens?: number; total_output_tokens?: number }
     | undefined;
 
+  const kategoriRisiko: "Berisiko" | "Tidak Berisiko" =
+    parsed.kategori_risiko === "Berisiko" ? "Berisiko" : "Tidak Berisiko";
+  const berisiko = kategoriRisiko === "Berisiko";
+  const keyakinan = Math.max(0, Math.min(1, Number(parsed.tingkat_keyakinan) || 0.75));
+  const skorRisiko = berisiko
+    ? Math.max(50, Math.min(100, Math.round(keyakinan * 100)))
+    : Math.max(0, Math.min(49, Math.round((1 - keyakinan) * 100)));
+
   return {
-    nama_model: model,
+    nama_model: "M6 · Gemini 3.1 Flash-Lite",
     hasil: {
-      kode_kategori: parsed.kode_kategori || "lainnya",
-      status_legalitas: parsed.status_legalitas || "tidak_pasti",
-      status_keamanan: parsed.status_keamanan || "mencurigakan",
-      skor_risiko: Math.max(0, Math.min(100, Math.round(Number(parsed.skor_risiko) || 0))),
-      tingkat_keyakinan: Math.max(0, Math.min(1, Number(parsed.tingkat_keyakinan) || 0.5)),
-      nama_brand: parsed.nama_brand || null,
+      metode_kode: "M6",
+      kategori_risiko: kategoriRisiko,
+      kode_kategori: berisiko ? "berisiko" : "legal_aman",
+      status_legalitas: berisiko ? "tidak_pasti" : "legal",
+      status_keamanan: berisiko ? "tidak_aman" : "aman",
+      skor_risiko: skorRisiko,
+      tingkat_keyakinan: Number(keyakinan.toFixed(4)),
+      nama_brand: null,
       indikator_terdeteksi: Array.isArray(parsed.indikator_terdeteksi)
-        ? parsed.indikator_terdeteksi.slice(0, 8).map(String)
-        : [],
-      ringkasan_analisis: String(parsed.ringkasan_analisis || ""),
+        ? parsed.indikator_terdeteksi.slice(0, 6).map(String)
+        : [`Putusan 2 kelas: ${kategoriRisiko}`],
+      ringkasan_analisis: String(parsed.alasan_singkat || ""),
+      detail_metode: {
+        api_model: apiModel,
+        temperature: 0.1,
+        schema: "2_kelas_risiko",
+      },
     },
     latensi_ms: latensiMs,
     token_input: usage?.total_input_tokens ?? null,

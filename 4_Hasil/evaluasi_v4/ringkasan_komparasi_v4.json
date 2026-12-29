@@ -1,5 +1,5 @@
 {
-  "waktu_evaluasi": "2026-12-28T20:02:35.076793+00:00",
+  "waktu_evaluasi": "2026-12-28T20:11:52.416600+00:00",
   "versi": "v4_teraudit",
   "n_uji_silver": 300,
   "n_dev_disjoint": 100,
@@ -400,41 +400,41 @@
       "eksternal_300": {
         "n": 300,
         "tp": 83,
-        "fp": 9,
+        "fp": 10,
         "fn": 67,
-        "tn": 141,
-        "accuracy": 74.67,
-        "precision_berisiko": 90.22,
+        "tn": 140,
+        "accuracy": 74.33,
+        "precision_berisiko": 89.25,
         "recall_berisiko": 55.33,
-        "specificity_tidak_berisiko": 94.0,
-        "f1_berisiko": 68.6,
-        "macro_f1": 73.68,
-        "ari": 0.2412,
-        "nmi": 0.2431,
-        "cohen_kappa": 0.4933,
+        "specificity_tidak_berisiko": 93.33,
+        "f1_berisiko": 68.31,
+        "macro_f1": 73.37,
+        "ari": 0.2347,
+        "nmi": 0.2331,
+        "cohen_kappa": 0.4867,
         "accuracy_95ci": [
-          70.0,
-          79.33
+          69.67,
+          79.0
         ],
         "f1_berisiko_95ci": [
-          61.8,
-          74.9
+          61.4,
+          74.51
         ],
         "macro_f1_95ci": [
-          68.83,
-          78.47
+          68.47,
+          78.15
         ]
       },
       "internal_300": {
         "ruang_sbert_384d": {
-          "silhouette": 0.0356,
-          "davies_bouldin": 5.097,
-          "calinski_harabasz": 9.37
+          "silhouette": 0.0365,
+          "davies_bouldin": 5.0971,
+          "calinski_harabasz": 9.43
         },
         "ruang_tfidf_svd50d": {
-          "silhouette": 0.0503,
-          "davies_bouldin": 6.2715,
-          "calinski_harabasz": 6.48
+          "silhouette": 0.0506,
+          "davies_bouldin": 6.28,
+          "calinski_harabasz": 6.51
         }
       },
       "per_sub_sumber": {
@@ -455,28 +455,28 @@
         },
         "tidak_berisiko": {
           "n": 150,
-          "benar": 141,
-          "ketepatan_persen": 94.0
+          "benar": 140,
+          "ketepatan_persen": 93.33
         }
       },
-      "stabilitas_ari": 0.1839,
+      "stabilitas_ari": 1.0,
       "efisiensi": {
-        "median_latensi_ms": 4036,
-        "rata_latensi_ms": 4206.9,
-        "p95_latensi_ms": 5233.6,
-        "estimasi_waktu_1000_detik": 4206.9,
-        "waktu_29883_detik": 125715.6,
+        "median_latensi_ms": 4032,
+        "rata_latensi_ms": 4207.7,
+        "p95_latensi_ms": 5251.3,
+        "estimasi_waktu_1000_detik": 4207.7,
+        "waktu_29883_detik": 125738.5,
         "throughput_dok_per_detik": 0.238,
-        "ram_mb": 1401.9,
+        "ram_mb": 1755.8,
         "vram_mib": 2347,
         "biaya_api_usd_per_1000": 0.0,
         "biaya_api_usd_29883": 0.0,
-        "valid_json_persen": 95.67,
-        "rata_token_in": 796.1,
-        "rata_token_out": 88.5
+        "valid_json_persen": 99.67,
+        "rata_token_in": 826.1,
+        "rata_token_out": 92.0
       },
       "catatan_tambahan": {
-        "kesepakatan_ulangan_50_persen": 74.0
+        "kesepakatan_ulangan_50_persen": 100.0
       }
     },
     "M6_gemini31": {
@@ -549,14 +549,19 @@
         "estimasi_waktu_1000_detik": 278.9,
         "waktu_29883_detik": 8334.9,
         "throughput_dok_per_detik": 3.585,
-        "ram_mb": 1506.1,
+        "ram_mb": 366.9,
         "vram_mib": 0,
         "rata_token_in": 512.1,
         "rata_token_out": 79.7,
-        "biaya_api_usd_per_1000": 0.0831,
-        "biaya_api_usd_29883": 2.48,
+        "biaya_api_usd_per_1000": 0.2476,
+        "biaya_api_usd_29883": 7.4,
         "valid_json_persen": 100.0,
-        "diblokir_filter_cloud": 0
+        "diblokir_filter_cloud": 0,
+        "tarif_acuan_usd_per_1m_in_out": [
+          0.25,
+          1.5
+        ],
+        "hemat_sha256_2082_usd": 0.52
       },
       "catatan_tambahan": {
         "kesepakatan_batch1_vs_10_50_persen": 100.0
@@ -565,12 +570,12 @@
   },
   "uji_mcnemar_holm": [
     {
-      "a_benar_b_salah": 30,
+      "a_benar_b_salah": 31,
       "a_salah_b_benar": 6,
-      "keduanya_benar": 218,
+      "keduanya_benar": 217,
       "keduanya_salah": 46,
-      "chi2_edwards": 14.6944,
-      "p_value_exact": 7e-05,
+      "chi2_edwards": 15.5676,
+      "p_value_exact": 4e-05,
       "signifikan_005": true,
       "pasangan": "M6 (Gemini 3.1) vs M5 (Qwen3 4B)",
       "signifikan_holm": true,
@@ -625,24 +630,24 @@
       "ambang_holm": 0.00625
     },
     {
-      "a_benar_b_salah": 78,
+      "a_benar_b_salah": 77,
       "a_salah_b_benar": 43,
       "keduanya_benar": 146,
-      "keduanya_salah": 33,
-      "chi2_edwards": 9.5537,
-      "p_value_exact": 0.00187,
+      "keduanya_salah": 34,
+      "chi2_edwards": 9.075,
+      "p_value_exact": 0.00245,
       "signifikan_005": true,
       "pasangan": "M5 (Qwen3 4B) vs M4 (SBERT Cosine)",
       "signifikan_holm": true,
       "ambang_holm": 0.01
     },
     {
-      "a_benar_b_salah": 55,
+      "a_benar_b_salah": 54,
       "a_salah_b_benar": 36,
       "keduanya_benar": 169,
-      "keduanya_salah": 40,
-      "chi2_edwards": 3.5604,
-      "p_value_exact": 0.05857,
+      "keduanya_salah": 41,
+      "chi2_edwards": 3.2111,
+      "p_value_exact": 0.07255,
       "signifikan_005": false,
       "pasangan": "M5 (Qwen3 4B) vs M3 (TF-IDF Cosine)",
       "signifikan_holm": false,
@@ -723,29 +728,29 @@
       "persen_hemat_llm": 30.3,
       "n": 300,
       "tp": 81,
-      "fp": 9,
+      "fp": 10,
       "fn": 69,
-      "tn": 141,
-      "accuracy": 74.0,
-      "precision_berisiko": 90.0,
+      "tn": 140,
+      "accuracy": 73.67,
+      "precision_berisiko": 89.01,
       "recall_berisiko": 54.0,
-      "specificity_tidak_berisiko": 94.0,
-      "f1_berisiko": 67.5,
-      "macro_f1": 72.92,
-      "ari": 0.2282,
-      "nmi": 0.2338,
-      "cohen_kappa": 0.48,
+      "specificity_tidak_berisiko": 93.33,
+      "f1_berisiko": 67.22,
+      "macro_f1": 72.61,
+      "ari": 0.2218,
+      "nmi": 0.2238,
+      "cohen_kappa": 0.4733,
       "accuracy_95ci": [
-        69.33,
+        69.0,
         78.67
       ],
       "f1_berisiko_95ci": [
-        60.44,
-        74.02
+        60.16,
+        73.69
       ],
       "macro_f1_95ci": [
-        67.92,
-        77.79
+        67.58,
+        77.46
       ]
     },
     "M3_ke_M6": {
@@ -840,6 +845,39 @@
         "davies_bouldin": 7.8606,
         "calinski_harabasz": 375.5
       }
+    }
+  },
+  "audit_tambahan_v5": {
+    "sbert_max_seq_length": 128,
+    "sbert_terpotong_300": 296,
+    "sbert_terpotong_persen": 98.67,
+    "sbert_median_token_300": 415,
+    "sbert_mean_token_300": 454.4,
+    "m5_timeout_kasus": {
+      "urutan_uji": 56,
+      "domain": "ebayi.org",
+      "fallback": "Tidak Berisiko",
+      "label_silver": "Tidak Berisiko"
+    },
+    "m5_sensitivitas": {
+      "n300_fallback_tb_acc": 74.33,
+      "n299_exclude_timeout_acc": 74.25,
+      "n299_exclude_timeout_spec": 93.29,
+      "n300_hitung_salah_acc": 74.0
+    },
+    "m3_vs_m6_perbandingan": {
+      "m3_tp": 104,
+      "m6_tp": 105,
+      "tp_keduanya": 82,
+      "tp_hanya_m3": 22,
+      "tp_hanya_m6": 23,
+      "m3_fp": 49,
+      "m6_fp": 7,
+      "fp_keduanya": 5,
+      "fp_hanya_m3": 44,
+      "fp_hanya_m6": 2,
+      "pengurangan_fp": 42,
+      "pengurangan_fp_persen": 85.71
     }
   }
 }

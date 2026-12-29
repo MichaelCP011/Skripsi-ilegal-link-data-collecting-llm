@@ -1,4 +1,6 @@
 export const LABEL_KATEGORI: Record<string, string> = {
+  berisiko: "Berisiko",
+  tidak_berisiko: "Tidak Berisiko",
   judi_online: "Judi Online",
   pinjol_ilegal: "Pinjol Ilegal",
   phishing_scam: "Phishing & Penipuan",
@@ -13,6 +15,8 @@ export const LABEL_KATEGORI: Record<string, string> = {
 
 // Palet visualisasi data selaras DESIGN-CLAUDE.md (warm editorial, tanpa ungu/neon)
 export const WARNA_KATEGORI: Record<string, string> = {
+  berisiko: "#B84A39",
+  tidak_berisiko: "#788C5D",
   legal_aman: "#788C5D",
   judi_online: "#D97757",
   malware: "#8F392A",

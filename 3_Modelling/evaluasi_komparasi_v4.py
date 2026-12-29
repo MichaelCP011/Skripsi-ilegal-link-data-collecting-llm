@@ -229,12 +229,12 @@ def buat_grafik_komparasi_v4(ringkasan: dict, skal: dict) -> list[Path]:
     # 5. Pareto Trade-Off
     fig, ax = plt.subplots(figsize=(9.8, 5.2), dpi=300)
     offsets = {
-        "M1_tfidf_kmeans": (10, -4, "left"),
-        "M2_sbert_kmeans": (10, -4, "left"),
-        "M3_tfidf_cosine": (0, 15, "left"),
-        "M4_sbert_cosine": (10, -15, "left"),
+        "M1_tfidf_kmeans": (-18, -32, "left"),
+        "M2_sbert_kmeans": (14, -14, "left"),
+        "M3_tfidf_cosine": (0, 14, "left"),
+        "M4_sbert_cosine": (12, 8, "left"),
         "M5_qwen3_4b": (-10, 14, "right"),
-        "M6_gemini31": (10, -4, "left"),
+        "M6_gemini31": (12, -4, "left"),
     }
     for (k, lbl), col in zip(urutan, warna):
         w_1k = met[k]["efisiensi"]["estimasi_waktu_1000_detik"]
@@ -499,8 +499,8 @@ def main() -> None:
         "vram_mib": 0,
         "rata_token_in": round(tin_m6, 1),
         "rata_token_out": round(tout_m6, 1),
-        "biaya_api_usd_per_1000": round((tin_m6 * 1000 / 1e6) * 0.10 + (tout_m6 * 1000 / 1e6) * 0.40, 4),
-        "biaya_api_usd_29883": round((tin_m6 * n_dm_f / 1e6) * 0.10 + (tout_m6 * n_dm_f / 1e6) * 0.40, 2),
+        "biaya_api_usd_per_1000": round((tin_m6 * 1000 / 1e6) * 0.25 + (tout_m6 * 1000 / 1e6) * 1.50, 4),
+        "biaya_api_usd_29883": round((tin_m6 * n_dm_f / 1e6) * 0.25 + (tout_m6 * n_dm_f / 1e6) * 1.50, 2),
         "valid_json_persen": round(sum(1 for x in uji_items if peta_m6[int(x["id_situs"])]["valid_json"]) / len(uji_items) * 100.0, 2),
         "diblokir_filter_cloud": n_m6_blk,
     }

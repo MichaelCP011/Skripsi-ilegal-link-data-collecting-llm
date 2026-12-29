@@ -58,6 +58,8 @@ interface LlmData {
   token_input: number | null;
   token_output: number | null;
   hasil: {
+    metode_kode?: string;
+    kategori_risiko?: "Berisiko" | "Tidak Berisiko";
     kode_kategori: string;
     status_legalitas: string;
     status_keamanan: string;
@@ -66,6 +68,7 @@ interface LlmData {
     nama_brand: string | null;
     indikator_terdeteksi: string[];
     ringkasan_analisis: string;
+    detail_metode?: Record<string, unknown>;
   };
 }
 
@@ -245,14 +248,16 @@ export default function AlurInteraktif({
             setLlmData(l);
             setSimpanLlmData(sl);
             setNodeStatus((s) => ({ ...s, llm: "selesai", output: "selesai" }));
+            const labelPutusan =
+              l.hasil.kategori_risiko || labelKategori(l.hasil.kode_kategori);
             setNodeMetrik((m) => ({
               ...m,
               llmInfo: `${l.latensi_ms} ms`,
-              outputInfo: `${labelKategori(l.hasil.kode_kategori)} · ${l.hasil.skor_risiko}/100`,
+              outputInfo: `${labelPutusan} · ${l.hasil.skor_risiko}/100`,
               umpanBalikAktif: sl.tersimpan_db,
             }));
             tambahLog(
-              `Putusan (${l.latensi_ms} ms): ${l.hasil.kode_kategori} · risiko ${l.hasil.skor_risiko}/100`
+              `Putusan ${l.nama_model} (${l.latensi_ms} ms): ${labelPutusan} · risiko ${l.hasil.skor_risiko}/100`
             );
             if (sl.tersimpan_db && sl.id_analisis) {
               tambahLog(`Tersimpan di fakta_hasil_analisis_llm (#${sl.id_analisis}).`);
@@ -435,9 +440,12 @@ export default function AlurInteraktif({
                           <div className="space-y-5">
                             <div className="flex flex-wrap items-start justify-between gap-4">
                               <div className="flex items-start gap-3">
-                                {llmData.hasil.status_legalitas === "legal" ? (
+                                {llmData.hasil.kategori_risiko === "Tidak Berisiko" ||
+                                (!llmData.hasil.kategori_risiko &&
+                                  llmData.hasil.status_legalitas === "legal") ? (
                                   <ShieldCheck className="mt-1 size-6 text-[#788C5D]" strokeWidth={1.75} />
-                                ) : llmData.hasil.status_legalitas === "ilegal" ? (
+                                ) : llmData.hasil.kategori_risiko === "Berisiko" ||
+                                  llmData.hasil.status_legalitas === "ilegal" ? (
                                   <ShieldAlert className="mt-1 size-6 text-[#D97757]" strokeWidth={1.75} />
                                 ) : (
                                   <ShieldQuestion className="mt-1 size-6 text-[#D4A259]" strokeWidth={1.75} />
@@ -447,7 +455,8 @@ export default function AlurInteraktif({
                                     {crawlData?.domain}
                                   </p>
                                   <h3 className="font-serif-editorial mt-0.5 text-[28px] font-normal leading-tight text-[#FAF9F5]">
-                                    {labelKategori(llmData.hasil.kode_kategori)}
+                                    {llmData.hasil.kategori_risiko ||
+                                      labelKategori(llmData.hasil.kode_kategori)}
                                   </h3>
                                 </div>
                               </div>
@@ -477,9 +486,11 @@ export default function AlurInteraktif({
                             </div>
 
                             <div className="flex flex-wrap gap-2">
-                              <span className="rounded-full border border-[#353431] bg-[#2A2926] px-3 py-1 font-mono text-xs text-[#FAF9F5]">
-                                {llmData.hasil.status_legalitas.replace("_", " ")}
-                              </span>
+                              {llmData.hasil.metode_kode && (
+                                <span className="rounded-full border border-[#D97757]/50 bg-[#D97757]/15 px-3 py-1 font-mono text-xs text-[#EBC9B7]">
+                                  Metode {llmData.hasil.metode_kode}
+                                </span>
+                              )}
                               <span className="rounded-full border border-[#353431] bg-[#2A2926] px-3 py-1 font-mono text-xs text-[#FAF9F5]">
                                 {llmData.hasil.status_keamanan.replace("_", " ")}
                               </span>
@@ -507,7 +518,7 @@ export default function AlurInteraktif({
                           </div>
                         ) : (
                           <p className="py-16 text-center font-mono text-xs text-[#A8A69E]">
-                            Menunggu hasil klasifikasi LLM...
+                            Menunggu hasil kategorisasi model...
                           </p>
                         )}
                       </>

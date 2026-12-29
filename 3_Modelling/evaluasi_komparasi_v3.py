@@ -124,25 +124,29 @@ class BatchHasilRisiko(BaseModel):
     hasil: list[HasilRisikoSatuSitus] = Field(description="Daftar hasil terurut sesuai seluruh situs dalam batch.")
 
 
-def pastikan_ollama_aktif() -> None:
+def pastikan_ollama_aktif() -> str:
+    base = os.environ.get("OLLAMA_API_BASE", "http://127.0.0.1:11434").rstrip("/")
     try:
-        r = requests.get("http://127.0.0.1:11434/api/tags", timeout=5)
-        if r.status_code == 200:
-            return
+        r = requests.get(f"{base}/api/tags", timeout=5)
+        if r.status_code == 200 and any("qwen3:4b" in m.get("name", "") for m in r.json().get("models", [])):
+            return base
     except Exception:
         pass
     ollama_exe = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama" / "ollama.exe"
+    host_only = base.replace("http://", "").replace("https://", "")
     env = os.environ.copy()
     env["OLLAMA_MODELS"] = r"D:\ollama_models"
+    env["OLLAMA_HOST"] = host_only
     subprocess.Popen([str(ollama_exe), "serve"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(15):
         time.sleep(1)
         try:
-            if requests.get("http://127.0.0.1:11434/api/tags", timeout=3).status_code == 200:
-                return
+            r = requests.get(f"{base}/api/tags", timeout=3)
+            if r.status_code == 200 and any("qwen3:4b" in m.get("name", "") for m in r.json().get("models", [])):
+                return base
         except Exception:
             pass
-    raise RuntimeError("Ollama server gagal dihubungi pada 127.0.0.1:11434.")
+    raise RuntimeError(f"Ollama server dengan qwen3:4b gagal dihubungi pada {base}.")
 
 
 def baca_cache_jsonl(path: Path) -> dict[int, dict]:
@@ -160,7 +164,7 @@ def baca_cache_jsonl(path: Path) -> dict[int, dict]:
 
 
 def jalankan_m5_ollama(items: list[dict], path_jsonl: Path, label_run: str = "M5_qwen3_4b") -> dict[int, dict]:
-    pastikan_ollama_aktif()
+    ollama_base = pastikan_ollama_aktif()
     peta = baca_cache_jsonl(path_jsonl)
     sisa = [x for x in items if int(x["id_situs"]) not in peta]
     if not sisa:
@@ -182,7 +186,7 @@ def jalankan_m5_ollama(items: list[dict], path_jsonl: Path, label_run: str = "M5
             for coba in range(1, 4):
                 try:
                     resp = requests.post(
-                        "http://127.0.0.1:11434/api/chat",
+                        f"{ollama_base}/api/chat",
                         json={
                             "model": "qwen3:4b",
                             "think": False,
