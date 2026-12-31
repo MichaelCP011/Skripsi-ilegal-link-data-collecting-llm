@@ -43,7 +43,7 @@ def main() -> None:
     tambah_nomor_halaman_tengah_bawah(doc.sections[0])
 
     # 1. Abstrak ID & EN saja (tanpa sampul, tanpa identitas, tanpa daftar isi/tabel/gambar/notasi)
-    v5_mod.tambah_abstrak_v5(doc, r_v4, skal)
+    v5_mod.tambah_abstrak_v5(doc, r_v4, skal, sertakan_header_lampiran4=False)
 
     # 2. Isi Inti BAB I s.d. BAB V (tanpa Daftar Pustaka & tanpa Lampiran)
     for idx_bab, (_, judul_bab, body_md) in enumerate(hasil_bab):
@@ -75,3 +75,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

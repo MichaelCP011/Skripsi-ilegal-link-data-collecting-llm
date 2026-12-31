@@ -321,8 +321,8 @@ def buat_flowchart_v5() -> Path:
     ax.set_ylim(0, 12.4)
     ax.axis("off")
 
-    ax.text(5.7, 12.10, "FLOWCHART FORMAL ALUR SISTEM (SIMBOL BAKU TABEL 7 ITPLN 2025)",
-            ha="center", va="center", fontsize=12.0, fontweight="bold", color="#14283B", family="serif")
+    ax.text(5.7, 12.10, "FLOWCHART ALUR KERJA SISTEM",
+            ha="center", va="center", fontsize=12.6, fontweight="bold", color="#14283B", family="serif")
 
     f_term(ax, 3.1, 11.42, 2.2, 0.52, "MULAI")
     arrow(ax, 3.1, 11.16, 3.1, 10.74)
@@ -382,8 +382,8 @@ def buat_flowchart_v5() -> Path:
 
     ax.add_patch(FancyBboxPatch((0.30, 0.30), 5.35, 2.40, boxstyle="round,pad=0.02,rounding_size=0.10",
                                 facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=1.2, zorder=2))
-    ax.text(2.97, 2.48, "LEGENDA SIMBOL BAKU (TABEL 7 ITPLN 2025)", ha="center", va="center",
-            fontsize=8.6, fontweight="bold", color="#14283B", family="serif", zorder=4)
+    ax.text(2.97, 2.48, "LEGENDA SIMBOL FLOWCHART", ha="center", va="center",
+            fontsize=8.8, fontweight="bold", color="#14283B", family="serif", zorder=4)
     f_term(ax, 1.12, 2.02, 1.10, 0.32, "Mulai")
     ax.text(1.80, 2.02, "Terminator", va="center", fontsize=8.4, family="serif")
     f_io(ax, 1.12, 1.54, 1.00, 0.32, "I/O")
@@ -611,6 +611,177 @@ def buat_arsitektur_6metode_v5() -> Path:
     return out
 
 
+def buat_flowchart_sha256_v5() -> Path:
+    fig, ax = plt.subplots(figsize=(10.6, 8.6), dpi=300)
+    ax.set_xlim(0, 10.6)
+    ax.set_ylim(0, 8.8)
+    ax.axis("off")
+
+    ax.text(5.3, 8.50, "FLOWCHART ALUR DEDUPLIKASI KONTEN BERBASIS SHA-256",
+            ha="center", va="center", fontsize=12.0, fontweight="bold", color="#14283B", family="serif")
+
+    f_term(ax, 5.3, 7.88, 2.3, 0.48, "MULAI")
+    arrow(ax, 5.3, 7.64, 5.3, 7.26)
+    f_io(ax, 5.3, 6.84, 5.4, 0.78, "Input Konten Bersih Situs Aktif (>= 20 Kata)\nJudul (j), Deskripsi Meta (d), & Teks Bersih (t)")
+    arrow(ax, 5.3, 6.45, 5.3, 6.08)
+    f_proc(ax, 5.3, 5.66, 5.6, 0.78, "Normalisasi Teks & Penggabungan String\nnorm(j) || norm(d) || norm(t) (huruf kecil, spasi tunggal)")
+    arrow(ax, 5.3, 5.27, 5.3, 4.90)
+    f_proc(ax, 5.3, 4.42, 6.0, 0.90, "Komputasi Sidik Jari SHA-256 (NIST FIPS 180-4)\nPadding Blok 512-bit -> Message Schedule -> 64 Putaran\nMenghasilkan hash_konten (64 Karakter Heksadesimal)", bg="#F5F8FA", bd="#1F538D", predef=True)
+    arrow(ax, 5.3, 3.97, 5.3, 3.58)
+    f_dec(ax, 5.3, 2.94, 4.2, 1.24, "hash_konten sudah ada\ndi tabel dim_konten?")
+
+    # Cabang Ya (Kiri) -> Duplikat Mirror
+    ax.plot([3.20, 2.15, 2.15], [2.94, 2.94, 2.24], color="#7D3C2E", lw=1.6)
+    arrow(ax, 2.15, 2.35, 2.15, 2.16, color="#7D3C2E")
+    ax.text(2.65, 3.12, "Ya (Duplikat)", fontsize=8.8, fontweight="bold", color="#7D3C2E", ha="center", family="serif")
+    f_proc(ax, 2.15, 1.66, 3.6, 0.94, "Pakai id_konten Lama &\nTandai adalah_konten_unik = FALSE\n(2.082 Situs Mirror Disaring)", bg="#FDF6F5", bd="#7D3C2E")
+
+    # Cabang Tidak (Kanan) -> Konten Unik Baru
+    ax.plot([7.40, 8.45, 8.45], [2.94, 2.94, 2.24], color="#1E6B52", lw=1.6)
+    arrow(ax, 8.45, 2.35, 8.45, 2.16, color="#1E6B52")
+    ax.text(7.95, 3.12, "Tidak (Unik)", fontsize=8.8, fontweight="bold", color="#1E6B52", ha="center", family="serif")
+    f_db(ax, 8.45, 1.66, 3.6, 0.96, "Simpan ke dim_konten &\nTandai adalah_konten_unik = TRUE\n(29.883 Konten Unik)")
+
+    # Gabung ke Selesai
+    ax.plot([2.15, 2.15, 4.15], [1.19, 0.56, 0.56], color="#1F3A52", lw=1.5)
+    arrow(ax, 3.95, 0.56, 4.18, 0.56)
+    ax.plot([8.45, 8.45, 6.45], [1.18, 0.56, 0.56], color="#1F3A52", lw=1.5)
+    arrow(ax, 6.65, 0.56, 6.42, 0.56)
+    f_term(ax, 5.3, 0.56, 2.2, 0.48, "SELESAI")
+
+    out = DIR_OUT / "gambar_v5_3_5_flowchart_sha256.png"
+    fig.tight_layout(pad=0.20)
+    fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close(fig)
+    return out
+
+
+def buat_flowchart_kmeans_v5() -> Path:
+    fig, ax = plt.subplots(figsize=(10.6, 9.0), dpi=300)
+    ax.set_xlim(0, 10.6)
+    ax.set_ylim(0, 9.2)
+    ax.axis("off")
+
+    ax.text(5.3, 8.90, "FLOWCHART CARA KERJA ALGORITMA MINIBATCH K-MEANS (M1 & M2)",
+            ha="center", va="center", fontsize=11.6, fontweight="bold", color="#14283B", family="serif")
+
+    f_term(ax, 4.6, 8.32, 2.2, 0.46, "MULAI")
+    arrow(ax, 4.6, 8.09, 4.6, 7.74)
+    f_io(ax, 4.6, 7.36, 5.2, 0.72, "Input 29.583 Teks Seragam Non-Uji\n(Domain | Judul | Deskripsi | Konten)")
+    arrow(ax, 4.6, 7.00, 4.6, 6.66)
+    f_proc(ax, 4.6, 6.26, 5.6, 0.76, "Ekstraksi Vektor Ternormalisasi L2\nM1: TF-IDF (15.000 fitur) | M2: SBERT (384-d, 128 token)", bg="#F5F8FA", bd="#5A7D95", predef=True)
+    arrow(ax, 4.6, 5.88, 4.6, 5.54)
+    f_proc(ax, 4.6, 5.18, 5.4, 0.68, "Inisialisasi k = 2 Centroid Awal (mu_0, mu_1; seed = 42)")
+    arrow(ax, 4.6, 4.84, 4.6, 4.50)
+    f_proc(ax, 4.6, 4.10, 5.6, 0.76, "Ambil Mini-Batch (b = 512) & Hitung Jarak Kuadrat ||x - mu||^2\nTetapkan Tiap Dokumen ke Centroid Terdekat & Perbarui Centroid")
+    arrow(ax, 4.6, 3.72, 4.6, 3.36)
+    f_dec(ax, 4.6, 2.78, 3.6, 1.12, "Centroid Konvergen /\nBatas Iterasi Tercapai?")
+
+    # Loop Tidak (Kanan)
+    ax.plot([6.40, 8.85, 8.85, 7.42], [2.78, 2.78, 4.10, 4.10], color="#8A5A2B", lw=1.6, linestyle="--")
+    arrow(ax, 7.60, 4.10, 7.40, 4.10, color="#8A5A2B", ls="--")
+    ax.text(7.70, 2.98, "Tidak (Iterasi Ulang)", fontsize=8.5, fontweight="bold", color="#8A5A2B", ha="center", family="serif")
+
+    # Lanjut Ya (Bawah)
+    arrow(ax, 4.6, 2.22, 4.6, 1.88)
+    ax.text(4.85, 2.05, "Ya", fontsize=8.6, fontweight="bold", color="#1E6B52", ha="left", family="serif")
+    f_proc(ax, 4.6, 1.48, 6.0, 0.76, "Pemetaan Nama Klaster via 100 Data dev_100 Terpisah\n(Klaster dengan Proporsi Risiko Lebih Tinggi -> 'Berisiko')", bg="#F2FAF6", bd="#1E6B52")
+    arrow(ax, 4.6, 1.10, 4.6, 0.78)
+    f_io(ax, 4.6, 0.44, 5.2, 0.58, "Output Prediksi Situs Uji: Berisiko / Tidak Berisiko")
+    arrow(ax, 7.20, 0.44, 7.80, 0.44)
+    f_term(ax, 8.90, 0.44, 2.1, 0.46, "SELESAI")
+
+    out = DIR_OUT / "gambar_v5_3_7_flowchart_kmeans.png"
+    fig.tight_layout(pad=0.20)
+    fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close(fig)
+    return out
+
+
+def buat_flowchart_cosine_v5() -> Path:
+    fig, ax = plt.subplots(figsize=(10.6, 8.0), dpi=300)
+    ax.set_xlim(0, 10.6)
+    ax.set_ylim(0, 8.2)
+    ax.axis("off")
+
+    ax.text(5.3, 7.90, "FLOWCHART CARA KERJA ALGORITMA COSINE SIMILARITY (M3 & M4)",
+            ha="center", va="center", fontsize=11.6, fontweight="bold", color="#14283B", family="serif")
+
+    f_term(ax, 5.3, 7.30, 2.2, 0.46, "MULAI")
+    arrow(ax, 5.3, 7.07, 5.3, 6.72)
+    f_io(ax, 5.3, 6.32, 6.2, 0.76, "Input Teks Seragam Situs (v) dan Dua Teks Deskripsi Referensi\n(Deskripsi Kelas Berisiko r1 & Tidak Berisiko r0)")
+    arrow(ax, 5.3, 5.94, 5.3, 5.56)
+    f_proc(ax, 5.3, 5.14, 6.0, 0.80, "Konversi ke Ruang Vektor Ternormalisasi L2\nM3: TF-IDF (15.000 fitur, CPU) | M4: SBERT (384-d, RTX 3050)", bg="#F4FAFA", bd="#2A6F7B", predef=True)
+    arrow(ax, 5.3, 4.74, 5.3, 4.38)
+    f_proc(ax, 5.3, 3.98, 6.0, 0.76, "Hitung Skor Kemiripan Sudut (Dot Product Vektor Satuan)\ns1 = cos(v, r1)  dan  s0 = cos(v, r0)")
+    arrow(ax, 5.3, 3.60, 5.3, 3.24)
+    f_dec(ax, 5.3, 2.66, 3.8, 1.12, "Apakah s1 >= s0 ?\n(cos r1 >= cos r0)")
+
+    # Cabang Ya (Kiri)
+    ax.plot([3.40, 2.35, 2.35], [2.66, 2.66, 2.02], color="#B84A39", lw=1.6)
+    arrow(ax, 2.35, 2.12, 2.35, 1.94, color="#B84A39")
+    ax.text(2.85, 2.84, "Ya", fontsize=8.8, fontweight="bold", color="#B84A39", ha="center", family="serif")
+    f_io(ax, 2.35, 1.54, 3.4, 0.74, "Output Prediksi:\nKategori 'Berisiko'")
+
+    # Cabang Tidak (Kanan)
+    ax.plot([7.20, 8.25, 8.25], [2.66, 2.66, 2.02], color="#1E6B52", lw=1.6)
+    arrow(ax, 8.25, 2.12, 8.25, 1.94, color="#1E6B52")
+    ax.text(7.75, 2.84, "Tidak", fontsize=8.8, fontweight="bold", color="#1E6B52", ha="center", family="serif")
+    f_io(ax, 8.25, 1.54, 3.4, 0.74, "Output Prediksi:\nKategori 'Tidak Berisiko'")
+
+    ax.plot([2.35, 2.35, 4.18], [1.17, 0.56, 0.56], color="#1F3A52", lw=1.5)
+    arrow(ax, 3.98, 0.56, 4.20, 0.56)
+    ax.plot([8.25, 8.25, 6.42], [1.17, 0.56, 0.56], color="#1F3A52", lw=1.5)
+    arrow(ax, 6.62, 0.56, 6.40, 0.56)
+    f_term(ax, 5.3, 0.56, 2.2, 0.46, "SELESAI")
+
+    out = DIR_OUT / "gambar_v5_3_8_flowchart_cosine.png"
+    fig.tight_layout(pad=0.20)
+    fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close(fig)
+    return out
+
+
+def buat_flowchart_llm_v5() -> Path:
+    fig, ax = plt.subplots(figsize=(10.8, 9.2), dpi=300)
+    ax.set_xlim(0, 10.8)
+    ax.set_ylim(0, 9.4)
+    ax.axis("off")
+
+    ax.text(5.4, 9.10, "FLOWCHART CARA KERJA LARGE LANGUAGE MODEL (M5 & M6)",
+            ha="center", va="center", fontsize=11.6, fontweight="bold", color="#14283B", family="serif")
+
+    f_term(ax, 4.6, 8.52, 2.2, 0.46, "MULAI")
+    arrow(ax, 4.6, 8.29, 4.6, 7.94)
+    f_io(ax, 4.6, 7.56, 5.6, 0.72, "Input System Prompt Aturan 2 Kelas + Teks Seragam Situs\n(M5: Ollama Qwen3 4B Lokal | M6: Gemini 3.1 Cloud API)")
+    arrow(ax, 4.6, 7.20, 4.6, 6.86)
+    f_proc(ax, 4.6, 6.48, 5.8, 0.72, "Tokenisasi Subkata & Pemetaan Vektor Awal H^(0) = E(X) + P")
+    arrow(ax, 4.6, 6.12, 4.6, 5.76)
+    f_proc(ax, 4.6, 5.26, 6.0, 0.96, "Pemrosesan Lapisan Decoder Transformer (L Lapisan)\nCausal Multi-Head Self-Attention -> Residual & Norm -> FFN\n(Menangkap Konteks Pelaku Risiko vs Berita / Edukasi)", bg="#FDF7F4", bd="#C85A32", predef=True)
+    arrow(ax, 4.6, 4.78, 4.6, 4.42)
+    f_proc(ax, 4.6, 4.02, 5.8, 0.76, "Constrained Decoding Berbasis FSM (Temperature T = 0,1)\nMasking Logit Pelanggar Skema (-inf) -> Softmax Autoregresif")
+    arrow(ax, 4.6, 3.64, 4.6, 3.28)
+    f_dec(ax, 4.6, 2.68, 3.6, 1.14, "Output JSON Valid\nSesuai Skema\n& Tanpa Timeout?")
+
+    # Cabang Tidak (Kanan) -> Retry / Fallback
+    ax.plot([6.40, 8.95, 8.95, 7.52], [2.68, 2.68, 4.02, 4.02], color="#7D3C2E", lw=1.6, linestyle="--")
+    arrow(ax, 7.70, 4.02, 7.50, 4.02, color="#7D3C2E", ls="--")
+    ax.text(7.72, 2.92, "Tidak (Retry maks. 3x /\nFallback Konservatif)", fontsize=8.0, fontweight="bold", color="#7D3C2E", ha="center", family="serif")
+
+    # Cabang Ya (Bawah)
+    arrow(ax, 4.6, 2.11, 4.6, 1.76)
+    ax.text(4.85, 1.94, "Ya", fontsize=8.6, fontweight="bold", color="#1E6B52", ha="left", family="serif")
+    f_db(ax, 4.6, 1.32, 5.6, 0.84, "Simpan JSONB ke PostgreSQL (fakta_hasil_analisis_llm)\nkategori_risiko | tingkat_keyakinan | alasan_singkat")
+    arrow(ax, 4.6, 0.90, 4.6, 0.56)
+    f_term(ax, 4.6, 0.34, 2.2, 0.44, "SELESAI")
+
+    out = DIR_OUT / "gambar_v5_3_9_flowchart_llm.png"
+    fig.tight_layout(pad=0.20)
+    fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close(fig)
+    return out
+
+
 def buat_skalabilitas_dan_perbandingan_v5() -> list[Path]:
     atur_gaya_akademik_matplotlib()
     r = json.loads((DIR_ROOT / "4_Hasil" / "evaluasi_v4" / "ringkasan_komparasi_v4.json").read_text(encoding="utf-8"))
@@ -772,7 +943,11 @@ def main():
         buat_flowchart_v5(),
         buat_star_schema_v5(),
         buat_etl_sha256_v5(),
+        buat_flowchart_sha256_v5(),
         buat_arsitektur_6metode_v5(),
+        buat_flowchart_kmeans_v5(),
+        buat_flowchart_cosine_v5(),
+        buat_flowchart_llm_v5(),
     ] + buat_skalabilitas_dan_perbandingan_v5()
     print(f"Total gambar v5 siap: {len(hasil)}")
     for p in hasil:

@@ -78,6 +78,7 @@ INLINE_MATH_MAP.update({
     r"p = 0{,}00245": [("p", False, True, False, False), (" = 0,00245", False, False, False, False)],
     r"p = 0{,}07255": [("p", False, True, False, False), (" = 0,07255", False, False, False, False)],
     r"N = 100": [("N", False, True, False, False), (" = 100", False, False, False, False)],
+    r"k > 2": [("k", False, True, False, False), (" > 2", False, False, False, False)],
 })
 
 
@@ -104,7 +105,7 @@ def format_daftar_id_ieee_terurut(ids: list[int]) -> str:
 TABLE_CONFIG_V5: dict[str, tuple[list[float], float, list[str]]] = {
     "Daftar Simbol": ([3.5, 11.5], 9.5, ["C", "J"]),
     "Tabel 2.1": ([0.7, 2.7, 3.8, 3.6, 4.2], 9.0, ["C", "L", "L", "L", "L"]),
-    "Tabel 2.2": ([3.6, 1.5, 1.6, 1.4, 1.5, 1.5, 1.7, 2.2], 8.6, ["L", "C", "C", "C", "C", "C", "C", "C"]),
+    "Tabel 2.2": ([3.5, 1.5, 1.5, 1.6, 1.4, 1.7, 1.8, 2.0], 8.2, ["L", "C", "C", "C", "C", "C", "C", "C"]),
     "Tabel 2.3": ([3.6, 3.8, 3.8, 3.8], 8.8, ["L", "C", "C", "C"]),
     "Tabel 3.1": ([2.2, 4.3, 4.6, 3.9], 9.2, ["C", "L", "L", "L"]),
     "Tabel 3.2": ([0.8, 4.2, 2.0, 8.0], 9.2, ["C", "L", "C", "L"]),
@@ -123,8 +124,9 @@ TABLE_CONFIG_V5: dict[str, tuple[list[float], float, list[str]]] = {
     "Tabel 4.9": ([2.9, 2.0, 2.1, 2.0, 2.9, 3.1], 8.3, ["L", "C", "C", "C", "C", "C"]),
     "Tabel 4.10": ([3.2, 1.8, 1.8, 1.6, 1.6, 1.8, 1.6, 1.6], 8.4, ["L", "C", "C", "C", "C", "C", "C", "C"]),
     "Tabel 4.11": ([3.4, 2.1, 2.3, 1.8, 1.8, 1.8, 1.8], 8.4, ["L", "C", "C", "C", "C", "C", "C"]),
-    "Tabel 4.12": ([2.8, 3.4, 4.4, 4.4], 8.8, ["L", "L", "L", "L"]),
-    "Tabel 4.13": ([1.2, 2.8, 3.2, 2.6, 3.6, 1.6], 8.0, ["C", "L", "L", "L", "L", "C"]),
+    "Tabel 4.12": ([2.3, 3.3, 4.7, 4.7], 8.4, ["L", "C", "L", "L"]),
+    "Tabel 4.13": ([2.8, 3.4, 4.4, 4.4], 8.8, ["L", "L", "L", "L"]),
+    "Tabel 4.14": ([1.2, 2.8, 3.2, 2.6, 3.6, 1.6], 8.0, ["C", "L", "L", "L", "L", "C"]),
     "Lampiran D": ([0.9, 4.1, 1.5, 1.4, 1.4, 1.4, 1.4, 1.4, 1.5], 7.8, ["C", "L", "C", "C", "C", "C", "C", "C", "C"]),
 }
 
@@ -230,44 +232,539 @@ def bangun_bab_mandiri_v5(path_md: Path, judul_bab: str, label_dp: str | None) -
     return path_docx
 
 
-def tambah_sampul_v5(doc: Document) -> None:
-    def p_c(teks: str, sz: float, bold: bool = True, before: float = 0, after: float = 6, italic: bool = False):
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.space_before = Pt(before)
-        p.paragraph_format.space_after = Pt(after)
-        p.paragraph_format.line_spacing = 1.3
-        r = p.add_run(teks)
-        r.font.name = "Times New Roman"
-        r.font.size = Pt(sz)
-        r.bold = bold
-        r.italic = italic
-        return p
-
-    p_c("SKRIPSI", 16, True, before=6, after=26)
-    p_c(
+IDENTITAS_SIDANG = {
+    "judul_baris": (
         "PERBANDINGAN LARGE LANGUAGE MODEL, CLUSTERING,\n"
         "DAN COSINE SIMILARITY UNTUK KATEGORISASI\n"
-        "TEKS SITUS WEB",
-        13.5, True, before=0, after=32,
+        "TEKS SITUS WEB"
+    ),
+    "judul_1baris": (
+        "Perbandingan Large Language Model, Clustering, dan Cosine Similarity "
+        "untuk Kategorisasi Teks Situs Web"
+    ),
+    "judul_en": (
+        "Comparison of Large Language Models, Clustering, and Cosine Similarity "
+        "for Website Text Categorization"
+    ),
+    "nama": "MICHAEL CHRISTIA PUTRA",
+    "nim": "202331203",
+    "prodi": "S1 Teknik Informatika",
+    "prodi_pendek": "Teknik Informatika",
+    "fakultas": "Fakultas Telematika Energi",
+    "tahun": "2026",
+    "pembimbing_nama": "Dr. Efy Yosrita, S.Si., M.Kom.",
+    "pembimbing_nidn": "0314127401",
+    "kaprodi_nama": "Sely Karmila, S.Kom., M.Si.",
+    "kaprodi_nidn": "0320047601",
+    "dekan_nama": "Dr. Meilia Nur Indah Susanti, S.T., M.Kom.",
+    "dekan_nidn": "0318057601",
+    "ttl": "Temanggung, 11 Mei 2004",
+    "jk": "Laki-Laki",
+    "agama": "Kristen Protestan",
+    "hp": "081338599640",
+    "email": "michaelcputra011@gmail.com",
+    "alamat": "Cluster Celesta Blok H No. 5, Serpong Utara, Kota Tangerang Selatan, Banten 15326",
+    "sd": "SD Kristen Krista Citra Parakan, tahun lulus 2017",
+    "smp": "SMP Kristen Krista Citra Parakan, tahun lulus 2020",
+    "sma": "SMA Fransiskus 1 Jakarta, tahun lulus 2023",
+    "s1": "Institut Teknologi PLN (Teknik Informatika), 2023–sekarang",
+}
+
+
+def _hilangkan_border_tabel(tbl) -> None:
+    tblPr = tbl._tbl.tblPr
+    borders = parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        '<w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '<w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '<w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '<w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '<w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '<w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        "</w:tblBorders>"
     )
-    p_c("DRAF GABUNGAN LENGKAP (VERSI 5, 30 DESEMBER 2026)", 11, False, before=0, after=42, italic=True)
-    p_c("DISUSUN OLEH:", 12, True, before=12, after=8)
-    p_c("MICHAEL CHRISTIA PUTRA", 12, True, before=0, after=4)
-    p_c("NIM. 202331203", 12, True, before=0, after=48)
-    p_c("DOSEN PEMBIMBING:", 12, True, before=0, after=6)
-    p_c("Dr. Efy Yosrita, S.Si., M.Kom", 12, False, before=0, after=60)
-    p_c(
-        "PROGRAM STUDI SARJANA TEKNIK INFORMATIKA\n"
+    tblPr.append(borders)
+
+
+def _tambah_tabel_kv_polos(
+    doc: Document,
+    baris: list[tuple[str, str]],
+    w_kiri: float = 4.3,
+    w_titik: float = 0.4,
+    w_kanan: float = 10.3,
+    font_sz: float = 11.5,
+    spasi: float = 1.18,
+    pad_v: int = 35,
+) -> None:
+    tbl = doc.add_table(rows=len(baris), cols=3)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl.autofit = False
+    _hilangkan_border_tabel(tbl)
+    widths = [w_kiri, w_titik, w_kanan]
+    for r_idx, (k, v) in enumerate(baris):
+        row = tbl.rows[r_idx]
+        vals = [k, ":" if (k and v) else "", v]
+        for c_idx, txt in enumerate(vals):
+            cell = row.cells[c_idx]
+            cell.width = Cm(widths[c_idx])
+            cell.vertical_alignment = WD_ALIGN_VERTICAL.TOP
+            set_cell_margins(cell, top=pad_v, bottom=pad_v, left=20, right=20)
+            p = cell.paragraphs[0]
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(0)
+            p.paragraph_format.line_spacing = spasi
+            p.paragraph_format.first_line_indent = Cm(0)
+            r = p.add_run(txt)
+            r.font.name = "Times New Roman"
+            r.font.size = Pt(font_sz)
+            if k and not v and c_idx == 0:
+                r.bold = True
+
+
+def _p_tengah(doc: Document, teks: str, sz: float, bold: bool = True, before: float = 0, after: float = 4, spacing: float = 1.0, italic: bool = False):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(before)
+    p.paragraph_format.space_after = Pt(after)
+    p.paragraph_format.line_spacing = spacing
+    p.paragraph_format.first_line_indent = Cm(0)
+    r = p.add_run(teks)
+    r.font.name = "Times New Roman"
+    r.font.size = Pt(sz)
+    r.bold = bold
+    r.italic = italic
+    return p
+
+
+def _sisip_logo_itpln(doc: Document, lebar_cm: float = 4.6, before: float = 10, after: float = 14) -> None:
+    p_logo = DIR_DRAFT / "Gambar" / "Logo-ITPLN.png"
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(before)
+    p.paragraph_format.space_after = Pt(after)
+    p.paragraph_format.line_spacing = 1.0
+    p.paragraph_format.first_line_indent = Cm(0)
+    if p_logo.exists():
+        p.add_run().add_picture(str(p_logo), width=Cm(lebar_cm))
+
+
+def tambah_sampul_v5(doc: Document) -> None:
+    """Halaman Sampul Luar resmi mengacu Lampiran 7 Pedoman Tugas Akhir ITPLN 2025."""
+    _sisip_logo_itpln(doc, lebar_cm=4.6, before=8, after=22)
+    _p_tengah(doc, "SKRIPSI", 14, True, before=0, after=26, spacing=1.0)
+    _p_tengah(doc, IDENTITAS_SIDANG["judul_baris"], 14.2, True, before=0, after=38, spacing=1.2)
+    _p_tengah(doc, "DISUSUN OLEH:", 14, False, before=6, after=8, spacing=1.0)
+    _p_tengah(doc, IDENTITAS_SIDANG["nama"], 14, True, before=0, after=4, spacing=1.0)
+    _p_tengah(doc, f"NIM : {IDENTITAS_SIDANG['nim']}", 14, True, before=0, after=72, spacing=1.0)
+    _p_tengah(
+        doc,
+        "PROGRAM STUDI S1 TEKNIK INFORMATIKA\n"
         "FAKULTAS TELEMATIKA ENERGI\n"
         "INSTITUT TEKNOLOGI PLN\n"
-        "JAKARTA\n"
-        "2026",
-        14, True, before=20, after=0,
+        f"JAKARTA {IDENTITAS_SIDANG['tahun']}",
+        14, True, before=24, after=0, spacing=1.15,
     )
 
 
-def tambah_abstrak_v5(doc: Document, r_v4: dict, skal: dict) -> tuple[str, str]:
+def tambah_bagian_awal_administratif_v5(doc: Document) -> None:
+    """Menyusun 6 halaman administratif resmi Bagian Awal (Lampiran 8 s.d. Lampiran 13 Pedoman ITPLN 2025)."""
+    id_s = IDENTITAS_SIDANG
+
+    # 1. HALAMAN JUDUL DALAM (Lampiran 8 — Halaman i)
+    _p_tengah(doc, id_s["judul_baris"], 14.2, True, before=4, after=22, spacing=1.2)
+    _p_tengah(doc, "SKRIPSI", 14, True, before=0, after=18, spacing=1.0)
+    _sisip_logo_itpln(doc, lebar_cm=4.5, before=4, after=20)
+    _p_tengah(
+        doc,
+        "Diajukan untuk Memenuhi Sebagian Persyaratan\n"
+        "Guna Memperoleh Gelar Sarjana Komputer",
+        13.5, False, before=0, after=26, spacing=1.15,
+    )
+    _p_tengah(doc, "Disusun Oleh:", 14, False, before=0, after=6, spacing=1.0)
+    _p_tengah(doc, id_s["nama"], 14, True, before=0, after=4, spacing=1.0)
+    _p_tengah(doc, f"NIM : {id_s['nim']}", 14, True, before=0, after=44, spacing=1.0)
+    _p_tengah(
+        doc,
+        "PROGRAM STUDI S1 TEKNIK INFORMATIKA\n"
+        "FAKULTAS TELEMATIKA ENERGI\n"
+        "INSTITUT TEKNOLOGI PLN\n"
+        f"JAKARTA {id_s['tahun']}",
+        14, True, before=10, after=0, spacing=1.15,
+    )
+    doc.add_page_break()
+
+    # Helper judul halaman awal yang masuk Daftar Isi
+    def judul_awal(teks: str):
+        h = doc.add_heading(teks, level=1)
+        h.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        h.paragraph_format.space_before = Pt(0)
+        h.paragraph_format.space_after = Pt(18)
+        h.paragraph_format.line_spacing = 1.15
+        for run in h.runs:
+            run.font.name = "Times New Roman"
+            run.font.size = Pt(14)
+            run.bold = True
+        return h
+
+    def p_resmi(teks: str, indent_cm: float = 0.0, after: float = 10, spacing: float = 1.4, align=WD_ALIGN_PARAGRAPH.JUSTIFY):
+        p = doc.add_paragraph()
+        p.alignment = align
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(after)
+        p.paragraph_format.line_spacing = spacing
+        p.paragraph_format.first_line_indent = Cm(indent_cm)
+        tambah_teks_inline(p, teks, font_size=12.0)
+        return p
+
+    # 2. PERNYATAAN KEASLIAN TUGAS AKHIR (Lampiran 9 — Halaman ii)
+    judul_awal("PERNYATAAN KEASLIAN TUGAS AKHIR")
+    _tambah_tabel_kv_polos(
+        doc,
+        [
+            ("Nama mahasiswa", id_s["nama"]),
+            ("NIM", id_s["nim"]),
+            ("Program studi", id_s["prodi"]),
+            ("Fakultas", id_s["fakultas"]),
+            ("Judul tugas akhir", id_s["judul_1baris"]),
+        ],
+        font_sz=12.0,
+        spasi=1.25,
+        pad_v=45,
+    )
+    p_sp = doc.add_paragraph()
+    p_sp.paragraph_format.space_after = Pt(8)
+    p_resmi(
+        "Dengan ini saya menyatakan bahwa dalam Tugas Akhir ini tidak terdapat karya yang pernah diajukan "
+        "untuk memperoleh gelar Sarjana baik di lingkungan Institut Teknologi PLN maupun di suatu Perguruan "
+        "Tinggi, dan sepanjang pengetahuan saya juga tidak terdapat karya atau pendapat yang pernah ditulis "
+        "atau diterbitkan oleh orang lain, kecuali yang secara tertulis diacu dalam naskah ini dan disebutkan "
+        "dalam daftar pustaka. Pernyataan ini dibuat dengan penuh kesadaran dan rasa tanggung jawab serta "
+        "bersedia bertanggung jawab atas segala risiko jika ternyata pernyataan ini tidak benar.",
+        indent_cm=1.0,
+        after=28,
+        spacing=1.5,
+    )
+    tbl_ttd1 = doc.add_table(rows=1, cols=2)
+    tbl_ttd1.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl_ttd1.autofit = False
+    _hilangkan_border_tabel(tbl_ttd1)
+    tbl_ttd1.rows[0].cells[0].width = Cm(8.0)
+    c_r1 = tbl_ttd1.rows[0].cells[1]
+    c_r1.width = Cm(7.0)
+    p_r1 = c_r1.paragraphs[0]
+    p_r1.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_r1.paragraph_format.line_spacing = 1.25
+    r_t = p_r1.add_run(f"Jakarta, ........................ {id_s['tahun']}\n\n")
+    r_t.font.name, r_t.font.size = "Times New Roman", Pt(12)
+    r_m = p_r1.add_run("(Materai Digital Rp10.000\ndan tanda tangan)\n\n\n")
+    r_m.font.name, r_m.font.size, r_m.italic = "Times New Roman", Pt(9.5), True
+    r_n = p_r1.add_run(f"({id_s['nama']})\nNIM. {id_s['nim']}")
+    r_n.font.name, r_n.font.size, r_n.bold = "Times New Roman", Pt(12), True
+    doc.add_page_break()
+
+    # 3. LEMBAR PENGESAHAN TUGAS AKHIR (Lampiran 10 — Halaman iii)
+    judul_awal("LEMBAR PENGESAHAN TUGAS AKHIR")
+    _tambah_tabel_kv_polos(
+        doc,
+        [
+            ("Judul tugas akhir", id_s["judul_1baris"]),
+            ("Nama mahasiswa", id_s["nama"]),
+            ("NIM", id_s["nim"]),
+            ("Program studi", id_s["prodi"]),
+            ("Fakultas", id_s["fakultas"]),
+        ],
+        font_sz=11.5,
+        spasi=1.2,
+        pad_v=40,
+    )
+    _p_tengah(doc, "Disetujui oleh,", 12, False, before=18, after=4, spacing=1.15)
+    _p_tengah(doc, "Dosen Pembimbing", 12, True, before=0, after=44, spacing=1.15)
+    _p_tengah(doc, id_s["pembimbing_nama"], 12, True, before=0, after=2, spacing=1.15)
+    _p_tengah(doc, f"NIDN : {id_s['pembimbing_nidn']}", 11.5, False, before=0, after=22, spacing=1.15)
+
+    _p_tengah(doc, "Diketahui oleh,", 12, False, before=6, after=10, spacing=1.15)
+    tbl_p10 = doc.add_table(rows=1, cols=2)
+    tbl_p10.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl_p10.autofit = False
+    _hilangkan_border_tabel(tbl_p10)
+    for c_idx, (jab, nm, nidn, w_cm) in enumerate([
+        ("Kepala Program Studi\nTeknik Informatika", id_s["kaprodi_nama"], id_s["kaprodi_nidn"], 6.6),
+        ("Dekan\nFakultas Telematika Energi", id_s["dekan_nama"], id_s["dekan_nidn"], 8.4),
+    ]):
+        cell = tbl_p10.rows[0].cells[c_idx]
+        cell.width = Cm(w_cm)
+        p = cell.paragraphs[0]
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.line_spacing = 1.18
+        r1 = p.add_run(jab + "\n\n\n\n")
+        r1.font.name, r1.font.size, r1.bold = "Times New Roman", Pt(11.0), True
+        r2 = p.add_run(nm + "\n")
+        r2.font.name, r2.font.size, r2.bold = "Times New Roman", Pt(11.0), True
+        r3 = p.add_run(f"NIDN : {nidn}")
+        r3.font.name, r3.font.size = "Times New Roman", Pt(10.5)
+
+    p_tgl = doc.add_paragraph()
+    p_tgl.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p_tgl.paragraph_format.space_before = Pt(24)
+    p_tgl.paragraph_format.space_after = Pt(2)
+    p_tgl.paragraph_format.line_spacing = 1.2
+    rt1 = p_tgl.add_run("Tanggal ujian : ....................................          Tanggal lulus* : ....................................")
+    rt1.font.name, rt1.font.size = "Times New Roman", Pt(11.0)
+    p_fn = doc.add_paragraph()
+    p_fn.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p_fn.paragraph_format.space_before = Pt(0)
+    p_fn.paragraph_format.space_after = Pt(0)
+    rfn = p_fn.add_run("*(diisi dengan tanggal SKL dari Dekan)")
+    rfn.font.name, rfn.font.size, rfn.italic = "Times New Roman", Pt(9.5), True
+    doc.add_page_break()
+
+    # 4. LEMBAR PENGESAHAN PENGUJI (Lampiran 11 — Halaman iv)
+    judul_awal("LEMBAR PENGESAHAN PENGUJI")
+    _tambah_tabel_kv_polos(
+        doc,
+        [
+            ("Judul Tugas Akhir", id_s["judul_1baris"]),
+            ("Nama Mahasiswa", id_s["nama"]),
+            ("NIM", id_s["nim"]),
+            ("Program Studi", id_s["prodi"]),
+            ("Fakultas", id_s["fakultas"]),
+        ],
+        font_sz=11.5,
+        spasi=1.2,
+        pad_v=40,
+    )
+    _p_tengah(doc, "Disetujui oleh,", 12, False, before=16, after=10, spacing=1.15)
+    tbl_uji = doc.add_table(rows=1, cols=2)
+    tbl_uji.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl_uji.autofit = False
+    _hilangkan_border_tabel(tbl_uji)
+    for c_idx, jab in enumerate(["Ketua Penguji", "Anggota Penguji I"]):
+        cell = tbl_uji.rows[0].cells[c_idx]
+        cell.width = Cm(7.5)
+        p = cell.paragraphs[0]
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.line_spacing = 1.18
+        r1 = p.add_run(jab + "\n\n\n\n")
+        r1.font.name, r1.font.size, r1.bold = "Times New Roman", Pt(11.5), True
+        r2 = p.add_run("...................................................\n")
+        r2.font.name, r2.font.size = "Times New Roman", Pt(11.0)
+        r3 = p.add_run("NIDN : .....................................")
+        r3.font.name, r3.font.size = "Times New Roman", Pt(11.0)
+
+    _p_tengah(doc, "Anggota Penguji II / Pembimbing", 11.5, True, before=18, after=40, spacing=1.15)
+    _p_tengah(doc, id_s["pembimbing_nama"], 11.5, True, before=0, after=2, spacing=1.15)
+    _p_tengah(doc, f"NIDN : {id_s['pembimbing_nidn']}", 11.0, False, before=0, after=18, spacing=1.15)
+
+    _p_tengah(doc, "Diketahui oleh,", 11.5, False, before=4, after=2, spacing=1.15)
+    _p_tengah(doc, "Kepala Program Studi Teknik Informatika", 11.5, True, before=0, after=40, spacing=1.15)
+    _p_tengah(doc, id_s["kaprodi_nama"], 11.5, True, before=0, after=2, spacing=1.15)
+    _p_tengah(doc, f"NIDN : {id_s['kaprodi_nidn']}", 11.0, False, before=0, after=0, spacing=1.15)
+    doc.add_page_break()
+
+    # 5. UCAPAN TERIMA KASIH (Lampiran 12 — Halaman v)
+    judul_awal("UCAPAN TERIMA KASIH")
+    p_resmi(
+        "Dengan penuh rasa syukur kepada Tuhan Yang Maha Esa, saya menyampaikan penghargaan dan ucapan "
+        "terima kasih yang sebesar-besarnya kepada yang terhormat:",
+        indent_cm=0.0,
+        after=10,
+        spacing=1.4,
+    )
+    _p_tengah(doc, f"{id_s['pembimbing_nama']}", 12, True, before=4, after=2, spacing=1.2)
+    _p_tengah(doc, "Selaku Dosen Pembimbing Utama", 12, False, before=0, after=12, spacing=1.2)
+    p_resmi(
+        "yang telah meluangkan waktu, memberikan arahan, masukan ilmiah, serta bimbingan secara sabar dan "
+        "konsisten sehingga Skripsi ini dapat diselesaikan dengan baik.",
+        indent_cm=0.0,
+        after=12,
+        spacing=1.4,
+    )
+    p_resmi("Ucapan terima kasih yang sama juga saya sampaikan kepada:", indent_cm=0.0, after=6, spacing=1.35)
+    daftar_tk = [
+        "1. Ibu **Novi Ekowati** dan Bapak **Ari Kristiawan Tri Saputro** selaku orang tua tercinta atas doa, kasih sayang, serta dukungan moral dan material yang tidak pernah putus.",
+        f"2. **{id_s['dekan_nama']}** selaku Dekan Fakultas Telematika Energi serta **{id_s['kaprodi_nama']}** selaku Kepala Program Studi Teknik Informatika Institut Teknologi PLN.",
+        "3. **Dine Tiara Kusuma, S.T., M.Kom., Ph.D.** selaku Kepala Laboratorium *Information Retrieval* (IR) atas dukungan fasilitas, ruang diskusi, dan masukan akademik selama penelitian.",
+        "4. **Jahraini Saputri** selaku rekan seperjuangan skripsi atas diskusi, semangat, dan kebersamaan sepanjang proses penyusunan tugas akhir.",
+        "5. **Gede Bagus Raka Negara** dan **Rhizieq Reflian Al Farouqh** atas bantuan, masukan, serta dukungan yang berarti selama pengerjaan skripsi ini.",
+    ]
+    for item_tk in daftar_tk:
+        ptk = doc.add_paragraph()
+        ptk.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        ptk.paragraph_format.left_indent = Cm(0.75)
+        ptk.paragraph_format.first_line_indent = Cm(-0.45)
+        ptk.paragraph_format.space_before = Pt(0)
+        ptk.paragraph_format.space_after = Pt(5)
+        ptk.paragraph_format.line_spacing = 1.35
+        tambah_teks_inline(ptk, item_tk, font_size=11.5)
+
+    p_resmi(
+        "Semoga segala kebaikan dan dukungan yang telah diberikan mendapatkan balasan yang berlimpah, "
+        "dan semoga Skripsi ini dapat memberikan manfaat bagi pengembangan ilmu pengetahuan di bidang Teknik Informatika.",
+        indent_cm=0.0,
+        after=20,
+        spacing=1.4,
+    )
+    tbl_tk = doc.add_table(rows=1, cols=2)
+    tbl_tk.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl_tk.autofit = False
+    _hilangkan_border_tabel(tbl_tk)
+    tbl_tk.rows[0].cells[0].width = Cm(8.5)
+    c_tk = tbl_tk.rows[0].cells[1]
+    c_tk.width = Cm(6.5)
+    pt_r = c_tk.paragraphs[0]
+    pt_r.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    pt_r.paragraph_format.line_spacing = 1.2
+    rt_a = pt_r.add_run(f"Jakarta, ........................ {id_s['tahun']}\n\n\n\n")
+    rt_a.font.name, rt_a.font.size = "Times New Roman", Pt(11.5)
+    rt_b = pt_r.add_run(id_s["nama"])
+    rt_b.font.name, rt_b.font.size, rt_b.bold = "Times New Roman", Pt(11.5), True
+    doc.add_page_break()
+
+    # 6. HALAMAN PERNYATAAN PERSETUJUAN PUBLIKASI (Lampiran 13 — Halaman vi)
+    judul_awal("HALAMAN PERNYATAAN PERSETUJUAN PUBLIKASI\nTUGAS AKHIR UNTUK KEPENTINGAN AKADEMIK")
+    p_resmi(
+        "Sebagai sivitas akademika Institut Teknologi PLN, saya yang bertanda tangan di bawah ini:",
+        indent_cm=0.0,
+        after=8,
+        spacing=1.35,
+    )
+    _tambah_tabel_kv_polos(
+        doc,
+        [
+            ("Nama mahasiswa", id_s["nama"]),
+            ("NIM", id_s["nim"]),
+            ("Program studi", id_s["prodi"]),
+            ("Fakultas", id_s["fakultas"]),
+            ("Judul tugas akhir", id_s["judul_1baris"]),
+        ],
+        font_sz=11.5,
+        spasi=1.2,
+        pad_v=38,
+    )
+    p_sp2 = doc.add_paragraph()
+    p_sp2.paragraph_format.space_after = Pt(6)
+    p_resmi(
+        "Demi pengembangan ilmu pengetahuan, menyetujui untuk memberikan kepada Institut Teknologi PLN "
+        "Hak Bebas Royalti Non-eksklusif (*Non-exclusive Royalty-Free Right*) atas karya ilmiah saya "
+        "beserta perangkat yang ada (jika diperlukan). Dengan Hak Bebas Royalti Non-eksklusif ini, "
+        "Institut Teknologi PLN berhak menyimpan, mengalihmedia/formatkan, mengelola dalam bentuk "
+        "pangkalan data (*database*), merawat, dan mempublikasikan Skripsi saya selama tetap mencantumkan "
+        "nama saya sebagai penulis/pencipta dan sebagai pemilik Hak Cipta.",
+        indent_cm=0.0,
+        after=10,
+        spacing=1.4,
+    )
+    p_resmi("Demikian pernyataan ini saya buat dengan sebenarnya.", indent_cm=0.0, after=22, spacing=1.35)
+    tbl_pub = doc.add_table(rows=1, cols=2)
+    tbl_pub.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl_pub.autofit = False
+    _hilangkan_border_tabel(tbl_pub)
+    tbl_pub.rows[0].cells[0].width = Cm(7.5)
+    c_pub = tbl_pub.rows[0].cells[1]
+    c_pub.width = Cm(7.5)
+    pp_r = c_pub.paragraphs[0]
+    pp_r.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    pp_r.paragraph_format.line_spacing = 1.25
+    rp1 = pp_r.add_run(
+        f"Dibuat di       : Jakarta\n"
+        f"Pada tanggal : ........................ {id_s['tahun']}\n\n"
+        f"Yang menyatakan,\n\n\n\n"
+    )
+    rp1.font.name, rp1.font.size = "Times New Roman", Pt(11.5)
+    rp2 = pp_r.add_run(f"({id_s['nama']})")
+    rp2.font.name, rp2.font.size, rp2.bold = "Times New Roman", Pt(11.5), True
+    doc.add_page_break()
+
+
+def tambah_riwayat_hidup_v5(doc: Document) -> None:
+    """Menyusun Daftar Riwayat Hidup tepat 1 halaman sesuai Lampiran 5 Pedoman ITPLN 2025."""
+    id_s = IDENTITAS_SIDANG
+    h = doc.add_heading("DAFTAR RIWAYAT HIDUP", level=1)
+    h.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    h.paragraph_format.page_break_before = True
+    h.paragraph_format.space_before = Pt(0)
+    h.paragraph_format.space_after = Pt(10)
+    for run in h.runs:
+        run.font.name = "Times New Roman"
+        run.font.size = Pt(14)
+        run.bold = True
+
+    p_foto = DIR_DRAFT / "Gambar" / "v5" / "foto_formal_3x4.jpg"
+    if not p_foto.exists():
+        p_foto = DIR_DRAFT / "Gambar" / "Foto-Formal.jpeg"
+    pf = doc.add_paragraph()
+    pf.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    pf.paragraph_format.space_before = Pt(2)
+    pf.paragraph_format.space_after = Pt(10)
+    pf.paragraph_format.line_spacing = 1.0
+    if p_foto.exists():
+        pf.add_run().add_picture(str(p_foto), width=Cm(3.0))
+
+    _tambah_tabel_kv_polos(
+        doc,
+        [
+            ("Data Pribadi", ""),
+            ("Nama mahasiswa", id_s["nama"]),
+            ("Program studi", id_s["prodi_pendek"]),
+            ("NIM", id_s["nim"]),
+            ("Tempat, tanggal lahir", id_s["ttl"]),
+            ("Jenis kelamin", id_s["jk"]),
+            ("Agama", id_s["agama"]),
+            ("No. HP", id_s["hp"]),
+            ("Email", id_s["email"]),
+            ("Alamat rumah *)", id_s["alamat"]),
+            ("Pendidikan", ""),
+            ("SD", id_s["sd"]),
+            ("SMP", id_s["smp"]),
+            ("SMA", id_s["sma"]),
+            ("Sarjana", id_s["s1"]),
+        ],
+        w_kiri=4.3,
+        w_titik=0.4,
+        w_kanan=10.3,
+        font_sz=11.0,
+        spasi=1.15,
+        pad_v=28,
+    )
+
+    p_tutup = doc.add_paragraph()
+    p_tutup.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p_tutup.paragraph_format.space_before = Pt(12)
+    p_tutup.paragraph_format.space_after = Pt(12)
+    p_tutup.paragraph_format.line_spacing = 1.2
+    rt = p_tutup.add_run("Demikianlah daftar riwayat hidup ini dibuat dengan sebenarnya.")
+    rt.font.name, rt.font.size = "Times New Roman", Pt(11.0)
+
+    tbl_rh = doc.add_table(rows=1, cols=2)
+    tbl_rh.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl_rh.autofit = False
+    _hilangkan_border_tabel(tbl_rh)
+    c_l = tbl_rh.rows[0].cells[0]
+    c_l.width = Cm(8.5)
+    c_l.vertical_alignment = WD_ALIGN_VERTICAL.BOTTOM
+    pl = c_l.paragraphs[0]
+    pl.paragraph_format.space_after = Pt(0)
+    rfn = pl.add_run("*) diisi sesuai alamat domisili asal mahasiswa")
+    rfn.font.name, rfn.font.size, rfn.italic = "Times New Roman", Pt(9.5), True
+
+    c_r = tbl_rh.rows[0].cells[1]
+    c_r.width = Cm(6.5)
+    pr = c_r.paragraphs[0]
+    pr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    pr.paragraph_format.line_spacing = 1.18
+    rr1 = pr.add_run(f"Jakarta, ........................ {id_s['tahun']}\nMahasiswa ybs.,\n\n\n\n")
+    rr1.font.name, rr1.font.size = "Times New Roman", Pt(11.0)
+    rr2 = pr.add_run(f"({id_s['nama']})")
+    rr2.font.name, rr2.font.size, rr2.bold = "Times New Roman", Pt(11.0), True
+
+
+def tambah_abstrak_v5(
+    doc: Document,
+    r_v4: dict,
+    skal: dict,
+    sertakan_header_lampiran4: bool = True,
+) -> tuple[str, str]:
     m = r_v4["metode"]
     n_unik = f"{r_v4['n_datamart_unik']:,}".replace(",", ".")
     n_unik_en = f"{r_v4['n_datamart_unik']:,}"
@@ -315,46 +812,79 @@ def tambah_abstrak_v5(doc: Document, r_v4: dict, skal: dict) -> tuple[str, str]:
     )
     keywords_en = "Clustering, Cosine Similarity, Data Warehouse, Large Language Model, Text Categorization."
 
-    def blok_abs(judul: str, isi: str, lbl_kw: str, kw: str, italic_body: bool = False):
-        pj = doc.add_paragraph()
-        pj.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        pj.paragraph_format.space_before = Pt(4)
-        pj.paragraph_format.space_after = Pt(8)
-        pj.paragraph_format.line_spacing = 1.0
-        r = pj.add_run(judul)
-        r.font.name = "Times New Roman"
-        r.font.size = Pt(13)
-        r.bold = True
+    def blok_abs(
+        judul: str,
+        isi: str,
+        lbl_kw: str,
+        kw: str,
+        italic_body: bool = False,
+        baris_identitas: str | None = None,
+    ):
+        if sertakan_header_lampiran4 and judul == "ABSTRAK":
+            pj = doc.add_heading(judul, level=1)
+            pj.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            pj.paragraph_format.space_before = Pt(0)
+            pj.paragraph_format.space_after = Pt(5)
+            pj.paragraph_format.line_spacing = 1.0
+            for r in pj.runs:
+                r.font.name = "Times New Roman"
+                r.font.size = Pt(12.5)
+                r.bold = True
+        else:
+            pj = doc.add_paragraph()
+            pj.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            pj.paragraph_format.space_before = Pt(2)
+            pj.paragraph_format.space_after = Pt(5)
+            pj.paragraph_format.line_spacing = 1.0
+            r = pj.add_run(judul)
+            r.font.name = "Times New Roman"
+            r.font.size = Pt(12.5)
+            r.bold = True
+
+        if sertakan_header_lampiran4 and baris_identitas:
+            pi = doc.add_paragraph()
+            pi.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            pi.paragraph_format.line_spacing = 1.0
+            pi.paragraph_format.space_before = Pt(0)
+            pi.paragraph_format.space_after = Pt(4)
+            pi.paragraph_format.first_line_indent = Cm(0)
+            ri = pi.add_run(baris_identitas)
+            ri.font.name = "Times New Roman"
+            ri.font.size = Pt(10.0)
+            ri.italic = italic_body
 
         pb = doc.add_paragraph()
         pb.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         pb.paragraph_format.line_spacing = 1.0
         pb.paragraph_format.space_before = Pt(0)
-        pb.paragraph_format.space_after = Pt(6)
+        pb.paragraph_format.space_after = Pt(5)
         pb.paragraph_format.first_line_indent = Cm(0)
         rb = pb.add_run(isi)
         rb.font.name = "Times New Roman"
-        rb.font.size = Pt(10.5)
+        rb.font.size = Pt(10.0)
         rb.italic = italic_body
 
         pk = doc.add_paragraph()
         pk.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         pk.paragraph_format.line_spacing = 1.0
         pk.paragraph_format.space_before = Pt(0)
-        pk.paragraph_format.space_after = Pt(14)
+        pk.paragraph_format.space_after = Pt(11)
         pk.paragraph_format.first_line_indent = Cm(0)
         rk1 = pk.add_run(lbl_kw + ": ")
         rk1.font.name = "Times New Roman"
-        rk1.font.size = Pt(10.5)
+        rk1.font.size = Pt(10.0)
         rk1.bold = True
         rk1.italic = italic_body
         rk2 = pk.add_run(kw)
         rk2.font.name = "Times New Roman"
-        rk2.font.size = Pt(10.5)
+        rk2.font.size = Pt(10.0)
         rk2.italic = italic_body
 
-    blok_abs("ABSTRAK", abstrak_id, "Kata Kunci", kata_kunci_id, italic_body=False)
-    blok_abs("ABSTRACT", abstract_en, "Keywords", keywords_en, italic_body=True)
+    id_s = IDENTITAS_SIDANG
+    hdr_id = f"{id_s['nama']}. {id_s['judul_1baris']}. Dibimbing oleh {id_s['pembimbing_nama']}"
+    hdr_en = f"{id_s['nama']}. {id_s['judul_en']}. Supervised by {id_s['pembimbing_nama']}"
+    blok_abs("ABSTRAK", abstrak_id, "Kata Kunci", kata_kunci_id, italic_body=False, baris_identitas=hdr_id)
+    blok_abs("ABSTRACT", abstract_en, "Keywords", keywords_en, italic_body=True, baris_identitas=hdr_en)
     doc.add_page_break()
     return f"{abstrak_id}\n\n**Kata Kunci:** {kata_kunci_id}", f"{abstract_en}\n\n**Keywords:** {keywords_en}"
 
@@ -693,7 +1223,8 @@ def bangun_final_v5() -> tuple[Path, Path, int]:
     tambah_nomor_halaman_tengah_bawah(sec_awal)
     base_mod.atur_format_halaman_section(sec_awal, fmt="lowerRoman", start=1)
 
-    abs_id_md, abs_en_md = tambah_abstrak_v5(doc, r_v4, skal)
+    tambah_bagian_awal_administratif_v5(doc)
+    abs_id_md, abs_en_md = tambah_abstrak_v5(doc, r_v4, skal, sertakan_header_lampiran4=True)
 
     for toc_st in ("TOC 1", "TOC 2", "TOC 3"):
         if toc_st in doc.styles:
@@ -737,6 +1268,7 @@ def bangun_final_v5() -> tuple[Path, Path, int]:
     assert [x[0] for x in pra_gambar] == [x[0] for x in gbr_chk], "Bookmark Gambar v5 tidak sinkron!"
 
     base_mod.tambah_daftar_pustaka_ke_doc(doc, "DAFTAR PUSTAKA", None, global_entries)
+    tambah_riwayat_hidup_v5(doc)
     lamp_chk: list[tuple[str, str]] = []
     lamp_md_text = tambah_lampiran_v5(doc, bm_real, lamp_chk, r_v4)
 
@@ -746,11 +1278,11 @@ def bangun_final_v5() -> tuple[Path, Path, int]:
 
     md_parts = [
         "# PERBANDINGAN LARGE LANGUAGE MODEL, CLUSTERING, DAN COSINE SIMILARITY UNTUK KATEGORISASI TEKS SITUS WEB\n",
-        "> **Dokumen:** Draf Gabungan Lengkap Skripsi S1 (`FINAL / versi-5 30 Desember 2026`)  ",
+        "> **Dokumen:** Naskah Lengkap Skripsi S1 Siap Sidang (`FINAL / versi-5 30 Desember 2026`)  ",
         "> **Penyusun:** MICHAEL CHRISTIA PUTRA (NIM. 202331203)  ",
-        "> **Dosen Pembimbing:** Dr. Efy Yosrita, S.Si., M.Kom  ",
+        "> **Dosen Pembimbing:** Dr. Efy Yosrita, S.Si., M.Kom. (NIDN. 0314127401)  ",
         "> **Standar Format:** `PD-A03-2-003-03` Pedoman Tugas Akhir Institut Teknologi PLN (ITPLN) 2025  ",
-        f"> **Cakupan:** Abstrak (ID/EN) + Daftar Notasi + BAB I s.d. BAB V + Daftar Pustaka Terpadu ({len(global_entries)} pustaka IEEE) + Lampiran A-E\n",
+        f"> **Cakupan:** Sampul & Lembar Administratif Resmi ITPLN (Lampiran 7–13) + Abstrak (ID/EN) + Daftar Isi/Tabel/Gambar/Notasi/Lampiran + BAB I s.d. BAB V + Daftar Pustaka Terpadu ({len(global_entries)} pustaka IEEE) + Daftar Riwayat Hidup (Lampiran 5) + Lampiran A–E\n",
         "---\n",
         "## ABSTRAK\n", abs_id_md, "\n\n## ABSTRACT\n", abs_en_md, "\n\n---\n",
     ]

@@ -1,10 +1,10 @@
 # PERBANDINGAN LARGE LANGUAGE MODEL, CLUSTERING, DAN COSINE SIMILARITY UNTUK KATEGORISASI TEKS SITUS WEB
 
-> **Dokumen:** Draf Gabungan Lengkap Skripsi S1 (`FINAL / versi-5 30 Desember 2026`)  
+> **Dokumen:** Naskah Lengkap Skripsi S1 Siap Sidang (`FINAL / versi-5 30 Desember 2026`)  
 > **Penyusun:** MICHAEL CHRISTIA PUTRA (NIM. 202331203)  
-> **Dosen Pembimbing:** Dr. Efy Yosrita, S.Si., M.Kom  
+> **Dosen Pembimbing:** Dr. Efy Yosrita, S.Si., M.Kom. (NIDN. 0314127401)  
 > **Standar Format:** `PD-A03-2-003-03` Pedoman Tugas Akhir Institut Teknologi PLN (ITPLN) 2025  
-> **Cakupan:** Abstrak (ID/EN) + Daftar Notasi + BAB I s.d. BAB V + Daftar Pustaka Terpadu (63 pustaka IEEE) + Lampiran A-E
+> **Cakupan:** Sampul & Lembar Administratif Resmi ITPLN (Lampiran 7–13) + Abstrak (ID/EN) + Daftar Isi/Tabel/Gambar/Notasi/Lampiran + BAB I s.d. BAB V + Daftar Pustaka Terpadu (70 pustaka IEEE) + Daftar Riwayat Hidup (Lampiran 5) + Lampiran A–E
 
 ---
 
@@ -28,23 +28,25 @@ Enriching a Data Warehouse from multilingual, unlabeled website texts requires a
 
 ## 1.1 Latar Belakang
 
-Pertumbuhan layanan digital menghasilkan volume data teks situs web yang besar, tidak terstruktur, multibahasa, dan umumnya tidak memiliki label kategori. Dalam praktik *Data Engineering*, data mentah tersebut perlu dibersihkan, disimpan terstruktur di dalam *Data Warehouse*, serta dikategorikan secara otomatis agar dapat dimanfaatkan untuk pelaporan maupun pengambilan keputusan.
+Pengumpulan data teks situs web dalam skala besar saat ini masih menyisakan sejumlah permasalahan mendasar sebelum dapat dimanfaatkan di dalam *Data Warehouse*. Data mentah hasil *web crawling* di lapangan bersifat tidak terstruktur, tercampur kode *markup* HTML, banyak memuat halaman *mirror* berteks duplikat lintas domain, tersebar dalam puluhan bahasa, dan seluruhnya belum memiliki label kategori. Sebagaimana dicatat oleh dosen Institut Teknologi PLN (ITPLN) Jatnika et al. [1] serta Djunaidi et al. [2], kualitas data hasil *web mining* yang tidak dibersihkan dan distrukturkan secara ketat akan menurunkan keandalan analitik hilir. Di sisi lain, laju kemunculan domain baru jauh melampaui kapasitas pelabelan manual maupun pembaruan daftar hitam statis [3], [4].
 
-Studi kasus yang diangkat pada penelitian ini adalah kategorisasi indikasi risiko konten situs web. Menurut Laporan Tahunan Kementerian Komunikasi dan Digital Republik Indonesia (Komdigi) tahun 2025 [1], pemerintah memutus akses terhadap 2.737.962 konten negatif sepanjang 2025, dengan 2.358.557 di antaranya berasal dari situs web yang didominasi perjudian daring (76,71%) dan pornografi (22,68%). Pada sektor keuangan, Siaran Pers Satgas PASTI dan Otoritas Jasa Keuangan (OJK) tertanggal 2 Desember 2026 [2] mencatat penghentian 1.512 entitas keuangan ilegal sepanjang Januari hingga Oktober 2026, sebagian besar berupa pinjaman daring ilegal (79,3%) dan investasi ilegal (16,5%), sebagaimana dirangkum pada Gambar 1.1. Selain itu, Siaran Pers Komdigi [3], [4] dan penelitian Kamdan et al. [5] mencatat bahwa tautan berisiko cepat berganti domain serta tersebar luas melalui kanal publik seperti YouTube.
+Studi kasus yang diangkat pada penelitian ini adalah kategorisasi indikasi risiko konten situs web yang berdampak langsung pada masyarakat. Menurut Laporan Tahunan Kementerian Komunikasi dan Digital Republik Indonesia (Komdigi) tahun 2025 [5], pemerintah memutus akses terhadap 2.737.962 konten negatif sepanjang 2025, dengan 2.358.557 di antaranya berasal dari situs web yang didominasi perjudian daring (76,71%) dan pornografi (22,68%). Pada sektor keuangan, Siaran Pers Satgas PASTI dan Otoritas Jasa Keuangan (OJK) tertanggal 2 Desember 2026 [6] mencatat penghentian 1.512 entitas keuangan ilegal sepanjang Januari hingga Oktober 2026 (79,3% pinjaman daring ilegal dan 16,5% investasi ilegal), sekaligus mencatat **741.545 laporan penipuan** pada *Indonesia Anti-Scam Centre* (IASC) dengan pemblokiran **748.284 rekening** dan dana terdampak mencapai **Rp970,3 miliar**, sebagian besar dipicu modus tautan *phishing* palsu dan pencurian kode OTP (Gambar 1.1). Selain itu, Siaran Pers Komdigi [7], [8] dan penelitian Kamdan et al. [9] mencatat bahwa tautan judi daring kerap menyusup ke kolom komentar platform publik seperti YouTube, dengan dampak sosial menyasar **571.410 NIK penerima bantuan sosial** (senilai sekitar Rp957 miliar) dan hampir **200.000 anak** yang terpapar.
+
+Kerentanan tersebut diperparah oleh fenomena masyarakat awam yang mengklik tautan situs berbahaya secara tidak sengaja. Penelitian analisis konten oleh Ahmad, Terzis, dan Renaud [10] memperlihatkan bahwa pelaku penipuan secara sistematis memakai taktik rekayasa sosial, rasa urgensi, dan penyamaran merek agar korban mengklik tautan palsu tanpa memeriksa alamat domainnya. Mengacu pada survei komprehensif Chiew, Yong, dan Tan [11] serta Aljabri et al. [12], satu kali klik tanpa sadar menuju situs berbahaya dapat mengakibatkan pencurian kredensial perbankan, pengambilalihan akun digital, pemasangan perangkat lunak berbahaya (*malware* atau *ransomware*), hingga kerugian finansial langsung. Kondisi ini menegaskan urgensi ketersediaan sistem kategorisasi teks situs web otomatis yang mampu menyaring indikasi risiko secara cepat sebelum tautan diakses langsung oleh pengguna.
 
 ![Gambar 1.1 Skala Konten Negatif Komdigi 2025 dan Entitas Ilegal OJK 2026](../Gambar/v5/gambar_v5_1_1_statistik_komdigi_ojk.png)
 
 *Gambar 1.1 Skala Konten Negatif Komdigi 2025 dan Entitas Ilegal OJK 2026*
 
-Tantangan utama dari sisi rekayasa data muncul saat puluhan ribu teks halaman web mentah tersebut ingin dikategorikan ke dalam *Data Warehouse*. Pendekatan daftar hitam statis cepat tertinggal menghadapi domain baru seperti diulas Safi dan Singh [6] serta Zieni et al. [7]. Di sisi lain, pembelajaran mesin terawasi seperti dikaji Aljabri et al. [8] membutuhkan ribuan data latih berlabel buatan manusia yang mahal disusun dan rawan bias subjektif apabila hanya dilabeli satu penilai [9].
+Tantangan utama dari sisi rekayasa data muncul saat puluhan ribu teks halaman web mentah tersebut ingin dikategorikan ke dalam *Data Warehouse*. Pendekatan daftar hitam statis cepat tertinggal menghadapi domain baru seperti diulas Safi dan Singh [3] serta Zieni et al. [4]. Di sisi lain, pembelajaran mesin terawasi seperti dikaji Aljabri et al. [12] membutuhkan ribuan data latih berlabel buatan manusia yang mahal disusun; menurut Artstein dan Poesio [13], pelabelan manual yang hanya dikerjakan satu penilai tanpa uji kesepakatan lintas penilai juga rawan bias subjektif [14].
 
-Untuk mengurangi ketergantungan pada data latih berlabel, tersedia tiga paradigma kategorisasi teks tanpa pelatihan terawasi khusus. Pertama adalah *clustering*, seperti *MiniBatch K-Means* oleh Sculley [10], yang mengelompokkan vektor dokumen tanpa label awal meskipun tetap membutuhkan tahap penamaan kelompok. Kedua adalah *Cosine Similarity* berbasis deskripsi kelas. Di lingkungan Institut Teknologi PLN (ITPLN), Siswipraptini et al. [11] menerapkan *Cosine Similarity* berbasis pembobotan kata pada teks hasil *web scraping* dan mencatat batas pencocokan kosakata harfiah, yang kini dapat diperluas memakai representasi makna multibahasa *Sentence-BERT* (SBERT) dari Reimers dan Gurevych [12], [13].
+Untuk mengurangi ketergantungan pada data latih berlabel, penelitian ini memilih tiga paradigma kategorisasi teks tanpa pelatihan terawasi khusus yang mewakili spektrum dari pemrosesan ringan hingga penalaran kontekstual. Pertama adalah *clustering* (*MiniBatch K-Means*) oleh Sculley [15] dan diterapkan dosen ITPLN Asri, Kuswardani, Yosrita, dan Wullur [16] serta Djunaidi et al. [2], yang mengelompokkan data skala besar tanpa label awal. Kedua adalah *Cosine Similarity* berbasis deskripsi kelas. Di lingkungan ITPLN, Aziza, Yosrita et al. [17] dan Siswipraptini et al. [18] menerapkan *Cosine Similarity* berbasis TF-IDF pada klasifikasi teks bahasa Indonesia dan mengidentifikasi batas pencocokan kata harfiah, yang pada penelitian ini diperluas memakai representasi semantik multibahasa *Sentence-BERT* (SBERT) dari Reimers dan Gurevych [19], [20].
 
-Ketiga adalah *Large Language Model* (LLM) berbasis arsitektur Transformer dari Vaswani et al. [14]. Menurut Yin et al. [15], Brown et al. [16], dan survei Zhao et al. [17], LLM mampu melakukan klasifikasi *zero-shot* cukup dari instruksi teks (*prompt*). Keunggulan model Transformer pada teks Indonesia juga ditunjukkan dosen ITPLN oleh Chairat et al. [18] dan Asri et al. [19]. Saat ini LLM dapat diakses via *cloud* seperti Google Gemini [20] maupun dijalankan lokal pada perangkat terbatas seperti Qwen3 [21], dengan keluaran JSON terstruktur sebagaimana dibahas Liu et al. [22] dan Willard dan Louf [23] agar siap masuk ke tabel basis data.
+Ketiga adalah *Large Language Model* (LLM) berbasis arsitektur Transformer dari Vaswani et al. [21]. Menurut Yin et al. [22], Brown et al. [23], dan survei Zhao et al. [24], LLM mampu melakukan klasifikasi *zero-shot* cukup dari instruksi teks (*prompt*). Keunggulan model Transformer pada teks Indonesia juga ditunjukkan dosen ITPLN oleh Chairat et al. [25] dan Asri et al. [26]. Saat ini LLM dapat diakses via *cloud* seperti Google Gemini [27] maupun dijalankan lokal pada perangkat terbatas seperti Qwen3 [28], dengan keluaran JSON terstruktur sebagaimana dibahas Liu et al. [29] dan Willard dan Louf [30] agar siap masuk ke tabel basis data.
 
-Belum banyak penelitian yang membandingkan ketiga paradigma tersebut secara setara pada korpus situs web multibahasa yang sama, baik dari segi ketepatan kategorisasi maupun efisiensi pemrosesan, disertai pengolahan data web yang ketat seperti ditekankan dosen ITPLN Jatnika et al. [24] dan Djunaidi et al. [25]. Selain itu, penentuan nama kelas harus selaras dengan bukti yang tersedia pada teks HTML statis. Istilah *Legal/Ilegal* merupakan kewenangan regulator hukum, sedangkan *Aman/Tidak Aman* mengesankan jaminan keamanan teknis menyeluruh. Oleh karena itu, penelitian ini menggunakan skema dua kelas operasional, yakni **Berisiko** dan **Tidak Berisiko**, dengan acuan evaluasi *Silver Standard* berbasis konsensus eksternal dari peringkat Tranco [26], pemindai multi-mesin VirusTotal [27], [28], serta daftar blokir publik.
+Belum banyak penelitian yang membandingkan ketiga paradigma tersebut secara setara pada korpus situs web multibahasa yang sama, baik dari segi ketepatan kategorisasi maupun efisiensi pemrosesan, disertai pengolahan data web yang ketat seperti ditekankan dosen ITPLN Jatnika et al. [1] dan Djunaidi et al. [2]. Selain itu, penentuan nama kelas harus selaras dengan bukti yang tersedia pada teks HTML statis. Istilah *Legal/Ilegal* merupakan kewenangan regulator hukum, sedangkan *Aman/Tidak Aman* mengesankan jaminan keamanan teknis menyeluruh. Oleh karena itu, penelitian ini menggunakan skema dua kelas operasional, yakni **Berisiko** dan **Tidak Berisiko**, dengan acuan evaluasi *Silver Standard* mengikuti kerangka konsensus terprogram (*weak supervision*) Ratner et al. [31] yang memadukan peringkat Tranco [32], pemindai multi-mesin VirusTotal [33], [34], serta daftar blokir publik.
 
-Berdasarkan uraian tersebut, penelitian ini mengangkat judul *"Perbandingan Large Language Model, Clustering, dan Cosine Similarity untuk Kategorisasi Teks Situs Web"* mengikuti siklus CRISP-DM [29], [30]. Implementasi pendukung mencakup pengumpul data paralel (107.830 rekaman *crawling*), *Data Warehouse Star Schema* PostgreSQL 16 terdeduplikasi SHA-256 [31] (membentuk *Data Mart* 29.883 konten unik), evaluasi komparatif enam metode [32], [33], hingga portal web interaktif.
+Berdasarkan uraian tersebut, penelitian ini mengangkat judul *"Perbandingan Large Language Model, Clustering, dan Cosine Similarity untuk Kategorisasi Teks Situs Web"* mengikuti siklus CRISP-DM [35], [36]. Implementasi pendukung mencakup pengumpul data paralel (107.830 rekaman *crawling*), *Data Warehouse Star Schema* PostgreSQL 16 terdeduplikasi SHA-256 [37] (membentuk *Data Mart* 29.883 konten unik), evaluasi komparatif enam metode [38], [39], hingga portal web interaktif.
 
 ---
 
@@ -74,7 +76,7 @@ Penelitian ini diharapkan memberikan manfaat sebagai berikut:
 
 1. **Manfaat Akademis.** Memberikan bukti empiris perbandingan ketepatan dan efisiensi lintas tiga paradigma kategorisasi teks tanpa pelatihan terawasi khusus (*Clustering*, *Cosine Similarity*, serta *LLM Lokal dan Cloud*) di lingkungan Institut Teknologi PLN.
 2. **Manfaat Praktis bagi *Data Engineering*.** Menyediakan panduan pemilihan metode kategorisasi teks web berdasarkan keseimbangan ketepatan, kecepatan pemrosesan, kapasitas perangkat keras lokal, dan biaya API.
-3. **Manfaat Praktis bagi Pengguna.** Menghadirkan portal web pemeriksaan tautan dari sisi peladen untuk membantu identifikasi awal indikasi risiko situs tanpa mengaksesnya langsung di peramban pribadi.
+3. **Manfaat Praktis bagi Pengguna (Luaran Akhir Portal Web).** Menghadirkan portal web interaktif berbasis Next.js yang mengintegrasikan langsung seluruh enam metode kategorisasi (`M1`–`M6`) untuk memeriksa tautan secara aman dari sisi peladen sebelum pengguna mengklik situs asing di peramban pribadi, sehingga mengurangi risiko paparan *phishing*, penipuan, maupun situs berbahaya.
 
 ---
 
@@ -94,7 +96,7 @@ Ruang lingkup penelitian ditetapkan sebagai berikut:
 
 Kontribusi utama penelitian ini berfokus pada dua hal:
 
-1. **Evaluasi Komparatif Tiga Paradigma Tanpa Pelatihan Terawasi Khusus.** Membandingkan secara setara *Clustering*, *Cosine Similarity* (memperluas studi dosen ITPLN Siswipraptini et al. [11] dengan *Multilingual SBERT*), serta LLM lokal ringan (`Qwen3 4B` pada VRAM 4 GB) dan LLM *cloud* (`Gemini 3.1 Flash-Lite`) pada korpus teks situs web multibahasa yang sama, dilengkapi bedah studi kasus perbedaan jawaban antar-metode.
+1. **Evaluasi Komparatif Tiga Paradigma Tanpa Pelatihan Terawasi Khusus.** Membandingkan secara setara *Clustering*, *Cosine Similarity* (memperluas studi dosen ITPLN Siswipraptini et al. [18] dengan *Multilingual SBERT*), serta LLM lokal ringan (`Qwen3 4B` pada VRAM 4 GB) dan LLM *cloud* (`Gemini 3.1 Flash-Lite`) pada korpus teks situs web multibahasa yang sama, dilengkapi bedah studi kasus perbedaan jawaban antar-metode.
 2. **Analisis Hubungan Ketepatan dan Efisiensi pada *Data Warehouse* Terdeduplikasi.** Memetakan secara kuantitatif *trade-off* antara ketepatan kategorisasi (khususnya pengurangan kesalahan penandaan pada situs tidak berisiko) melawan waktu pemrosesan aktual hingga 29.883 dokumen, konsumsi RAM/VRAM, dan estimasi biaya API dalam siklus CRISP-DM hingga portal web teruji.
 
 ---
@@ -105,40 +107,42 @@ Kontribusi utama penelitian ini berfokus pada dua hal:
 
 Kategorisasi teks situs web secara otomatis telah dikaji melalui pendekatan terawasi, pencocokan kemiripan vektor, pengelompokan tanpa label (*clustering*), serta *Large Language Model* (LLM).
 
-Pada pendekatan terawasi, Aljofey et al. [34] memadukan ciri URL dan HTML untuk deteksi *phishing* dan menunjukkan keunggulan kombinasi fitur tersebut. Chen et al. [35] serta Wang et al. [36] menerapkan pemodelan serupa pada situs perjudian dan pornografi, sedangkan Kamdan et al. [5] memakai IndoBERT untuk mendeteksi promosi judi di komentar YouTube Indonesia. Keterbatasan utamanya ialah ketergantungan pada data latih berlabel dan kebutuhan pelatihan ulang ketika pola teks berubah.
+Pada pendekatan terawasi, Aljofey et al. [40] memadukan ciri URL dan HTML untuk deteksi *phishing* dan menunjukkan keunggulan kombinasi fitur tersebut. Chen et al. [41] serta Wang et al. [42] menerapkan pemodelan serupa pada situs perjudian dan pornografi, sedangkan Kamdan et al. [9] memakai IndoBERT untuk mendeteksi promosi judi di komentar YouTube Indonesia. Keterbatasan utamanya ialah ketergantungan pada data latih berlabel dan kebutuhan pelatihan ulang ketika pola teks berubah.
 
-Pada pendekatan tanpa pelatihan terawasi khusus berbasis LLM, Bozzolan et al. [9] menunjukkan kemampuan LLM dalam mengategorikan korpus situs web tanpa label awal. Rashid et al. [37] memperlihatkan bahwa LLM mampu mengklasifikasikan URL berbahaya sekaligus menuliskan penjelasan alasan. Trad dan Chehab [38] mencatat bahwa rekayasa *prompt* kompetitif tanpa biaya *fine-tuning*, sementara Wang dan Hooi [39] serta Li et al. [40] memanfaatkan gabungan URL dan teks halaman. Goldenits et al. [41] kemudian mengkaji kompromi antara akurasi, biaya, dan privasi pada model bahasa berukuran kecil.
+Pada pendekatan tanpa pelatihan terawasi khusus berbasis LLM, Bozzolan et al. [14] menunjukkan kemampuan LLM dalam mengategorikan korpus situs web tanpa label awal. Rashid et al. [43] memperlihatkan bahwa LLM mampu mengklasifikasikan URL berbahaya sekaligus menuliskan penjelasan alasan. Trad dan Chehab [44] mencatat bahwa rekayasa *prompt* kompetitif tanpa biaya *fine-tuning*, sementara Wang dan Hooi [45] serta Li et al. [46] memanfaatkan gabungan URL dan teks halaman. Goldenits et al. [47] kemudian mengkaji kompromi antara akurasi, biaya, dan privasi pada model bahasa berukuran kecil.
 
-Di lingkungan Institut Teknologi PLN (ITPLN), sejumlah studi dosen menjadi pijakan langsung penelitian ini. Chairat et al. [18] dan Asri et al. [19], [42] menunjukkan keunggulan arsitektur Transformer pada teks Indonesia. Pada pendekatan tanpa pelatihan terawasi, Siswipraptini et al. [11] menguji *Cosine Similarity* pada 970 teks *web scraping* dan mengidentifikasi batas kemiripan kata harfiah. Pada aspek rekayasa data, Jatnika et al. [24] menekankan mutu pembersihan data *web mining*, Djunaidi et al. [25] menerapkan *clustering* pada analitik teks web, dan Afandi et al. [43] menerapkan CRISP-DM pada penilaian risiko.
+Di lingkungan Institut Teknologi PLN (ITPLN), sembilan studi dosen menjadi pijakan langsung penelitian ini. Chairat et al. [25] dan Asri et al. [26], [48] menunjukkan keunggulan arsitektur Transformer pada teks Indonesia. Pada pendekatan *Cosine Similarity*, Aziza, Yosrita et al. [17] menerapkan *Cosine Similarity* berbasis TF-IDF untuk mencocokkan pertanyaan chatbot akademik berbahasa Indonesia (skor kemiripan rata-rata 82,4%), sedangkan Siswipraptini et al. [18] mengujinya pada 970 teks *web scraping* dan mencatat keterbatasan kemiripan kata harfiah. Pada pendekatan *clustering* tanpa label, Asri, Kuswardani, Yosrita, dan Wullur [16] menerapkan klasterisasi untuk mendeteksi anomali penyusutan penggunaan energi pada data operasional skala besar, sementara Djunaidi et al. [2] menerapkan *clustering* pada analitik teks web. Pada aspek rekayasa data dan kerangka kerja, Jatnika et al. [1] menekankan mutu pembersihan data *web mining* dan Afandi et al. [49] menerapkan CRISP-DM pada penilaian risiko.
 
-Ringkasan 12 studi relevan disajikan pada Tabel 2.1, diikuti matriks kesenjangan berbasis tanda centang pada Tabel 2.2.
+Ringkasan studi relevan disajikan pada Tabel 2.1, diikuti matriks kesenjangan berbentuk segitiga pengerucutan pada Tabel 2.2.
 
 **Tabel 2.1 Ringkasan Penelitian Terdahulu**
 
 | No | Penulis (Tahun) | Fokus & Metode Utama | Hasil Utama | Celah terhadap Penelitian Ini |
 | :-: | --- | --- | --- | --- |
-| 1 | Bozzolan et al. (2025) [9] | Kategorisasi situs web memakai *zero-shot* LLM. | LLM efektif memberi label awal pada korpus web. | Belum mengadu LLM lokal vs *cloud*, *Clustering*, dan *Cosine*. |
-| 2 | Rashid et al. (2024) [37] | Klasifikasi URL berbahaya + penjelasan LLM. | LLM hasilkan kategori sekaligus ringkasan alasan. | Hanya membaca URL tanpa isi HTML dan *Data Warehouse*. |
-| 3 | Trad & Chehab (2024) [38] | *Prompt engineering* vs *fine-tuning* LLM. | Rekayasa *prompt* kompetitif tanpa *fine-tuning*. | Belum diadu dengan *SBERT Cosine* maupun *K-Means*. |
-| 4 | Wang & Hooi (2024) [39]; Li et al. (2025) [40] | Deteksi *phishing* LLM dari URL dan konten. | Gabungan URL dan konten naikkan ketepatan deteksi. | Biaya API tinggi dan belum menguji model lokal ringan. |
-| 5 | Goldenits et al. (2025) [41] | Efisiensi biaya, latensi, dan privasi LLM kecil. | Model kecil beri kompromi biaya dan kinerja baik. | Belum terhubung ke *Data Warehouse* SHA-256 dan skala besar. |
-| 6 | Aljofey et al. (2022) [34] | Deteksi *phishing* URL + HTML (terawasi). | Gabungan URL dan HTML konsisten lebih akurat. | Membutuhkan data latih berlabel dan rekayasa fitur manual. |
-| 7 | Chen et al. (2020) [35]; Wang et al. (2022) [36] | Deteksi judi dan pornografi berbasis konten. | Efektif mengenali situs judi meski berkamuflase. | Perlu model latih khusus tiap jenis ancaman. |
-| 8 | Kamdan et al. (2025) [5] | Deteksi promosi judi di komentar YouTube. | Validasi penyebaran tautan judi di YouTube RI. | Berhenti di komentar, belum mengambil halaman situs tujuan. |
-| 9 | Siswipraptini et al. (2023) [11] | Klasifikasi teks *scraping* memakai *Cosine*. | Tunjukkan batas kemiripan kosakata murni. | Belum bandingkan *TF-IDF Cosine* dengan *SBERT* dan LLM. |
-| 10 | Chairat et al. (2025) [18]; Asri et al. (2022, 2025) [19], [42] | Klasifikasi teks Indonesia memakai Transformer. | Transformer unggul memahami konteks bahasa. | Fokus ulasan/komentar, bukan pengayaan *Data Warehouse* web. |
-| 11 | Jatnika et al. (2024) [24]; Djunaidi et al. (2025) [25] | Kualitas data *web mining* dan *clustering* web. | Kebersihan data menentukan mutu analitik teks. | Belum padukan SHA-256, *SBERT*, dan LLM lokal/*cloud*. |
-| 12 | Afandi et al. (2024) [43] | Penerapan CRISP-DM untuk penilaian risiko. | CRISP-DM membuat alur pemodelan terstruktur. | Fokus data tabular kredit, bukan teks situs multibahasa. |
+| 1 | Bozzolan et al. (2025) [14] | Kategorisasi situs web memakai *zero-shot* LLM. | LLM efektif memberi label awal pada korpus web. | Belum mengadu LLM lokal vs *cloud*, *Clustering*, dan *Cosine*. |
+| 2 | Rashid et al. (2024) [43] | Klasifikasi URL berbahaya + penjelasan LLM. | LLM hasilkan kategori sekaligus ringkasan alasan. | Hanya membaca URL tanpa isi HTML dan *Data Warehouse*. |
+| 3 | Trad & Chehab (2024) [44] | *Prompt engineering* vs *fine-tuning* LLM. | Rekayasa *prompt* kompetitif tanpa *fine-tuning*. | Belum diadu dengan *SBERT Cosine* maupun *K-Means*. |
+| 4 | Wang & Hooi (2024) [45]; Li et al. (2025) [46] | Deteksi *phishing* LLM dari URL dan konten. | Gabungan URL dan konten naikkan ketepatan deteksi. | Biaya API tinggi dan belum menguji model lokal ringan. |
+| 5 | Goldenits et al. (2025) [47] | Efisiensi biaya, latensi, dan privasi LLM kecil. | Model kecil beri kompromi biaya dan kinerja baik. | Belum terhubung ke *Data Warehouse* SHA-256 dan skala besar. |
+| 6 | Aljofey et al. (2022) [40] | Deteksi *phishing* URL + HTML (terawasi). | Gabungan URL dan HTML konsisten lebih akurat. | Membutuhkan data latih berlabel dan rekayasa fitur manual. |
+| 7 | Chen et al. (2020) [41]; Wang et al. (2022) [42] | Deteksi judi dan pornografi berbasis konten. | Efektif mengenali situs judi meski berkamuflase. | Perlu model latih khusus tiap jenis ancaman. |
+| 8 | Kamdan et al. (2025) [9] | Deteksi promosi judi di komentar YouTube. | Validasi penyebaran tautan judi di YouTube RI. | Berhenti di komentar, belum mengambil halaman situs tujuan. |
+| 9 | Aziza, Yosrita et al. (2023) [17]; Siswipraptini et al. (2023) [18] | Klasifikasi teks Indonesia memakai *Cosine Similarity* TF-IDF. | Efektif untuk pencocokan teks cepat, tetapi terbatas pada kesamaan leksikal. | Belum bandingkan *TF-IDF Cosine* dengan *SBERT* dan LLM pada korpus web. |
+| 10 | Chairat et al. (2025) [25]; Asri et al. (2022, 2025) [26], [48] | Klasifikasi teks Indonesia memakai Transformer. | Transformer unggul memahami konteks bahasa. | Fokus ulasan/komentar, bukan pengayaan *Data Warehouse* web. |
+| 11 | Asri, Yosrita et al. (2021) [16]; Jatnika et al. (2024) [1]; Djunaidi et al. (2025) [2] | *Clustering* deteksi anomali, mutu *web mining*, & *clustering* web. | Validasi *clustering* tanpa label serta urgensi pembersihan data web. | Belum padukan SHA-256, *SBERT*, dan perbandingan LLM lokal/*cloud*. |
+| 12 | Afandi et al. (2024) [49] | Penerapan CRISP-DM untuk penilaian risiko. | CRISP-DM membuat alur pemodelan terstruktur. | Fokus data tabular kredit, bukan teks situs multibahasa. |
 
 **Tabel 2.2 Matriks Kesenjangan Penelitian (*Research Gap Matrix*)**
 
-| Penulis (Tahun) | Tanpa Latih Khusus | *Clustering* | *Cosine* | LLM Lokal | LLM *Cloud* | Skala & VRAM | *Data Warehouse* & Web |
+| Penulis (Tahun) | Tanpa Latih Khusus | LLM *Cloud* | Konten Web (HTML) | LLM Lokal | Biaya & Komputasi | Adu 3 Paradigma | *DW* SHA-256 & Web |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Siswipraptini et al. (2023) [11] | ✓ | – | ✓ | – | – | – | – |
-| Djunaidi et al. (2025) [25] | ✓ | ✓ | – | – | – | – | – |
-| Trad & Chehab (2024) [38] | ✓ | – | – | – | ✓ | – | – |
-| Bozzolan et al. (2025) [9] | ✓ | – | – | – | ✓ | – | – |
-| Goldenits et al. (2025) [41] | ✓ | – | – | ✓ | ✓ | – | – |
+| Siswipraptini et al. (2023) [18] | ✓ | – | – | – | – | – | – |
+| Djunaidi et al. (2025) [2] | ✓ | – | – | – | – | – | – |
+| Rashid et al. (2024) [43] | ✓ | ✓ | – | – | – | – | – |
+| Trad & Chehab (2024) [44] | ✓ | ✓ | – | – | – | – | – |
+| Wang & Hooi (2024) [45] | ✓ | ✓ | ✓ | – | – | – | – |
+| Bozzolan et al. (2025) [14] | ✓ | ✓ | ✓ | – | – | – | – |
+| Goldenits et al. (2025) [47] | ✓ | ✓ | ✓ | ✓ | ✓ | – | – |
 | **Penelitian Ini (2026)** | **✓** | **✓** | **✓** | **✓** | **✓** | **✓** | **✓** |
 
 Berdasarkan Tabel 2.1 dan Tabel 2.2, penelitian ini membandingkan secara setara enam metode tanpa pelatihan terawasi khusus lintas tiga paradigma dengan menyoroti dua aspek inti: ketepatan kategorisasi dan efisiensi pemrosesan untuk pengayaan *Data Warehouse*.
@@ -149,23 +153,23 @@ Berdasarkan Tabel 2.1 dan Tabel 2.2, penelitian ini membandingkan secara setara 
 
 ### 2.2.1 *Data Warehouse* dan Deduplikasi SHA-256
 
-Pengolahan teks situs web dalam skala puluhan ribu halaman membutuhkan alur *Extract, Transform, Load* (ETL) seperti diulas Khan et al. [44]: menarik data mentah, membersihkan *markup* HTML serta rekaman tidak lengkap, lalu memuatnya ke gudang data. Menurut Nambiar dan Mundra [45], *Data Warehouse* berbasis skema bintang (*Star Schema*) memisahkan tabel fakta transaksi dan tabel dimensi deskriptif untuk mempercepat analisis serta membentuk *Data Mart* siap olah.
+Pengolahan teks situs web dalam skala puluhan ribu halaman membutuhkan alur *Extract, Transform, Load* (ETL) seperti diulas Khan et al. [50]: menarik data mentah, membersihkan *markup* HTML serta rekaman tidak lengkap, lalu memuatnya ke gudang data. Menurut Nambiar dan Mundra [51], *Data Warehouse* berbasis skema bintang (*Star Schema*) memisahkan tabel fakta transaksi dan tabel dimensi deskriptif untuk mempercepat analisis serta membentuk *Data Mart* siap olah.
 
-Guna menghindari pemrosesan berulang pada situs *mirror* yang menampilkan isi halaman identik di banyak domain, digunakan fungsi *hash* kriptografis *Secure Hash Algorithm 256-bit* (SHA-256). Mengacu standar NIST FIPS PUB 180-4 [31], SHA-256 memetakan teks sembarang menjadi sidik jari 64 karakter heksadesimal melalui blok 512-bit dan 64 putaran kompresi. Adapun batasan indikasi konten berisiko pada studi kasus web Indonesia merujuk pada UU ITE [46], UU P2SK [47], UU Hak Cipta [48], UU Pornografi [49], serta prinsip intelijen ancaman Sun et al. [50].
+Guna menghindari pemrosesan berulang pada situs *mirror* yang menampilkan isi halaman identik di banyak domain, digunakan fungsi *hash* kriptografis *Secure Hash Algorithm 256-bit* (SHA-256). Mengacu standar NIST FIPS PUB 180-4 [37], SHA-256 memetakan teks sembarang menjadi sidik jari 64 karakter heksadesimal melalui blok 512-bit dan 64 putaran kompresi. Atribut yang di-*hash* pada penelitian ini bukanlah nama domain ataupun URL, melainkan **gabungan teks isi halaman yang telah dinormalisasi (`judul || deskripsi_meta || teks_bersih`)** setelah diubah ke huruf kecil dan dirapikan spasinya. Sifat *avalanche effect* SHA-256 yang sangat sensitif terhadap perubahan satu karakter pun justru memastikan hanya halaman *exact content mirror* (domain berbeda namun memiliki judul, deskripsi meta, dan isi teks bersih persis identik, seperti jaringan domain parkir, templat *anti-bot*, atau situs *mirror* lotere) yang ditandai sebagai duplikat. Sebaliknya, apabila dua domain berbeda sedikit saja mengubah deskripsi meta atau paragraf utamanya, nilai *hash* otomatis berbeda sehingga keduanya tetap diproses terpisah tanpa risiko salah hapus konten unik. Adapun batasan indikasi konten berisiko pada studi kasus web Indonesia merujuk pada UU ITE [52], UU P2SK [53], UU Hak Cipta [54], UU Pornografi [55], serta prinsip intelijen ancaman Sun et al. [56].
 
 ### 2.2.2 Representasi Teks TF-IDF dan SBERT
 
 Dokumen teks perlu diubah menjadi vektor numerik sebelum diolah algoritma pengelompokan atau kemiripan. *Term Frequency-Inverse Document Frequency* (TF-IDF) memberi bobot tinggi pada istilah yang khas di suatu dokumen tetapi jarang di dokumen lain. Pendekatan ini sangat cepat di CPU, namun terbatas pada pencocokan ejaan kata sehingga tidak menangkap sinonim atau perbedaan bahasa.
 
-Untuk mengatasi batas leksikal tersebut, Reimers dan Gurevych [12] merancang *Sentence-BERT* (SBERT) berbasis jaringan siamese Transformer. Varian multibahasanya hasil distilasi pengetahuan [13], `paraphrase-multilingual-MiniLM-L12-v2`, memetakan lebih dari 50 bahasa ke ruang vektor 384 dimensi dengan panjang masukan bawaan 128 token, sehingga teks bermakna serupa lintas bahasa memiliki arah vektor berdekatan.
+Untuk mengatasi batas leksikal tersebut, Reimers dan Gurevych [19] merancang *Sentence-BERT* (SBERT) berbasis jaringan siamese Transformer. Varian multibahasanya hasil distilasi pengetahuan [20], `paraphrase-multilingual-MiniLM-L12-v2`, memetakan lebih dari 50 bahasa ke ruang vektor 384 dimensi dengan panjang masukan bawaan 128 token, sehingga teks bermakna serupa lintas bahasa memiliki arah vektor berdekatan.
 
 ### 2.2.3 *Clustering*, *Cosine Similarity*, dan *Zero-Shot LLM*
 
-Tiga paradigma tanpa pelatihan terawasi khusus memiliki mekanisme kerja yang berbeda:
+Pemilihan ketiga paradigma tanpa pelatihan terawasi khusus pada penelitian ini didasarkan pada rujukan literatur untuk mewakili tiga tingkat kedalaman pemrosesan teks yang berbeda:
 
-1. ***Clustering* (*MiniBatch K-Means*):** Dirumuskan Sculley [10] untuk data web berskala besar, algoritma ini membagi dokumen ke dalam $k$ kelompok menurut jarak terdekat ke *centroid*. Karena tidak menerima definisi kelas saat *fitting*, nomor kelompok yang terbentuk tetap memerlukan tahap penamaan terpisah agar sesuai kategori bisnis.
-2. ***Cosine Similarity* Berbasis Deskripsi:** Mengukur kemiripan sudut antara vektor dokumen dengan vektor teks definisi masing-masing kelas referensi, lalu memilih kelas berskor tertinggi secara langsung dan deterministik.
-3. ***Zero-Shot Large Language Model* (LLM):** Berakar pada arsitektur Transformer dari Vaswani et al. [14] dan diulas Zhao et al. [17], mekanisme *self-attention* memungkinkan model membaca hubungan konteks antar-kata secara menyeluruh. Sebagaimana ditunjukkan Yin et al. [15], Brown et al. [16], dan Liu et al. [51], LLM dapat langsung mengategorikan teks dari aturan di dalam *prompt*, baik lewat layanan *cloud* seperti Google Gemini [52], [20] maupun model lokal seperti Qwen3 [21]. Guna menjaga keteraturan basis data, diterapkan *Structured Output* berformat JSON mengacu pada Liu et al. [22], Shen et al. [53], Tam et al. [54], dan Willard dan Louf [23], serta prinsip pembatasan bukti keamanan siber oleh Xu et al. [55] dan Zhang et al. [56].
+1. ***Clustering* (*MiniBatch K-Means*):** Dirumuskan Sculley [15] untuk data web berskala besar dan diterapkan pada riset ITPLN oleh Asri, Kuswardani, Yosrita, dan Wullur [16] serta Djunaidi et al. [2], algoritma ini membagi dokumen ke dalam $k$ kelompok menurut jarak terdekat ke *centroid* tanpa memerlukan deskripsi kelas saat *fitting*. Namun, nomor kelompok yang terbentuk tetap memerlukan tahap penamaan terpisah agar sesuai kategori bisnis.
+2. ***Cosine Similarity* Berbasis Deskripsi:** Berlandaskan studi teks Indonesia oleh Aziza, Yosrita et al. [17] serta Siswipraptini et al. [18] dan diperluas memakai vektor makna *Multilingual SBERT* [19], [20], algoritma ini mengukur kemiripan sudut antara vektor dokumen dengan vektor teks definisi masing-masing kelas referensi, lalu memilih kelas berskor tertinggi secara langsung dan deterministik.
+3. ***Zero-Shot Large Language Model* (LLM):** Berakar pada arsitektur Transformer dari Vaswani et al. [21] dan diulas Zhao et al. [24], mekanisme *self-attention* memungkinkan model membaca hubungan konteks antar-kata secara menyeluruh. Sebagaimana ditunjukkan Yin et al. [22], Brown et al. [23], Liu et al. [57], Bozzolan et al. [14], dan Rashid et al. [43], LLM dapat langsung mengategorikan teks dari aturan di dalam *prompt*, baik lewat layanan *cloud* seperti Google Gemini [58], [27] maupun model lokal ringan seperti Qwen3 [28] selaras kajian biaya Goldenits et al. [47]. Guna menjaga keteraturan basis data, diterapkan *Structured Output* berformat JSON mengacu pada Liu et al. [29], Shen et al. [59], Tam et al. [60], dan Willard dan Louf [30], serta prinsip pembatasan bukti keamanan siber oleh Xu et al. [61] dan Zhang et al. [62].
 
 Ilustrasi visual ketiga paradigma disajikan pada Gambar 2.1 dan ringkasan perbedaannya pada Tabel 2.3.
 
@@ -185,13 +189,15 @@ Ilustrasi visual ketiga paradigma disajikan pada Gambar 2.1 dan ringkasan perbed
 
 ### 2.2.4 CRISP-DM, Acuan *Silver Standard*, dan Metrik Evaluasi
 
-Alur kerja penelitian mengikuti enam fase *Cross-Industry Standard Process for Data Mining* (CRISP-DM) menurut Chapman et al. [57], Schröer et al. [29], Martínez-Plumed et al. [58], dan Brzozowska et al. [30], mulai dari *Business Understanding* hingga *Deployment*.
+Alur kerja penelitian mengikuti enam fase *Cross-Industry Standard Process for Data Mining* (CRISP-DM) menurut Chapman et al. [63], Schröer et al. [35], Martínez-Plumed et al. [64], dan Brzozowska et al. [36], mulai dari *Business Understanding* hingga *Deployment*.
 
-Karena penyusunan label manual tunggal oleh satu peneliti rawan bias subjektif, evaluasi ketepatan memanfaatkan acuan *Silver Standard* berbasis konsensus dua sumber riset internasional beserta daftar blokir publik:
-1. **Peringkat Tranco:** Menurut Le Pochat et al. [26], Tranco dirancang khusus untuk pengukuran web agar tahan manipulasi dengan merata-ratakan peringkat lintas sumber selama 30 hari.
-2. **Konsensus Multi-Mesin VirusTotal dan Keterbatasannya:** Berdasarkan kajian Peng et al. [27], Zhu et al. [28], dan Choo et al. [59], VirusTotal menghimpun lebih dari 70 mesin pemindai keamanan sehingga ambang konsensus multi-mesin ($\ge 2$ mesin) jauh lebih stabil dibanding satu vendor. Namun, ketiga studi tersebut juga menegaskan keterbatasan utamanya: mesin antivirus berfokus pada *malware* dan *phishing* sehingga tidak selalu menandai situs populer bermuatan pornografi, judi, atau bajakan, serta tetap dapat memiliki kesalahan penandaan pada server resmi yang sempat terinfeksi. Oleh karena itu, *Silver Standard* diposisikan sebagai acuan pembanding eksternal yang transparan, bukan kebenaran mutlak.
+Dalam metodologi pemrosesan bahasa alami, Artstein dan Poesio [13] menegaskan bahwa pelabelan manual yang hanya dilakukan oleh satu anotator tunggal tanpa pengujian kesepakatan antar-penilai (*inter-coder agreement*) tidak dapat menjamin objektivitas dan rawan bias subjektif. Plank [65] turut menunjukkan bahwa variasi interpretasi manusia (*human label variation*) sangat tinggi terutama pada teks web yang ambigu. Ketika tim multi-anotator ahli tidak tersedia pada skala besar, Ratner et al. [31] melalui kerangka *weak supervision* (*Snorkel*) membuktikan secara ilmiah bahwa penyusunan acuan terprogram (*Silver Standard*) berbasis konsensus beberapa sumber independen merupakan solusi metodologis yang sah dan reproduksibel, sepanjang keterbatasan sumber proksi tersebut dilaporkan secara transparan.
 
-Evaluasi utama mencakup metrik ketepatan eksternal menurut Grandini et al. [32] dan Rainio et al. [33] (*Confusion Matrix*, *Accuracy*, *Precision*, *Recall*, *Specificity*, *F1-Score*, *Macro-F1*, *ARI*, *NMI*, *Bootstrap* 95% CI, dan uji *McNemar* terkoreksi *Holm-Bonferroni*) serta metrik efisiensi (waktu eksekusi, RAM/VRAM, dan biaya API), didukung metrik struktur internal oleh Rousseeuw [60], Davies dan Bouldin [61], serta Hubert dan Arabie [62].
+Mengacu pada prinsip konsensus tersebut, acuan evaluasi **300 situs *Silver Standard*** dan **100 data *development* terpisah (`dev_100`)** seluruhnya diambil dari *Data Mart* penelitian memakai mekanisme **konsensus dua lapis**:
+1. **Peringkat Tranco dan Daftar Blokir Spesialis Publik:** Menurut Le Pochat et al. [32], Tranco dirancang khusus untuk pengukuran web agar tahan manipulasi dengan merata-ratakan peringkat lintas sumber selama 30 hari. Karena situs populer Tranco tetap dapat memuat konten dewasa atau taruhan (sebagaimana juga ditemukan Bozzolan et al. [14]), penelitian ini memadukan tujuh daftar blokir komunitas spesialis (*HaGeZi Gambling*, *BlocklistProject Piracy*, *HaGeZi NSFW*, *OISD NSFW*, serta *BlocklistProject Gambling, Fraud, dan Abuse*) sebagai sumber primer kategori perjudian, pembajakan, dan penyaringan pornografi.
+2. **Verifikasi Silang Multi-Mesin dan Kategori VirusTotal:** Berdasarkan kajian Peng et al. [33], Zhu et al. [34], dan Choo et al. [66], VirusTotal menghimpun lebih dari 70 mesin pemindai sehingga ambang konsensus multi-mesin ($\ge 2$ mesin `malicious`) jauh lebih stabil dibanding satu vendor. Karena mesin antivirus berfokus pada *malware* dan *phishing* dan tidak selalu menandai situs judi, bajakan, atau pornografi sebagai `malicious`, VirusTotal tidak digunakan sendirian melainkan sebagai lapis verifikasi kedua yang memeriksa baik deteksi `malicious`/`suspicious` maupun **atribut tag kategori web** dari vendor pengklasifikasi di dalam API VirusTotal v3 (seperti kategori *gambling*, *piracy*, dan *adult*). Adapun `dev_100` disusun memakai protokol konsensus dua lapis yang persis sama dengan 300 situs uji namun 100% terpisah (*disjoint*), khusus untuk memberi nama kelompok keluaran *Clustering* (`M1` dan `M2`) tanpa mengintip data uji. Oleh karena itu, *Silver Standard* diposisikan secara jujur sebagai acuan pembanding eksternal yang konsisten, bukan kebenaran mutlak.
+
+Evaluasi utama mencakup metrik ketepatan eksternal menurut Grandini et al. [38] dan Rainio et al. [39] (*Confusion Matrix*, *Accuracy*, *Precision*, *Recall*, *Specificity*, *F1-Score*, *Macro-F1*, *ARI*, *NMI*, *Bootstrap* 95% CI, dan uji *McNemar* terkoreksi *Holm-Bonferroni*) serta metrik efisiensi (waktu eksekusi, RAM/VRAM, dan biaya API), didukung metrik struktur internal oleh Rousseeuw [67], Davies dan Bouldin [68], serta Hubert dan Arabie [69].
 
 ---
 
@@ -209,17 +215,17 @@ Kerangka pemikiran penelitian menghubungkan permasalahan data teks situs web tak
 
 ## 3.1 Metodologi Penelitian CRISP-DM
 
-Penelitian ini mengikuti kerangka kerja *Cross-Industry Standard Process for Data Mining* (CRISP-DM) sebagai panduan sistematis dari perumusan masalah hingga implementasi. Menurut Schröer et al. [29], CRISP-DM membagi alur penambangan data menjadi enam fase, yakni *Business Understanding*, *Data Understanding*, *Data Preparation*, *Modeling*, *Evaluation*, dan *Deployment*. Kajian Brzozowska et al. [30] menekankan bahwa sebagian besar usaha rekayasa data terletak pada pemahaman dan persiapan data sebelum pemodelan, sedangkan Chapman et al. [57] dan Martínez-Plumed et al. [58] menjelaskan sifat siklisnya untuk perbaikan iteratif. Di lingkungan ITPLN, Afandi et al. [43] juga menerapkan CRISP-DM pada penilaian risiko secara terstruktur.
+Penelitian ini mengikuti kerangka kerja *Cross-Industry Standard Process for Data Mining* (CRISP-DM) sebagai panduan sistematis dari perumusan masalah hingga implementasi. Menurut Schröer et al. [35], CRISP-DM membagi alur penambangan data menjadi enam fase, yakni *Business Understanding*, *Data Understanding*, *Data Preparation*, *Modeling*, *Evaluation*, dan *Deployment*. Kajian Brzozowska et al. [36] menekankan bahwa sebagian besar usaha rekayasa data terletak pada pemahaman dan persiapan data sebelum pemodelan, sedangkan Chapman et al. [63] dan Martínez-Plumed et al. [64] menjelaskan sifat siklisnya untuk perbaikan iteratif. Di lingkungan ITPLN, Afandi et al. [49] juga menerapkan CRISP-DM pada penilaian risiko secara terstruktur.
 
-Enam metode tanpa pelatihan terawasi khusus yang dibandingkan meliputi *Clustering* (`M1`, `M2`), *Cosine Similarity* (`M3`, `M4`), serta *Large Language Model* (`M5`, `M6`), mengacu pada kajian *clustering* Djunaidi et al. [25], *Cosine Similarity* Siswipraptini et al. [11], dan *zero-shot* LLM Bozzolan et al. [9]. Peta enam fase CRISP-DM ditunjukkan pada Gambar 3.1 dan *flowchart* formal simbol baku Tabel 7 Pedoman ITPLN 2025 pada Gambar 3.2.
+Enam metode tanpa pelatihan terawasi khusus yang dibandingkan meliputi *Clustering* (`M1`, `M2`), *Cosine Similarity* (`M3`, `M4`), serta *Large Language Model* (`M5`, `M6`), mengacu pada kajian *clustering* Asri, Yosrita et al. [16] dan Djunaidi et al. [2], *Cosine Similarity* Aziza, Yosrita et al. [17] dan Siswipraptini et al. [18], serta *zero-shot* LLM Bozzolan et al. [14]. Peta enam fase CRISP-DM ditunjukkan pada Gambar 3.1 dan *flowchart* alur kerja sistem pada Gambar 3.2.
 
 ![Gambar 3.1 Alur Metodologi CRISP-DM Enam Fase](../Gambar/v5/gambar_v5_3_1_crisp_dm.png)
 
 *Gambar 3.1 Alur Metodologi CRISP-DM Enam Fase*
 
-![Gambar 3.2 Flowchart Formal Alur Kerja Sistem](../Gambar/v5/gambar_v5_3_2_flowchart_formal.png)
+![Gambar 3.2 Flowchart Alur Kerja Sistem](../Gambar/v5/gambar_v5_3_2_flowchart_formal.png)
 
-*Gambar 3.2 Flowchart Formal Alur Kerja Sistem*
+*Gambar 3.2 Flowchart Alur Kerja Sistem*
 
 ---
 
@@ -227,13 +233,13 @@ Enam metode tanpa pelatihan terawasi khusus yang dibandingkan meliputi *Clusteri
 
 Penamaan kategori disesuaikan secara jujur dengan keterbatasan bukti pada teks halaman HTML statis. Istilah *Legal/Ilegal* berada pada ranah otoritas hukum, sementara *Aman/Tidak Aman* mengesankan jaminan keamanan infrastruktur menyeluruh. Oleh karena itu, penelitian ini menggunakan skema dua kelas operasional, yaitu **Berisiko** dan **Tidak Berisiko**.
 
-Kriteria indikator risiko merujuk pada UU Nomor 1 Tahun 2024 tentang ITE [46], UU Nomor 4 Tahun 2023 tentang P2SK [47], UU Nomor 28 Tahun 2014 tentang Hak Cipta [48], UU Nomor 44 Tahun 2008 tentang Pornografi [49], Laporan Tahunan Komdigi 2025 [1], Siaran Pers Satgas PASTI OJK [63], [2], serta studi deteksi ancaman web Aljabri et al. [8], Aljofey et al. [34], Zieni et al. [7], Chen et al. [35], dan Wang et al. [36]. Selain itu, perlu dibedakan dua jenis informasi: **indikasi risiko dari isi teks halaman** (yang dibaca oleh `M1`–`M6`) dan **reputasi domain dari sumber eksternal** (yang digunakan untuk menyusun acuan *Silver Standard*). Ringkasan definisi operasional ditampilkan pada Tabel 3.1.
+Kriteria indikator risiko merujuk pada UU Nomor 1 Tahun 2024 tentang ITE [52], UU Nomor 4 Tahun 2023 tentang P2SK [53], UU Nomor 28 Tahun 2014 tentang Hak Cipta [54], UU Nomor 44 Tahun 2008 tentang Pornografi [55], Laporan Tahunan Komdigi 2025 [5], Siaran Pers Satgas PASTI OJK [70], [6], serta studi deteksi ancaman web Aljabri et al. [12], Aljofey et al. [40], Zieni et al. [4], Chen et al. [41], dan Wang et al. [42]. Selain itu, perlu dibedakan dua jenis informasi: **indikasi risiko dari isi teks halaman** (yang dibaca oleh `M1`–`M6`) dan **reputasi domain dari sumber eksternal** (yang digunakan untuk menyusun acuan *Silver Standard*). Ringkasan definisi operasional ditampilkan pada Tabel 3.1.
 
 **Tabel 3.1 Definisi Operasional Dua Kelas Risiko**
 
 | Kelas Risiko | Definisi Operasional | Indikator Utama | Batasan Khusus |
 | :-: | --- | --- | --- |
-| **Berisiko** | Situs yang teks, judul, meta, atau domainnya menampilkan indikasi aktivitas berbahaya atau terlarang. | Perjudian daring (*slot*, kasino, togel), *phishing*/penipuan, pinjol tanpa izin OJK, bajakan (*crack*, *mod APK*, *streaming* ilegal), *malware*, dan pornografi [1], [2], [7], [8], [34]–[36], [46]–[49], [63]. | Khusus penyedia atau pelaku konten berisiko, bukan artikel berita atau edukasi. |
+| **Berisiko** | Situs yang teks, judul, meta, atau domainnya menampilkan indikasi aktivitas berbahaya atau terlarang. | Perjudian daring (*slot*, kasino, togel), *phishing*/penipuan, pinjol tanpa izin OJK, bajakan (*crack*, *mod APK*, *streaming* ilegal), *malware*, dan pornografi [4]–[6], [12], [40]–[42], [52]–[55], [70]. | Khusus penyedia atau pelaku konten berisiko, bukan artikel berita atau edukasi. |
 | **Tidak Berisiko** | Situs yang berdasarkan teks dan domain teramati tidak menampilkan indikasi risiko tersebut. | Portal pemerintah, kampus, media berita, bisnis sah, dokumentasi teknologi, perdagangan elektronik resmi, serta artikel edukasi keamanan siber. | Bukan jaminan keamanan teknis server; berarti tidak ada indikasi risiko di teks. |
 
 ---
@@ -242,13 +248,13 @@ Kriteria indikator risiko merujuk pada UU Nomor 1 Tahun 2024 tentang ITE [46], U
 
 ### 3.3.1 Pengumpulan Data Paralel
 
-Merujuk Siaran Pers Komdigi [3], [4], peladen situs berisiko banyak berada di luar negeri dan disebarkan lewat komentar YouTube. Guna menjaga keamanan perangkat lokal dan menghindari pemotongan halaman blokir domestik, pengumpul data paralel berbahasa Go (`1_Data_Collecting`) dijalankan pada VPS Microsoft Azure Singapura memakai 35–40 *goroutine* dengan metode *Breadth-First* dan *Depth-Limited Web Crawling* (kedalaman dua), mengacu pada Sun et al. [50], Safi dan Singh [6], serta Jatnika et al. [24].
+Merujuk Siaran Pers Komdigi [7], [8], peladen situs berisiko banyak berada di luar negeri dan disebarkan lewat komentar YouTube. Guna menjaga keamanan perangkat lokal dan menghindari pemotongan halaman blokir domestik, pengumpul data paralel berbahasa Go (`1_Data_Collecting`) dijalankan pada VPS Microsoft Azure Singapura memakai 35–40 *goroutine* dengan metode *Breadth-First* dan *Depth-Limited Web Crawling* (kedalaman dua), mengacu pada Sun et al. [56], Safi dan Singh [3], serta Jatnika et al. [1].
 
-Bibit URL diperoleh dari tiga jalur: (1) **YouTube Data API v3** (deskripsi, komentar, bio kanal) sejalan dengan Kamdan et al. [5] dan Chairat et al. [18]; (2) **Serper Search API** untuk kueri topik rawan dan situs resmi Indonesia; serta (3) **Umpan Publik Terkurasi**, menggabungkan peringkat Tranco Top 1 Million [26] dan situs resmi Indonesia dengan daftar ancaman terbuka (OpenPhish, Phishing.Database, HaGeZi TIF, HaGeZi Gambling, dan BlocklistProject Piracy). Pemindai pasif mengambil status HTTP, IP, SSL, judul, deskripsi meta, dan teks HTML bersih tanpa menjalankan JavaScript, menghimpun **107.830 rekaman mentah** (**101.109 situs unik**).
+Bibit URL diperoleh dari tiga jalur: (1) **YouTube Data API v3** (deskripsi, komentar, bio kanal) sejalan dengan Kamdan et al. [9] dan Chairat et al. [25]; (2) **Serper Search API** untuk kueri topik rawan dan situs resmi Indonesia; serta (3) **Umpan Publik Terkurasi**, menggabungkan peringkat Tranco Top 1 Million [32] dan situs resmi Indonesia dengan daftar ancaman terbuka (OpenPhish, Phishing.Database, HaGeZi TIF, HaGeZi Gambling, dan BlocklistProject Piracy). Pemindai pasif mengambil status HTTP, IP, SSL, judul, deskripsi meta, dan teks HTML bersih tanpa menjalankan JavaScript, menghimpun **107.830 rekaman mentah** (**101.109 situs unik**).
 
 ### 3.3.2 *Star Schema Data Warehouse* PostgreSQL 16
 
-Arsip mentah diolah melalui alur *Extract, Transform, Load* (ETL) Python ke *Data Warehouse* PostgreSQL 16 mengacu pada Khan et al. [44] dan Nambiar dan Mundra [45]. Skema bintang (*Star Schema*) menempatkan dua tabel fakta di tengah (`fakta_crawl_situs` dan `fakta_hasil_analisis_llm`) yang berelasi satu-ke-banyak (`1 : N`) lewat *Primary Key* (PK) dan *Foreign Key* (FK) dengan lima tabel dimensi (`dim_situs`, `dim_konten`, `dim_sumber`, `dim_waktu`, dan `dim_kategori`). Dari skema tersebut dibangun *Data Mart* bersih (`mart_situs_siap_model`) serta tabel evaluasi acuan dan hasil komparasi. Rancangan *Star Schema* ditunjukkan pada Gambar 3.3 dan daftar tabelnya pada Tabel 3.2.
+Arsip mentah diolah melalui alur *Extract, Transform, Load* (ETL) Python ke *Data Warehouse* PostgreSQL 16 mengacu pada Khan et al. [50] dan Nambiar dan Mundra [51]. Skema bintang (*Star Schema*) menempatkan dua tabel fakta di tengah (`fakta_crawl_situs` dan `fakta_hasil_analisis_llm`) yang berelasi satu-ke-banyak (`1 : N`) lewat *Primary Key* (PK) dan *Foreign Key* (FK) dengan lima tabel dimensi (`dim_situs`, `dim_konten`, `dim_sumber`, `dim_waktu`, dan `dim_kategori`). Dari skema tersebut dibangun *Data Mart* bersih (`mart_situs_siap_model`) serta tabel evaluasi acuan dan hasil komparasi. Rancangan *Star Schema* ditunjukkan pada Gambar 3.3 dan daftar tabelnya pada Tabel 3.2.
 
 ![Gambar 3.3 Skema Bintang (Star Schema) Data Warehouse PostgreSQL 16](../Gambar/v5/gambar_v5_3_3_star_schema_dw.png)
 
@@ -270,11 +276,11 @@ Arsip mentah diolah melalui alur *Extract, Transform, Load* (ETL) Python ke *Dat
 
 ### 3.3.3 Tahapan Deduplikasi dan Formulasi SHA-256
 
-Alur akuisisi, ETL, dan deduplikasi disajikan pada Gambar 3.4. Pada korpus web, banyak situs *mirror* memakai nama domain berbeda tetapi menyajikan isi halaman identik. Oleh sebab itu, deduplikasi tidak hanya memeriksa alamat domain, melainkan menghitung sidik jari **isi konten teks ternormalisasi** (gabungan judul, deskripsi meta, dan teks bersih) menggunakan fungsi **SHA-256** sesuai NIST FIPS PUB 180-4 [31]:
+Alur akuisisi, ETL, dan deduplikasi disajikan pada Gambar 3.4. Pada korpus web, banyak situs *mirror* memakai nama domain berbeda tetapi menyajikan isi halaman identik. Oleh sebab itu, deduplikasi tidak hanya memeriksa alamat domain, melainkan menghitung sidik jari **isi konten teks ternormalisasi** (gabungan judul, deskripsi meta, dan teks bersih) menggunakan fungsi **SHA-256** sesuai NIST FIPS PUB 180-4 [37]:
 
 $$h_i = \text{SHA-256}\!\left(\text{norm}(j_i) \parallel \text{norm}(d_i) \parallel \text{norm}(t_i)\right) \in \{0,1\}^{256} \tag{3.1}$$
 
-Sesuai NIST FIPS PUB 180-4 [31], SHA-256 atas string masukan $M$ terdiri atas empat tahapan:
+Sesuai NIST FIPS PUB 180-4 [37], SHA-256 atas string masukan $M$ terdiri atas empat tahapan:
 1. ***Padding* dan Pemecahan Blok 512-Bit:** Pesan biner $M$ sepanjang $L$ bit ditambah bit `1`, sejumlah bit `0`, dan panjang 64-bit $L$ hingga kelipatan tepat 512 bit, lalu dipecah menjadi blok $M^{(1)}, \dots, M^{(N_b)}$.
 2. **Penyiapan Jadwal Pesan (*Message Schedule*):** Setiap blok 512-bit dipecah menjadi 16 kata 32-bit ($W_0$ hingga $W_{15}$) dan diperluas menjadi 64 kata menggunakan rotasi bit $\sigma_0$ dan $\sigma_1$: $W_t = \sigma_1(W_{t-2}) + W_{t-7} + \sigma_0(W_{t-15}) + W_{t-16} \pmod{2^{32}}$ untuk $t = 16, \dots, 63$.
 3. **Kompresi 64 Putaran:** Delapan variabel kerja 32-bit ($a$ sampai $h$) diinisialisasi dari konstanta awal ($H_0^{(0)}$ sampai $H_7^{(0)}$), lalu diperbarui 64 putaran memakai fungsi *bitwise* $\text{Ch}(e,f,g)$, $\text{Maj}(a,b,c)$, $\Sigma_0(a)$, $\Sigma_1(e)$, dan konstanta $K_t$.
@@ -286,15 +292,21 @@ Dua situs berbeda dinyatakan duplikat apabila nilai `hash_konten`-nya identik. C
 
 *Gambar 3.4 Alur Pengumpulan Data, Pipeline ETL, dan Deduplikasi SHA-256*
 
+Alur kerja rinci proses normalisasi teks, komputasi sidik jari SHA-256, pemeriksaan keunikan pada tabel `dim_konten`, hingga penandaan duplikat lintas domain divisualisasikan dalam bentuk *flowchart* pada Gambar 3.5.
+
+![Gambar 3.5 Flowchart Alur Deduplikasi Konten Berbasis SHA-256](../Gambar/v5/gambar_v5_3_5_flowchart_sha256.png)
+
+*Gambar 3.5 Flowchart Alur Deduplikasi Konten Berbasis SHA-256*
+
 ---
 
 ## 3.4 Arsitektur Enam Metode Komparatif
 
-Seluruh enam metode (`M1`–`M6`) menerima string teks seragam dari `mart_situs_siap_model`, yaitu `"Domain | Judul | Deskripsi | Konten"` (maksimal 1.500 karakter) tanpa kolom `tipe_sumber`, `kategori_awal`, maupun hasil VirusTotal untuk mengurangi risiko kebocoran informasi label. Arsitektur komparatifnya ditunjukkan pada Gambar 3.5 dan konfigurasinya pada Tabel 3.3.
+Seluruh enam metode (`M1`–`M6`) menerima string teks seragam dari `mart_situs_siap_model`, yaitu `"Domain | Judul | Deskripsi | Konten"` (maksimal 1.500 karakter) tanpa kolom `tipe_sumber`, `kategori_awal`, maupun hasil VirusTotal untuk mengurangi risiko kebocoran informasi label. Arsitektur komparatifnya ditunjukkan pada Gambar 3.6 dan konfigurasinya pada Tabel 3.3.
 
-![Gambar 3.5 Arsitektur Komparatif Enam Metode Tanpa Pelatihan Terawasi Khusus](../Gambar/v5/gambar_v5_3_5_arsitektur_6metode.png)
+![Gambar 3.6 Arsitektur Komparatif Enam Metode Tanpa Pelatihan Terawasi Khusus](../Gambar/v5/gambar_v5_3_5_arsitektur_6metode.png)
 
-*Gambar 3.5 Arsitektur Komparatif Enam Metode Tanpa Pelatihan Terawasi Khusus*
+*Gambar 3.6 Arsitektur Komparatif Enam Metode Tanpa Pelatihan Terawasi Khusus*
 
 **Tabel 3.3 Konfigurasi Enam Metode Tanpa Pelatihan Terawasi Khusus**
 
@@ -313,47 +325,61 @@ Metode `M1` dan `M3` mengubah teks menjadi vektor bobot kata menggunakan TF-IDF 
 
 $$\text{tfidf}(w, d) = \left(1 + \ln \text{tf}(w, d)\right) \cdot \left(\ln\!\left(\frac{1 + N}{1 + \text{df}(w)}\right) + 1\right) \tag{3.2}$$
 
-Sementara itu, `M2` dan `M4` menggunakan *Sentence-BERT* multibahasa (`paraphrase-multilingual-MiniLM-L12-v2`) dari Reimers dan Gurevych [12], [13] yang menghasilkan vektor 384 dimensi ternormalisasi ($L_2 = 1$). Satu karakteristik teknis penting perlu dicatat: model SBERT ringan tersebut memiliki batas panjang bawaan **`max_seq_length = 128` token**. Pemeriksaan *tokenizer* pada 300 situs uji (1.500 karakter) memperlihatkan median panjang **415 token** (rata-rata 454,4 token), sehingga **296 dari 300 situs (98,7%) mengalami pemotongan otomatis pada 128 token pertama** (mencakup domain, judul, deskripsi meta, dan kalimat pembuka) saat diproses oleh `M2` dan `M4`, sedangkan `M1`, `M3`, `M5`, dan `M6` membaca seluruh 1.500 karakter masukan.
+Sementara itu, `M2` dan `M4` menggunakan *Sentence-BERT* multibahasa (`paraphrase-multilingual-MiniLM-L12-v2`) dari Reimers dan Gurevych [19], [20] yang menghasilkan vektor 384 dimensi ternormalisasi ($L_2 = 1$). Satu karakteristik teknis penting perlu dicatat: model SBERT ringan tersebut memiliki batas panjang bawaan **`max_seq_length = 128` token**. Pemeriksaan *tokenizer* pada 300 situs uji (1.500 karakter) memperlihatkan median panjang **415 token** (rata-rata 454,4 token), sehingga **296 dari 300 situs (98,7%) mengalami pemotongan otomatis pada 128 token pertama** (mencakup domain, judul, deskripsi meta, dan kalimat pembuka) saat diproses oleh `M2` dan `M4`, sedangkan `M1`, `M3`, `M5`, dan `M6` membaca seluruh 1.500 karakter masukan.
 
 ### 3.4.2 *Clustering MiniBatch K-Means*
 
-Metode `M1` dan `M2` menerapkan *MiniBatch K-Means* oleh Sculley [10] ($k = 2$, `batch_size = 512`, `n_init = 10`) yang meminimalkan jarak kuadrat vektor dokumen $\mathbf{x}_i$ ke *centroid* terdekat $\boldsymbol{\mu}_j$:
+Metode `M1` dan `M2` menerapkan *MiniBatch K-Means* oleh Sculley [15] ($k = 2$, `batch_size = 512`, `n_init = 10`) yang meminimalkan jarak kuadrat vektor dokumen $\mathbf{x}_i$ ke *centroid* terdekat $\boldsymbol{\mu}_j$:
 
 $$J = \sum_{j=1}^{k} \sum_{\mathbf{x}_i \in C_j} \|\mathbf{x}_i - \boldsymbol{\mu}_j\|_2^2 \tag{3.3}$$
 
-Untuk menjaga independensi pengujian, proses *fitting* `M1` dan `M2` hanya menggunakan korpus di luar 300 situs uji. Setelah dua kelompok (`Cluster 0` dan `Cluster 1`) terbentuk, digunakan **100 data *development* terpisah (`dev_100`)** semata-mata untuk memberi nama kategori (`Berisiko` atau `Tidak Berisiko`) berdasarkan proporsi kelas mayoritas tiap klaster, bukan untuk melatih bobot model.
+Untuk menjaga independensi pengujian, proses *fitting* `M1` dan `M2` hanya menggunakan korpus di luar 300 situs uji (29.583 dokumen). Setelah dua kelompok (`Cluster 0` dan `Cluster 1`) terbentuk, digunakan **100 data *development* terpisah (`dev_100`)** semata-mata untuk memberi nama kategori (`Berisiko` atau `Tidak Berisiko`) berdasarkan proporsi kelas mayoritas tiap klaster, bukan untuk melatih bobot model. Alur kerja algoritma *MiniBatch K-Means* ditunjukkan pada Gambar 3.7.
+
+![Gambar 3.7 Flowchart Cara Kerja Algoritma MiniBatch K-Means (M1 dan M2)](../Gambar/v5/gambar_v5_3_7_flowchart_kmeans.png)
+
+*Gambar 3.7 Flowchart Cara Kerja Algoritma MiniBatch K-Means (M1 dan M2)*
 
 ### 3.4.3 *Cosine Similarity* Berbasis Deskripsi
 
-Metode `M3` (memperluas studi dosen ITPLN Siswipraptini et al. [11]) dan `M4` (berbasis SBERT) membandingkan vektor teks situs $\mathbf{v}_i$ terhadap vektor dua deskripsi kelas referensi $\mathbf{r}_c$ (`Berisiko` $c = 1$ dan `Tidak Berisiko` $c = 0$, teks lengkap pada Lampiran B):
+Metode `M3` (memperluas studi dosen ITPLN Aziza, Yosrita et al. [17] dan Siswipraptini et al. [18]) dan `M4` (berbasis SBERT) membandingkan vektor teks situs $\mathbf{v}_i$ terhadap vektor dua deskripsi kelas referensi $\mathbf{r}_c$ (`Berisiko` $c = 1$ dan `Tidak Berisiko` $c = 0$, teks lengkap pada Lampiran B):
 
 $$\cos(\mathbf{v}_i, \mathbf{r}_c) = \frac{\mathbf{v}_i \cdot \mathbf{r}_c}{\|\mathbf{v}_i\|_2 \, \|\mathbf{r}_c\|_2}, \qquad \hat{y}_i = \arg\max_{c \in \{0, 1\}} \cos(\mathbf{v}_i, \mathbf{r}_c) \tag{3.4}$$
 
+Tahapan kerja algoritma *Cosine Similarity* dalam mengonversi teks menjadi vektor satuan hingga memilih kelas bersudut terdekat ditunjukkan pada Gambar 3.8.
+
+![Gambar 3.8 Flowchart Cara Kerja Algoritma Cosine Similarity (M3 dan M4)](../Gambar/v5/gambar_v5_3_8_flowchart_cosine.png)
+
+*Gambar 3.8 Flowchart Cara Kerja Algoritma Cosine Similarity (M3 dan M4)*
+
 ### 3.4.4 *Large Language Model* dan JSON Terstruktur
 
-Metode `M5` (Ollama `qwen3:4b` lokal [21] pada RTX 3050 dengan `think = False`) dan `M6` (Google `gemini-3.1-flash-lite` [52], [20] selaras kajian efisiensi Goldenits et al. [41]) melakukan klasifikasi *zero-shot* mengacu Yin et al. [15], Brown et al. [16], dan Liu et al. [51]. Keduanya berakar pada arsitektur Transformer *decoder-only* kanonis Vaswani et al. [14] dan Zhao et al. [17]. Karena bobot layanan *cloud* bersifat tertutup, persamaan (3.5) hingga (3.10) merangkum formulasi teoretis kanonis pemrosesan teks hingga keluaran JSON.
+Metode `M5` (Ollama `qwen3:4b` lokal [28] pada RTX 3050 dengan `think = False`) dan `M6` (Google `gemini-3.1-flash-lite` [58], [27] selaras kajian efisiensi Goldenits et al. [47]) melakukan klasifikasi *zero-shot* mengacu Yin et al. [22], Brown et al. [23], dan Liu et al. [57]. Keduanya berakar pada arsitektur Transformer *decoder-only* kanonis Vaswani et al. [21] dan Zhao et al. [24]. Karena bobot layanan *cloud* bersifat tertutup, persamaan (3.5) hingga (3.10) merangkum formulasi teoretis kanonis pemrosesan teks hingga keluaran JSON.
 
-Urutan token subkata $X = (x_1, \dots, x_n)$ dari kosakata $\mathcal{V}$ dipetakan ke matriks awal $H^{(0)}$ via *embedding* $E(X)$ dan informasi posisi $P$ (model mutakhir seperti Qwen3 menerapkan *Rotary Position Embedding* pada proyeksi *attention* [21], [17]):
+Urutan token subkata $X = (x_1, \dots, x_n)$ dari kosakata $\mathcal{V}$ dipetakan ke matriks awal $H^{(0)}$ via *embedding* $E(X)$ dan informasi posisi $P$ (model mutakhir seperti Qwen3 menerapkan *Rotary Position Embedding* pada proyeksi *attention* [28], [24]):
 
 $$H^{(0)} = E(X) + P, \quad H^{(0)} \in \mathbb{R}^{n \times d_{\text{model}}} \tag{3.5}$$
 
-Pada tiap lapisan *decoder* ke-$l$, representasi diproyeksikan menjadi *Query* ($Q$), *Key* ($K$), dan *Value* ($V$) dengan masker kausal $M$ melalui *Causal Scaled Dot-Product* dan *Multi-Head Self-Attention* [14], [17]:
+Pada tiap lapisan *decoder* ke-$l$, representasi diproyeksikan menjadi *Query* ($Q$), *Key* ($K$), dan *Value* ($V$) dengan masker kausal $M$ melalui *Causal Scaled Dot-Product* dan *Multi-Head Self-Attention* [21], [24]:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^T}{\sqrt{d_k}} + M\right)V \tag{3.6}$$
 
 $$\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h) W^O, \quad \text{head}_r = \text{Attention}(Q W_r^Q, K W_r^K, V W_r^V) \tag{3.7}$$
 
-Keluaran *attention* diteruskan melewati koneksi residual, normalisasi lapisan, dan *Feed-Forward Network* (FFN) di seluruh $L$ lapisan (dengan variasi *Pre-RMSNorm* dan SwiGLU pada arsitektur modern [17]):
+Keluaran *attention* diteruskan melewati koneksi residual, normalisasi lapisan, dan *Feed-Forward Network* (FFN) di seluruh $L$ lapisan (dengan variasi *Pre-RMSNorm* dan SwiGLU pada arsitektur modern [24]):
 
 $$\tilde{H}^{(l)} = \text{LayerNorm}\!\left(H^{(l-1)} + \text{MultiHead}(H^{(l-1)})\right), \qquad H^{(l)} = \text{LayerNorm}\!\left(\tilde{H}^{(l)} + \text{FFN}(\tilde{H}^{(l)})\right) \tag{3.8}$$
 
-Agar keluaran patuh skema tabel basis data sesuai Liu et al. [22], Shen et al. [53], dan Tam et al. [54], pembatasan JSON mengacu pada konsep *Constrained Decoding* berbasis *Finite-State Machine* Willard dan Louf [23] yang memasking *logit* pelanggar skema $z_{t,v}$ menjadi $-\infty$ sebelum perhitungan probabilitas *softmax* berskala *temperature* $T = 0{,}1$:
+Agar keluaran patuh skema tabel basis data sesuai Liu et al. [29], Shen et al. [59], dan Tam et al. [60], pembatasan JSON mengacu pada konsep *Constrained Decoding* berbasis *Finite-State Machine* Willard dan Louf [30] yang memasking *logit* pelanggar skema $z_{t,v}$ menjadi $-\infty$ sebelum perhitungan probabilitas *softmax* berskala *temperature* $T = 0{,}1$:
 
 $$\tilde{z}_{t,v} = \begin{cases} z_{t,v}, & \text{jika } v \in \mathcal{V}_{\text{valid}}(s_t) \\ -\infty, & \text{jika } v \notin \mathcal{V}_{\text{valid}}(s_t) \end{cases} \tag{3.9}$$
 
 $$P(y_t \mid X, y_{<t}) = \frac{\exp(\tilde{z}_{t, y_t} / T)}{\sum_{v \in \mathcal{V}} \exp(\tilde{z}_{t, v} / T)} \tag{3.10}$$
 
-Spesifikasi atribut JSON bagi `M5` dan `M6` sekaligus menyediakan penjelasan ringkas (*classifier-explainer* Rashid et al. [37]), dirangkum pada Tabel 3.4 beserta contoh perhitungan manualnya pada Lampiran E.
+Spesifikasi atribut JSON bagi `M5` dan `M6` sekaligus menyediakan penjelasan ringkas (*classifier-explainer* Rashid et al. [43]), dirangkum pada Tabel 3.4 beserta *flowchart* alur kerjanya pada Gambar 3.9 dan contoh perhitungan manualnya pada Lampiran E.
+
+![Gambar 3.9 Flowchart Cara Kerja Large Language Model (M5 dan M6)](../Gambar/v5/gambar_v5_3_9_flowchart_llm.png)
+
+*Gambar 3.9 Flowchart Cara Kerja Large Language Model (M5 dan M6)*
 
 **Tabel 3.4 Spesifikasi Skema Keluaran JSON LLM**
 
@@ -369,19 +395,19 @@ Spesifikasi atribut JSON bagi `M5` dan `M6` sekaligus menyediakan penjelasan rin
 
 ### 3.5.1 Penyusunan Acuan *Silver Standard* (`300` Uji & `100` `dev_100`)
 
-Seluruh **300 situs *Silver Standard*** (`150 Berisiko` dan `150 Tidak Berisiko`) serta **100 situs `dev_100`** diambil langsung sebagai **himpunan bagian dari 29.883 konten unik *Data Mart*** peneliti (`mart_situs_siap_model`, minimal 40 kata, `seed = 42`) tanpa menambahkan URL di luar korpus. Keduanya memiliki fungsi terpisah: `dev_100` khusus memberi nama klaster `M1` dan `M2`, sedangkan 300 situs *Silver Standard* khusus mengevaluasi ketepatan seluruh `M1`–`M6`.
+Seluruh **300 situs *Silver Standard*** (`150 Berisiko` dan `150 Tidak Berisiko`) serta **100 situs `dev_100`** (`50 Berisiko` dan `50 Tidak Berisiko`) diambil langsung sebagai **himpunan bagian dari 29.883 konten unik *Data Mart*** peneliti (`mart_situs_siap_model`, minimal 40 kata, `seed = 42`) tanpa menambahkan URL di luar korpus. Keduanya disusun memakai **protokol konsensus pihak ketiga yang persis sama** namun 100% terpisah (*disjoint*): `dev_100` khusus memberi nama klaster `M1` dan `M2` agar nama klaster tidak diintip dari himpunan uji, sedangkan 300 situs *Silver Standard* khusus mengevaluasi ketepatan seluruh `M1`–`M6`.
 
-Pelabelan acuan memanfaatkan konsensus eksternal pihak ketiga guna mengurangi bias subjektif satu penilai:
-1. **Kelas `Tidak Berisiko` (150 uji, 50 `dev_100`):** Diambil dari peringkat Tranco [26] dan situs resmi Indonesia yang tidak masuk daftar ancaman serta lolos pemeriksaan penuh VirusTotal (`malicious = 0`, `suspicious = 0`, bebas tag risiko). Setelah evaluasi awal memperlihatkan bahwa beberapa domain populer bermuatan pornografi atau taruhan masih tercatat `malicious = 0` pada mesin antivirus VirusTotal (sejalan dengan keterbatasan yang dicatat Peng et al. [27], Zhu et al. [28], dan Choo et al. [59]), peneliti memperketat kriteria kelas `Tidak Berisiko` dengan memeriksa tujuh daftar blokir publik (HaGeZi NSFW, HaGeZi Gambling, OISD NSFW, serta BlocklistProject Gambling, Piracy, Fraud, dan Abuse). Dua belas domain yang tidak memenuhi kriteria diganti dengan domain lain dari korpus yang sama. Kriteria eksternal pihak ketiga tersebut sepenuhnya menentukan kelayakan sampel tanpa melibatkan prediksi LLM. Setelah susunan sampel akhir ditetapkan, `M1` dan `M2` menjalani proses *fitting* ulang pada 29.583 dokumen di luar himpunan uji.
-2. **Kelas `Berisiko` (150 uji, 50 `dev_100`):** Terstratifikasi dari umpan ancaman terkurasi dengan konsensus multi-mesin VirusTotal: `hagezi_tif` (70 uji) dan `phishing_database`/`openphish` (25 uji) mensyaratkan minimal 2 deteksi `malicious`, sedangkan `hagezi_gambling` (35 uji) dan `blocklist_piracy` (20 uji) mensyaratkan `malicious >= 1`, `suspicious >= 1`, atau tag kategori relevan di VirusTotal.
+Mengacu pada prinsip *weak supervision* dari Ratner et al. [31], pelabelan acuan memanfaatkan **konsensus eksternal dua lapis** (daftar blokir spesialis publik + pemindaian dan tag kategori VirusTotal API v3) guna mengurangi bias subjektif satu penilai:
+1. **Kelas `Tidak Berisiko` (150 uji, 50 `dev_100`):** Diambil dari peringkat Tranco [32] dan situs resmi Indonesia yang tidak masuk daftar ancaman serta lolos pemeriksaan penuh VirusTotal (`malicious = 0`, `suspicious = 0`, bebas tag risiko). Setelah evaluasi awal memperlihatkan bahwa beberapa domain populer bermuatan pornografi atau taruhan masih tercatat `malicious = 0` pada mesin antivirus VirusTotal (sejalan dengan keterbatasan yang dicatat Peng et al. [33], Zhu et al. [34], dan Choo et al. [66]), peneliti memperketat kriteria kelas `Tidak Berisiko` dengan memeriksa tujuh daftar blokir spesialis publik (HaGeZi NSFW, HaGeZi Gambling, OISD NSFW, serta BlocklistProject Gambling, Piracy, Fraud, dan Abuse). Khusus kategori pornografi, daftar blokir HaGeZi NSFW dan OISD NSFW berperan membersihkan kelas `Tidak Berisiko` dari domain dewasa populer. Dua belas domain yang tidak memenuhi kriteria diganti dengan domain lain dari korpus yang sama. Kriteria eksternal pihak ketiga tersebut sepenuhnya menentukan kelayakan sampel tanpa melibatkan prediksi LLM. Setelah susunan sampel akhir ditetapkan, `M1` dan `M2` menjalani proses *fitting* ulang pada 29.583 dokumen di luar himpunan uji.
+2. **Kelas `Berisiko` (150 uji, 50 `dev_100`):** Terstratifikasi dari daftar ancaman spesialis yang diverifikasi silang dengan VirusTotal API v3: `hagezi_tif` (70 uji, 15 `dev_100`) dan `phishing_database`/`openphish` (25 uji, 10 `dev_100`) mensyaratkan minimal 2 deteksi `malicious`; sedangkan kategori non-malware yang jarang ditandai antivirus murni mengambil kunci jawaban primer dari daftar spesialis **`hagezi_gambling`** (35 uji, 20 `dev_100`) untuk judi daring dan **`blocklist_piracy`** (20 uji, 5 `dev_100`) untuk bajakan, yang diperkuat syarat verifikasi silang `malicious >= 1`, `suspicious >= 1`, atau **tag kategori konten relevan** (*gambling*/*piracy*) pada respons VirusTotal API v3.
 
 ### 3.5.2 Fokus Evaluasi: Ketepatan, Efisiensi, dan Analisis Pendukung
 
 Evaluasi difokuskan pada **dua aspek utama** yang menjawab rumusan masalah, dilengkapi analisis pendukung (Tabel 3.5):
 
-1. **Aspek Utama 1 (Ketepatan Kategorisasi pada 300 Situs *Silver Standard*):** Menggunakan *Confusion Matrix* $2 \times 2$, *Accuracy*, *Precision*, *Recall*, *Specificity*, *F1-Score*, *Macro-F1*, *ARI*, dan *NMI* sesuai Grandini et al. [32] dan Rainio et al. [33], bersama *Bootstrap* 95% CI (2.000 ulangan) serta uji *McNemar* eksak dua sisi (*binomial exact test*) terkoreksi *Holm-Bonferroni* ($\alpha = 0{,}05$) terhadap 10 pasangan perbandingan terfokus [33].
+1. **Aspek Utama 1 (Ketepatan Kategorisasi pada 300 Situs *Silver Standard*):** Menggunakan *Confusion Matrix* $2 \times 2$, *Accuracy*, *Precision*, *Recall*, *Specificity*, *F1-Score*, *Macro-F1*, *ARI*, dan *NMI* sesuai Grandini et al. [38] dan Rainio et al. [39], bersama *Bootstrap* 95% CI (2.000 ulangan) serta uji *McNemar* eksak dua sisi (*binomial exact test*) terkoreksi *Holm-Bonferroni* ($\alpha = 0{,}05$) terhadap 10 pasangan perbandingan terfokus [39].
 2. **Aspek Utama 2 (Efisiensi Pemrosesan):** Membandingkan **waktu pengukuran aktual** pada enam skala (`100` hingga `29.883` dokumen unik) untuk `M1`–`M4` melawan **proyeksi linear** dari laju 300 situs untuk `M5` dan `M6`, konsumsi RAM dan puncak VRAM RTX 3050, serta estimasi biaya API (menggunakan tarif resmi *Standard Paid Tier* Google AI Studio pada `ai.google.dev/gemini-api/docs/pricing`, diakses 30 Desember 2026, bagi `gemini-3.1-flash-lite` sebesar USD 0,25 per 1 juta token masukan dan USD 1,50 per 1 juta token keluaran dengan asumsi kurs Rp16.000 per USD; metode lokal dicatat memiliki biaya API Rp0 karena biaya listrik dan penyusutan perangkat keras tidak dihitung).
-3. **Analisis Pendukung:** Mencakup struktur internal *unsupervised* pada 29.883 dokumen memakai *Silhouette Score* oleh Rousseeuw [60], *Davies-Bouldin Index* (DBI) oleh Davies dan Bouldin [61], *Calinski-Harabasz Index* (CHI), dan stabilitas *Adjusted Rand Index* (ARI) oleh Hubert dan Arabie [62], diikuti uji stabilitas pengulangan LLM, simulasi ringkas alur hibrida dua tahap, studi kasus perbandingan jawaban `M1`–`M6`, serta pengujian *Black-Box* portal web Next.js.
+3. **Analisis Pendukung:** Mencakup struktur internal *unsupervised* pada 29.883 dokumen memakai *Silhouette Score* oleh Rousseeuw [67], *Davies-Bouldin Index* (DBI) oleh Davies dan Bouldin [68], *Calinski-Harabasz Index* (CHI), dan stabilitas *Adjusted Rand Index* (ARI) oleh Hubert dan Arabie [69], diikuti uji stabilitas pengulangan LLM, simulasi ringkas alur hibrida dua tahap, studi kasus perbandingan jawaban `M1`–`M6`, serta pengujian *Black-Box* portal web Next.js.
 
 Formulasi metrik internal (3.11)–(3.13) dan ketepatan eksternal (3.14) dituliskan sebagai berikut:
 
@@ -425,7 +451,7 @@ Seluruh lingkungan perangkat keras, perangkat lunak, serta parameter reproduksib
 
 Pengumpul data paralel berbahasa Go pada VPS Microsoft Azure Singapura menghimpun **107.830 rekaman mentah** dalam durasi aktif sekitar 65 menit, mencakup **101.109 situs unik**. Sebanyak **43.433 rekaman (40,28%)** mengembalikan status HTTP sukses dengan halaman HTML utuh, sedangkan sisanya tidak dapat diolah karena domain mati, *timeout*, galat HTTP, atau berkas non-HTML.
 
-Setelah melalui alur ETL Python menuju *Data Warehouse Star Schema* PostgreSQL 16 (pembersihan *markup* HTML, kanonikalisasi URL, dan penyaringan ketat minimal 20 kata) ditambah 10 hasil inspeksi portal web, terbentuk *Data Mart* (`mart_situs_siap_model`) sebanyak **31.965 situs bersih**. Deduplikasi berbasis sidik jari kriptografis SHA-256 [31] pada gabungan judul, deskripsi meta, dan teks bersih menandai **2.082 duplikat konten lintas domain** (pengurangan beban pemrosesan sebesar **6,51%**) dan menghasilkan **29.883 konten unik siap pemodelan**. Ringkasan penyaringan disajikan pada Tabel 4.1.
+Setelah melalui alur ETL Python menuju *Data Warehouse Star Schema* PostgreSQL 16 (pembersihan *markup* HTML, kanonikalisasi URL, dan penyaringan ketat minimal 20 kata) ditambah 10 hasil inspeksi portal web, terbentuk *Data Mart* (`mart_situs_siap_model`) sebanyak **31.965 situs bersih**. Deduplikasi berbasis sidik jari kriptografis SHA-256 [37] pada gabungan judul, deskripsi meta, dan teks bersih menandai **2.082 duplikat konten lintas domain** (pengurangan beban pemrosesan sebesar **6,51%**) dan menghasilkan **29.883 konten unik siap pemodelan**. Ringkasan penyaringan disajikan pada Tabel 4.1.
 
 **Tabel 4.1 Ringkasan Akuisisi Data dan Pembentukan *Data Mart***
 
@@ -440,7 +466,7 @@ Setelah melalui alur ETL Python menuju *Data Warehouse Star Schema* PostgreSQL 1
 
 ### 4.1.2 Profil Himpunan Uji *Silver Standard* (`N = 300`) dan `dev_100`
 
-Seluruh **300 situs *Silver Standard*** (`150 Berisiko` dan `150 Tidak Berisiko`) serta **100 situs `dev_100`** diambil langsung sebagai himpunan bagian dari 29.883 konten unik *Data Mart* penelitian (`seed = 42`, minimal 40 kata) tanpa menarik URL dari luar korpus. Acuan kelas disusun melalui konsensus eksternal dari peringkat Tranco [26], daftar ancaman terbuka, serta pemindaian multi-mesin VirusTotal mengacu pada kajian Peng et al. [27], Zhu et al. [28], dan Choo et al. [59].
+Seluruh **300 situs *Silver Standard*** (`150 Berisiko` dan `150 Tidak Berisiko`) serta **100 situs `dev_100`** diambil langsung sebagai himpunan bagian dari 29.883 konten unik *Data Mart* penelitian (`seed = 42`, minimal 40 kata) tanpa menarik URL dari luar korpus. Acuan kelas disusun melalui konsensus eksternal dari peringkat Tranco [32], daftar ancaman terbuka, serta pemindaian multi-mesin VirusTotal mengacu pada kajian Peng et al. [33], Zhu et al. [34], dan Choo et al. [66].
 
 Setelah evaluasi awal, peneliti memperketat kriteria kelas `Tidak Berisiko` dengan memeriksa tujuh daftar blokir publik (HaGeZi NSFW, HaGeZi Gambling, OISD NSFW, serta BlocklistProject Gambling, Piracy, Fraud, dan Abuse). Dua belas domain populer Tranco yang tidak memenuhi kriteria karena bermuatan pornografi, taruhan, atau penyalahgunaan meskipun tercatat `malicious = 0` di VirusTotal (antara lain `www[.]arbada[.]com`, `betway[.]com`, `www[.]dafreeporn[.]com`, dan `www[.]eporner[.]com`) diganti secara deterministik dengan 12 domain lain dari korpus *Data Mart* yang lolos verifikasi penuh (`www[.]goguardian[.]com`, `foursquare[.]com`, `www[.]aaas[.]org`, `www[.]eia[.]gov`, `gzip[.]org`, `www[.]vodafone[.]cz`, dan enam situs lainnya). Kriteria eksternal pihak ketiga tersebut menentukan kelayakan sampel tanpa melibatkan prediksi LLM. Setelah susunan sampel akhir ditetapkan, `M1` dan `M2` menjalani proses *fitting* ulang pada 29.583 dokumen di luar himpunan uji. Himpunan uji akhir bersifat multibahasa dengan sepuluh bahasa terbanyak meliputi Inggris (169 situs), Portugis (15), Jerman (13), Mandarin (12), Vietnam (10), Indonesia (10), Korea (8), Polandia (8), Spanyol (7), dan Rusia (7). Komposisinya dirangkum pada Tabel 4.2.
 
@@ -461,7 +487,7 @@ Setelah evaluasi awal, peneliti memperketat kriteria kelas `Tidak Berisiko` deng
 
 ### 4.2.1 Ketepatan pada *Silver Standard* (`N = 300`) dan Uji *McNemar*
 
-Evaluasi ketepatan keenam metode tanpa pelatihan terawasi khusus mengikuti formulasi Grandini et al. [32] dan Rainio et al. [33]. Penamaan kelompok pada `M1` dan `M2` ditetapkan murni memakai 100 data `dev_100` (pada `M1`, Cluster 1 memuat 67,27% situs berisiko dibanding 28,89% di Cluster 0; pada `M2`, Cluster 1 memuat 82,76% dibanding 36,62%). Hasil evaluasi akhir dirangkum pada Tabel 4.3, divisualisasikan pada Gambar 4.1, dan *Confusion Matrix* pada Gambar 4.2.
+Evaluasi ketepatan keenam metode tanpa pelatihan terawasi khusus mengikuti formulasi Grandini et al. [38] dan Rainio et al. [39]. Penamaan kelompok pada `M1` dan `M2` ditetapkan murni memakai 100 data `dev_100` (pada `M1`, Cluster 1 memuat 67,27% situs berisiko dibanding 28,89% di Cluster 0; pada `M2`, Cluster 1 memuat 82,76% dibanding 36,62%). Hasil evaluasi akhir dirangkum pada Tabel 4.3, divisualisasikan pada Gambar 4.1, dan *Confusion Matrix* pada Gambar 4.2.
 
 **Tabel 4.3 Perbandingan Ketepatan Enam Metode pada *Silver Standard* (`N = 300`)**
 
@@ -526,7 +552,7 @@ Dari Tabel 4.5 tampak bahwa `M4` mencapai ketepatan penuh pada sub-kelompok Judi
 
 Untuk menguji signifikansi selisih ketepatan, dipilih **10 pasangan perbandingan terfokus** dari 15 kemungkinan pasangan: seluruh lima pasangan `M6` melawan metode lain, dua pasangan `M5` melawan paradigma *Cosine* (`M3`, `M4`), dua pasangan `M4` melawan `M3` dan `M2`, serta satu pasangan internal *Clustering* (`M2` vs `M1`). Keputusan signifikansi didasarkan pada **uji binomial eksak dua sisi *McNemar*** yang diurutkan menurut nilai *p* eksak sebelum pembulatan lalu dikoreksi dengan *Holm-Bonferroni* ($\alpha = 0{,}05$ untuk 10 uji), sementara statistik $\chi^2$ terkoreksi Edwards ditampilkan sebagai rujukan deskriptif (Tabel 4.6; rincian hitung `M6` vs `M5` pada Lampiran E.5).
 
-**Tabel 4.6 Hasil Uji *McNemar* Eksak Dua Sisi Terkoreksi *Holm-Bonferroni* (`N = 300`, 10 Uji)**
+**Tabel 4.6 Hasil Uji *McNemar* Eksak Terkoreksi Holm (`N = 300`)**
 
 | No | Pasangan Metode | $n_{10}$ | $n_{01}$ | $\chi^2$ | *p* Eksak | Ambang Holm | Signifikan? |
 | :-: | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -543,7 +569,9 @@ Untuk menguji signifikansi selisih ketepatan, dipilih **10 pasangan perbandingan
 
 *Catatan: Keputusan signifikansi mengacu pada nilai p binomial eksak dua sisi terhadap ambang Holm untuk 10 pengujian; kolom $\chi^2$ Edwards bersifat deskriptif.*
 
-Pada 300 situs uji, akurasi `M6` lebih tinggi secara signifikan dibandingkan dengan masing-masing dari lima metode lain berdasarkan uji *McNemar* eksak dua sisi dengan koreksi Holm pada taraf 5%. Sementara itu, `M5` unggul signifikan atas `M4` ($p = 0{,}00245$) dan mencatat selisih akurasi +6,00 poin% atas `M3` yang belum signifikan pada taraf 5% ($p = 0{,}07255$), selaras dengan kajian representasi teks Reimers dan Gurevych [13] serta model bahasa kecil Goldenits et al. [41].
+Pada 300 situs uji, akurasi `M6` lebih tinggi secara signifikan dibandingkan dengan masing-masing dari lima metode lain berdasarkan uji *McNemar* eksak dua sisi dengan koreksi Holm pada taraf 5%. Sementara itu, `M5` unggul signifikan atas `M4` ($p = 0{,}00245$) dan mencatat selisih akurasi +6,00 poin% atas `M3` yang belum signifikan pada taraf 5% ($p = 0{,}07255$), selaras dengan kajian representasi teks Reimers dan Gurevych [20] serta model bahasa kecil Goldenits et al. [47].
+
+Analisis penyebab kinerja rendah pada paradigma *Clustering* (*MiniBatch K-Means*, yakni `M1` sebesar `61,67%` dan `M2` sebesar `67,67%` dengan *Recall* `41,33%`) merujuk pada empat faktor utama dalam literatur: (1) secara matematis *MiniBatch K-Means* oleh Sculley [15] hanya meminimalkan jarak Euclidean global tanpa menerima definisi kelas risiko, sehingga klaster lebih banyak memisahkan ragam bahasa dan panjang halaman dibanding status risiko; (2) pada `M1`, matriks TF-IDF 15.000 dimensi yang sangat renggang (*sparse*) memperlemah pemisahan jarak leksikal (selaras keterbatasan pembobotan kata di Siswipraptini et al. [18] dan rendahnya *Silhouette* `0,0516` menurut Rousseeuw [67]); (3) pada `M2`, situs *phishing* dan bajakan kerap berkamuflase menyerupai teks situs sah seperti diulas Chen et al. [41] dan Aljabri et al. [12] ditambah pemotongan `128` token bawaan SBERT [20], sehingga mayoritas situs *phishing* (`76,84%`) tertarik ke klaster aman; serta (4) kepekaan inisialisasi *centroid* acak menghasilkan stabilitas 5-*seed* ARI yang rendah pada korpus penuh (`0,4928` untuk `M1` [69]).
 
 ### 4.2.2 Studi Kasus Perbandingan Jawaban Enam Metode
 
@@ -608,7 +636,7 @@ Tabel 4.8 dan Tabel 4.9 memperlihatkan pertimbangan rekayasa yang lugas: `M3` me
 
 ### 4.3.2 Analisis Pendukung: Struktur Internal (29.883) dan Simulasi Hibrida
 
-Pada skala penuh **29.883 konten unik**, proporsi hasil kategorisasi empat metode lokal ialah: `M1` mengelompokkan `17.048` situs (`57,05%`) ke Cluster 1 dan `12.835` (`42,95%`) ke Cluster 0; `M2` mengelompokkan `7.704` (`25,78%`) ke Cluster 1 dan `22.179` (`74,22%`) ke Cluster 0; `M3` melabeli `18.459` (`61,77%`) sebagai `Berisiko` dan `11.424` (`38,23%`) sebagai `Tidak Berisiko`; serta `M4` melabeli `21.540` (`72,08%`) sebagai `Berisiko` dan `8.343` (`27,92%`) sebagai `Tidak Berisiko`. Pengukuran metrik internal *Silhouette* [60], DBI [61], CHI, dan stabilitas 5-*seed* ARI [62] disajikan pada Tabel 4.10 dan dibandingkan terhadap ARI eksternal pada Gambar 4.6.
+Pada skala penuh **29.883 konten unik**, proporsi hasil kategorisasi empat metode lokal ialah: `M1` mengelompokkan `17.048` situs (`57,05%`) ke Cluster 1 dan `12.835` (`42,95%`) ke Cluster 0; `M2` mengelompokkan `7.704` (`25,78%`) ke Cluster 1 dan `22.179` (`74,22%`) ke Cluster 0; `M3` melabeli `18.459` (`61,77%`) sebagai `Berisiko` dan `11.424` (`38,23%`) sebagai `Tidak Berisiko`; serta `M4` melabeli `21.540` (`72,08%`) sebagai `Berisiko` dan `8.343` (`27,92%`) sebagai `Tidak Berisiko`. Pengukuran metrik internal *Silhouette* [67], DBI [68], CHI, dan stabilitas 5-*seed* ARI [69] disajikan pada Tabel 4.10 dan dibandingkan terhadap ARI eksternal pada Gambar 4.6.
 
 **Tabel 4.10 Kualitas Struktur Internal pada 29.883 Konten Unik (`M1`–`M4`)**
 
@@ -619,9 +647,9 @@ Pada skala penuh **29.883 konten unik**, proporsi hasil kategorisasi empat metod
 | `M3` TF-IDF + Cosine | 61,77% | **1,0000** | 0,0435 | 7,495 | 502,3 | 0,0350 | 5,796 |
 | `M4` SBERT + Cosine | 72,08% | **1,0000** | 0,0730 | 5,628 | 764,0 | 0,0058 | 7,861 |
 
-![Gambar 4.6 Perbandingan Struktur Internal dan ARI Eksternal pada N = 300 (Ruang SBERT 384-d)](../Gambar/v5/gambar_v5_4_1_internal_vs_eksternal.png)
+![Gambar 4.6 Struktur Internal dan ARI Eksternal (N = 300)](../Gambar/v5/gambar_v5_4_1_internal_vs_eksternal.png)
 
-*Gambar 4.6 Perbandingan Struktur Internal dan ARI Eksternal pada N = 300 (Ruang SBERT 384-d)*
+*Gambar 4.6 Struktur Internal dan ARI Eksternal (N = 300)*
 
 Berbeda dari Tabel 4.10 yang mengukur *Silhouette* pada seluruh 29.883 dokumen (`M2` `0,0790` dan `M4` `0,0730`), Gambar 4.6 menghitung *Silhouette Score* seluruh enam metode pada himpunan uji yang sama (`N = 300`, ruang vektor SBERT 384-d) agar `M5` dan `M6` dapat dibandingkan pada sumbu setara. Hasil pada Gambar 4.6 memperlihatkan bahwa *Silhouette Score* yang lebih tinggi (`M4` `0,0565` dan `M2` `0,0473`) tidak otomatis menghasilkan kesesuaian kategori risiko yang tinggi (`ARI` eksternal `0,0650` dan `0,1227`), sedangkan `M6` mencatat `ARI` eksternal `0,4250` dengan *Silhouette* `0,0393`. Dengan demikian, metrik internal sebaiknya diperlakukan sebagai indikator pendukung, bukan pengganti evaluasi acuan eksternal.
 
@@ -645,9 +673,19 @@ Audit pada 52 ketidakcocokan tersisa `M6` (`45` *False Negative* dan `7` *False 
 
 Secara ringkas, lima keterbatasan penelitian yang perlu menjadi pertimbangan saat menafsirkan hasil ialah: (1) *Silver Standard* adalah acuan proksi berbasis konsensus pihak ketiga dan tetap memiliki kemungkinan kesalahan label maupun ketertinggalan daftar blokir; (2) batas bawaan **`max_seq_length = 128` token pada SBERT** memotong `296/300` (`98,7%`) teks masukan pada `M2` dan `M4`, sedangkan metode lain membaca hingga 1.500 karakter; (3) *crawler* Go mengambil HTML statis tanpa mengeksekusi JavaScript; (4) kecepatan `M5` dan `M6` pada 29.883 situs merupakan proyeksi linear dari 300 situs pada perangkat keras uji; serta (5) hasil evaluasi berlaku pada karakteristik dataset dan sampel pengujian penelitian ini.
 
-Merangkum aspek ketepatan dan efisiensi, Tabel 4.12 menyajikan rekomendasi pemilihan metode untuk pengayaan *Data Warehouse*.
+Guna menjawab secara menyeluruh posisi, kelebihan, kekurangan, serta peran spesifik ketiga algoritma utama berdasarkan rata-rata performa hasil pengujian aktual, Tabel 4.12 menyajikan sintesis komparatif lintas tiga paradigma, diikuti matriks rekomendasi pemilihan metode spesifik pada Tabel 4.13.
 
-**Tabel 4.12 Rekomendasi Pemilihan Metode Kategorisasi untuk *Data Warehouse***
+**Tabel 4.12 Rata-Rata Performa, Kelebihan, Kekurangan, dan Peran Tiga Algoritma**
+
+| Algoritma (Metode) | Rata-Rata Metrik (`N = 300`) & Waktu | Kelebihan & Tugas Spesifik | Kekurangan & Saran Perbaikan |
+| --- | :-: | --- | --- |
+| ***Clustering*** (`M1`, `M2`) | Acc `64,67%`, Prec `75,14%`, Rec `49,00%`, Spec `80,34%`, F1 `57,88%`, Waktu `41,80 dtk` (aktual) | **Tanpa deskripsi kelas/*prompt***; *Specificity* (`80,34%`) dan *Silhouette* penuh (`M2` `0,0790`) unggul atas *Cosine*. **Tugas:** eksplorasi tema awal korpus mentah tak berlabel. | Akurasi dan *Recall* terendah karena mengelompokkan bahasa/gaya tulis [15], [41] serta peka *seed* [69]. **Saran:** gunakan $k > 2$ untuk pemetaan topik, bukan penentu risiko final. |
+| ***Cosine Similarity*** (`M3`, `M4`) | Acc `65,67%`, Prec `63,65%`, **Rec `76,00%`**, Spec `55,33%`, F1 `68,87%`, **Waktu `40,62 dtk`** (`M3` `18,37 dtk`) | **Tercepat di korpus penuh**, deterministik (`1,00`), biaya API Rp0, dan ***Recall* rata-rata tertinggi (`76,00%`; `M4` `82,67%`)**. **Tugas:** penyaring awal cepat (*high-recall pre-filter*) skala besar. | Banyak salah tanda (*Specificity* `55,33%`) karena mencocokkan kemiripan vektor tanpa menalar konteks [18]. **Saran:** lakukan kalibrasi ambang skor kosinus atau hubungkan ke LLM (hibrida). |
+| ***Large Language Model*** (`M5`, `M6`) | **Acc `78,50%`**, **Prec `91,50%`**, Rec `62,67%`, **Spec `94,33%`**, **F1 `74,23%`**, Waktu `2,32–34,93 jam` (proyeksi) | **Accuracy, Precision, Specificity, & F1 tertinggi**, membedakan situs resmi vs pelaku risiko, serta menghasilkan JSON + alasan audit. **Tugas:** verifikasi & kategorisasi utama *Data Warehouse*. | Waktu proses jauh lebih lambat, butuh VRAM 4 GB (lokal) atau biaya API ~USD 7,40 (*cloud*), serta masih melewatkan situs tanpa sinyal teks statis. **Saran:** kombinasikan SHA-256 + pra-saring *Cosine*. |
+
+Tabel 4.12 memperlihatkan bahwa ketiga algoritma memiliki peran yang saling melengkapi: *Clustering* unggul untuk pemetaan awal korpus tanpa definisi kelas, *Cosine Similarity* unggul pada kecepatan dan *Recall* tertinggi sebagai penyaring awal, sedangkan *Large Language Model* unggul pada ketepatan menyeluruh, *Precision*, dan *Specificity* sebagai penentu kategori utama beserta penjelasannya.
+
+**Tabel 4.13 Rekomendasi Pemilihan Metode Kategorisasi untuk *Data Warehouse***
 
 | Prioritas Kebutuhan | Metode Disarankan | Keunggulan Utama | Batasan yang Perlu Diantisipasi |
 | --- | --- | --- | --- |
@@ -658,13 +696,13 @@ Merangkum aspek ketepatan dan efisiensi, Tabel 4.12 menyajikan rekomendasi pemil
 
 ### 4.3.4 Implementasi Portal Web dan Pengujian *Black-Box*
 
-Sebagai bukti implementasi pada fase *Deployment*, alur inspeksi 1 URL dengan pilihan langsung seluruh enam metode riset (`M1`–`M6`) serta tampilan statistik *Data Warehouse* diwujudkan ke dalam portal web Next.js (`http://localhost:3005`, Gambar 4.7). Pengujian *Black-Box* terhadap delapan skenario fungsional dan keamanan dasar menunjukkan seluruh skenario berjalan sesuai ekspektasi (`8/8` lulus) seperti dicatat pada Tabel 4.13.
+Sebagai bukti implementasi pada fase *Deployment*, alur inspeksi 1 URL dengan pilihan langsung seluruh enam metode riset (`M1`–`M6`) serta tampilan statistik *Data Warehouse* diwujudkan ke dalam portal web Next.js (`http://localhost:3005`, Gambar 4.7). Pengujian *Black-Box* terhadap delapan skenario fungsional dan keamanan dasar menunjukkan seluruh skenario berjalan sesuai ekspektasi (`8/8` lulus) seperti dicatat pada Tabel 4.14.
 
 ![Gambar 4.7 Antarmuka Portal Web Interaktif Inspeksi Tautan dan Data Warehouse](../Gambar/v5/gambar_v5_4_7_portal_web.png)
 
 *Gambar 4.7 Antarmuka Portal Web Interaktif Inspeksi Tautan dan Data Warehouse*
 
-**Tabel 4.13 Hasil Pengujian *Black-Box* Portal Web Next.js (`http://localhost:3005`)**
+**Tabel 4.14 Hasil Pengujian *Black-Box* Portal Web Next.js (`http://localhost:3005`)**
 
 | Kode | Skenario Pengujian | Masukan / Endpoint | Ekspektasi | Hasil Aktual | Status |
 | :-: | --- | --- | --- | --- | :-: |
@@ -703,131 +741,145 @@ Berdasarkan keterbatasan yang ditemukan selama penelitian, tiga arah pengembanga
 
 # DAFTAR PUSTAKA
 
-[1] Kementerian Komunikasi dan Digital Republik Indonesia (Komdigi), *Terhubung, Tumbuh, Terjaga untuk Transformasi Digital Indonesia: Laporan Tahunan Kementerian Komdigi 2025*, Jakarta, 2025.
+[1] H. Jatnika, A. Waluyo, and A. Azis, "A Comparative Study on Data Collection Methods: Investigating Optimal Datasets for Data Mining Analysis," *Journal of Applied Data Sciences*, vol. 5, no. 1, pp. 16–23, 2024, doi: 10.47738/jads.v5i1.148.
 
-[2] Satuan Tugas Pemberantasan Aktivitas Keuangan Ilegal (Satgas PASTI) dan Otoritas Jasa Keuangan (OJK), *Siaran Pers: Satgas PASTI Perkuat Pemberantasan Aktivitas Keuangan Ilegal, 23 Pergadaian Ilegal Dihentikan*, No. SP 20/STPASTI/XI/2026, Jakarta, Des. 2026.
+[2] K. Djunaidi, D. T. Kusuma, R. F. Ningrum, P. C. Siswipraptini, and D. F. Murad, "Big Data Analytics of Knowledge and Skill Sets for Web Development Using Latent Dirichlet Allocation and Clustering Analysis," *International Journal of Advanced Computer Science and Applications*, vol. 16, no. 1, 2025, doi: 10.14569/IJACSA.2025.0160123.
 
-[3] Kementerian Komunikasi dan Digital Republik Indonesia (Komdigi), *Siaran Pers: Judi Online Kejahatan Transnasional, Meutya Hafid: Pemerintah Tidak Akan Berhenti Putus Akses*, Portal Resmi Kementerian Komdigi, Jakarta, 1 Okt. 2026.
+[3] A. Safi and S. Singh, "A systematic literature review on phishing website detection techniques," *Journal of King Saud University - Computer and Information Sciences*, vol. 35, no. 2, pp. 590–611, 2023, doi: 10.1016/j.jksuci.2023.01.004.
 
-[4] Kementerian Komunikasi dan Digital Republik Indonesia (Komdigi), *Siaran Pers: Dua Tahun Komdigi, Meutya Hafid: Perang Judi Online Tak Cukup Hapus Konten*, Portal Resmi Kementerian Komdigi, Jakarta, 8 Okt. 2026.
+[4] R. Zieni, L. Massari, and M. C. Calzarossa, "Phishing or Not Phishing? A Survey on the Detection of Phishing Websites," *IEEE Access*, vol. 11, pp. 18499–18519, 2023, doi: 10.1109/ACCESS.2023.3247135.
 
-[5] Kamdan, M. P. Anugrah, M. J. Almutaali, R. Ramdani, and I. L. Kharisma, "Performance Analysis of IndoBERT for Detection of Online Gambling Promotion in YouTube Comments," *Engineering Proceedings*, vol. 107, no. 1, art. 66, 2025, doi: 10.3390/engproc2025107066.
+[5] Kementerian Komunikasi dan Digital Republik Indonesia (Komdigi), *Terhubung, Tumbuh, Terjaga untuk Transformasi Digital Indonesia: Laporan Tahunan Kementerian Komdigi 2025*, Jakarta, 2025.
 
-[6] A. Safi and S. Singh, "A systematic literature review on phishing website detection techniques," *Journal of King Saud University - Computer and Information Sciences*, vol. 35, no. 2, pp. 590–611, 2023, doi: 10.1016/j.jksuci.2023.01.004.
+[6] Satuan Tugas Pemberantasan Aktivitas Keuangan Ilegal (Satgas PASTI) dan Otoritas Jasa Keuangan (OJK), *Siaran Pers: Satgas PASTI Perkuat Pemberantasan Aktivitas Keuangan Ilegal, 23 Pergadaian Ilegal Dihentikan*, No. SP 20/STPASTI/XI/2026, Jakarta, Des. 2026.
 
-[7] R. Zieni, L. Massari, and M. C. Calzarossa, "Phishing or Not Phishing? A Survey on the Detection of Phishing Websites," *IEEE Access*, vol. 11, pp. 18499–18519, 2023, doi: 10.1109/ACCESS.2023.3247135.
+[7] Kementerian Komunikasi dan Digital Republik Indonesia (Komdigi), *Siaran Pers: Judi Online Kejahatan Transnasional, Meutya Hafid: Pemerintah Tidak Akan Berhenti Putus Akses*, Portal Resmi Kementerian Komdigi, Jakarta, 1 Okt. 2026.
 
-[8] M. Aljabri et al., "Detecting Malicious URLs Using Machine Learning Techniques: Review and Research Directions," *IEEE Access*, vol. 10, pp. 121395–121417, 2022, doi: 10.1109/ACCESS.2022.3222307.
+[8] Kementerian Komunikasi dan Digital Republik Indonesia (Komdigi), *Siaran Pers: Dua Tahun Komdigi, Meutya Hafid: Perang Judi Online Tak Cukup Hapus Konten*, Portal Resmi Kementerian Komdigi, Jakarta, 8 Okt. 2026.
 
-[9] S. Bozzolan, S. Calzavara, and L. Cazzaro, "LLM-Based Website Classification for Targeted Web Measurements," *arXiv preprint arXiv:2510.08101*, 2025.
+[9] Kamdan, M. P. Anugrah, M. J. Almutaali, R. Ramdani, and I. L. Kharisma, "Performance Analysis of IndoBERT for Detection of Online Gambling Promotion in YouTube Comments," *Engineering Proceedings*, vol. 107, no. 1, art. 66, 2025, doi: 10.3390/engproc2025107066.
 
-[10] D. Sculley, "Web-Scale K-Means Clustering," in *Proceedings of the 19th International Conference on World Wide Web (WWW)*, pp. 1177–1178, 2010, doi: 10.1145/1772690.1772862.
+[10] R. Ahmad, S. Terzis, and K. Renaud, "Getting users to click: a content analysis of phishers' tactics and techniques in mobile instant messaging phishing," *Information and Computer Security*, vol. 32, no. 4, pp. 420–435, 2024, doi: 10.1108/ICS-11-2023-0206.
 
-[11] P. C. Siswipraptini, M. I. Wafit, and K. Djunaidi, "Klasifikasi Pekerjaan Bidang Teknologi Informasi Menggunakan Algoritma Cosine Similarity," *KILAT*, vol. 12, no. 1, pp. 38–48, 2023, doi: 10.33322/kilat.v12i1.2001.
+[11] K. L. Chiew, K. S. C. Yong, and C. L. Tan, "A survey of phishing attacks: Their types, vectors and technical approaches," *Expert Systems with Applications*, vol. 106, pp. 1–20, 2018, doi: 10.1016/j.eswa.2018.03.050.
 
-[12] N. Reimers and I. Gurevych, "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks," in *Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing (EMNLP)*, pp. 3980–3990, 2019, doi: 10.18653/v1/D19-1410.
+[12] M. Aljabri et al., "Detecting Malicious URLs Using Machine Learning Techniques: Review and Research Directions," *IEEE Access*, vol. 10, pp. 121395–121417, 2022, doi: 10.1109/ACCESS.2022.3222307.
 
-[13] N. Reimers and I. Gurevych, "Making Monolingual Sentence Embeddings Multilingual using Knowledge Distillation," in *Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)*, pp. 4512–4525, 2020, doi: 10.18653/v1/2020.emnlp-main.365.
+[13] R. Artstein and M. Poesio, "Inter-Coder Agreement for Computational Linguistics," *Computational Linguistics*, vol. 34, no. 4, pp. 555–596, 2008, doi: 10.1162/coli.07-034-R2.
 
-[14] A. Vaswani et al., "Attention Is All You Need," in *Advances in Neural Information Processing Systems (NeurIPS)*, vol. 30, 2017.
+[14] S. Bozzolan, S. Calzavara, and L. Cazzaro, "LLM-Based Website Classification for Targeted Web Measurements," *arXiv preprint arXiv:2510.08101*, 2025.
 
-[15] W. Yin, J. Hay, and D. Roth, "Benchmarking Zero-shot Text Classification: Datasets, Evaluation and Entailment Approach," in *Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing (EMNLP)*, pp. 3912–3921, 2019, doi: 10.18653/v1/D19-1404.
+[15] D. Sculley, "Web-Scale K-Means Clustering," in *Proceedings of the 19th International Conference on World Wide Web (WWW)*, pp. 1177–1178, 2010, doi: 10.1145/1772690.1772862.
 
-[16] T. B. Brown et al., "Language Models are Few-Shot Learners," in *Advances in Neural Information Processing Systems (NeurIPS)*, vol. 33, pp. 1877–1901, 2020.
+[16] Y. Asri, D. Kuswardani, E. Yosrita, and F. H. Wullur, "Clusterization of customer energy usage to detect power shrinkage in an effort to increase the efficiency of electric energy consumption," *Indonesian Journal of Electrical Engineering and Computer Science*, vol. 22, no. 1, pp. 10–17, Apr. 2021, doi: 10.11591/ijeecs.v22.i1.pp10-17.
 
-[17] W. X. Zhao et al., "A Survey of Large Language Models," *Frontiers of Computer Science*, vol. 20, no. 12, art. 2012627, 2026, doi: 10.1007/s11704-026-60308-3.
+[17] R. N. Aziza, E. Yosrita, R. F. Ningrum, T. S. Ardanti, and S. R. Arafaizin, "Pembangunan Aplikasi dan Klasifikasi Pertanyaan Chatbot Informasi Akademik Menggunakan Metode Cosine Similarity dan Naïve Bayes," *KILAT*, vol. 12, no. 2, pp. 169–180, 2023, doi: 10.33322/kilat.v12i2.1921.
 
-[18] A. S. N. Chairat, R. Rizal, and H. Himawan, "Comparative Sentiment Analysis of YouTube Comments on Indonesia's Electric Vehicle Incentive Policy Using TF-IDF and IndoBERTweet Models," *Jurnal Teknik Informatika (JUTIF)*, vol. 6, no. 6, pp. 5988–6002, Dec. 2025, doi: 10.52436/1.jutif.2025.6.6.5499.
+[18] P. C. Siswipraptini, M. I. Wafit, and K. Djunaidi, "Klasifikasi Pekerjaan Bidang Teknologi Informasi Menggunakan Algoritma Cosine Similarity," *KILAT*, vol. 12, no. 1, pp. 38–48, 2023, doi: 10.33322/kilat.v12i1.2001.
 
-[19] Y. Asri, D. Kuswardani, W. N. Suliyanti, Y. O. Manullang, and A. R. Ansyari, "Sentiment analysis based on Indonesian language lexicon and IndoBERT on user reviews PLN mobile application," *Indonesian Journal of Electrical Engineering and Computer Science*, vol. 38, no. 1, pp. 677–688, 2025, doi: 10.11591/ijeecs.v38.i1.pp677-688.
+[19] N. Reimers and I. Gurevych, "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks," in *Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing (EMNLP)*, pp. 3980–3990, 2019, doi: 10.18653/v1/D19-1410.
 
-[20] Gemini Team, Google, "Gemini 1.5: Unlocking Multimodal Understanding Across Millions of Tokens of Context," *arXiv preprint arXiv:2403.05530*, 2024.
+[20] N. Reimers and I. Gurevych, "Making Monolingual Sentence Embeddings Multilingual using Knowledge Distillation," in *Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)*, pp. 4512–4525, 2020, doi: 10.18653/v1/2020.emnlp-main.365.
 
-[21] A. Yang et al., "Qwen3 Technical Report," *arXiv preprint arXiv:2505.09388*, 2025, doi: 10.48550/arXiv.2505.09388.
+[21] A. Vaswani et al., "Attention Is All You Need," in *Advances in Neural Information Processing Systems (NeurIPS)*, vol. 30, 2017.
 
-[22] M. X. Liu, F. Liu, A. J. Fiannaca, T. Koo, and L. Dixon, "'We Need Structured Output': Towards User-centered Constraints on Large Language Model Output," in *Extended Abstracts of the CHI Conference on Human Factors in Computing Systems (CHI EA)*, pp. 1–9, 2024, doi: 10.1145/3613905.3650756.
+[22] W. Yin, J. Hay, and D. Roth, "Benchmarking Zero-shot Text Classification: Datasets, Evaluation and Entailment Approach," in *Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing (EMNLP)*, pp. 3912–3921, 2019, doi: 10.18653/v1/D19-1404.
 
-[23] B. T. Willard and R. Louf, "Efficient Guided Generation for Large Language Models," *arXiv preprint arXiv:2307.09702*, 2023.
+[23] T. B. Brown et al., "Language Models are Few-Shot Learners," in *Advances in Neural Information Processing Systems (NeurIPS)*, vol. 33, pp. 1877–1901, 2020.
 
-[24] H. Jatnika, A. Waluyo, and A. Azis, "A Comparative Study on Data Collection Methods: Investigating Optimal Datasets for Data Mining Analysis," *Journal of Applied Data Sciences*, vol. 5, no. 1, pp. 16–23, 2024, doi: 10.47738/jads.v5i1.148.
+[24] W. X. Zhao et al., "A Survey of Large Language Models," *Frontiers of Computer Science*, vol. 20, no. 12, art. 2012627, 2026, doi: 10.1007/s11704-026-60308-3.
 
-[25] K. Djunaidi, D. T. Kusuma, R. F. Ningrum, P. C. Siswipraptini, and D. F. Murad, "Big Data Analytics of Knowledge and Skill Sets for Web Development Using Latent Dirichlet Allocation and Clustering Analysis," *International Journal of Advanced Computer Science and Applications*, vol. 16, no. 1, 2025, doi: 10.14569/IJACSA.2025.0160123.
+[25] A. S. N. Chairat, R. Rizal, and H. Himawan, "Comparative Sentiment Analysis of YouTube Comments on Indonesia's Electric Vehicle Incentive Policy Using TF-IDF and IndoBERTweet Models," *Jurnal Teknik Informatika (JUTIF)*, vol. 6, no. 6, pp. 5988–6002, Dec. 2025, doi: 10.52436/1.jutif.2025.6.6.5499.
 
-[26] V. Le Pochat, T. Van Goethem, S. Tajalizadehkhoob, M. Korczyński, and W. Joosen, "Tranco: A Research-Oriented Top Sites Ranking Hardened Against Manipulation," in *Proceedings of the Network and Distributed System Security Symposium (NDSS)*, 2019, doi: 10.14722/ndss.2019.23386.
+[26] Y. Asri, D. Kuswardani, W. N. Suliyanti, Y. O. Manullang, and A. R. Ansyari, "Sentiment analysis based on Indonesian language lexicon and IndoBERT on user reviews PLN mobile application," *Indonesian Journal of Electrical Engineering and Computer Science*, vol. 38, no. 1, pp. 677–688, 2025, doi: 10.11591/ijeecs.v38.i1.pp677-688.
 
-[27] P. Peng, L. Yang, L. Song, and G. Wang, "Opening the Blackbox of VirusTotal: Analyzing Online Phishing Scan Engines," in *Proceedings of the Internet Measurement Conference (IMC)*, 2019, doi: 10.1145/3355369.3355585.
+[27] Gemini Team, Google, "Gemini 1.5: Unlocking Multimodal Understanding Across Millions of Tokens of Context," *arXiv preprint arXiv:2403.05530*, 2024.
 
-[28] S. Zhu, J. Shi, L. Yang, B. Qin, Z. Zhang, L. Song, and G. Wang, "Measuring and Modeling the Label Dynamics of Online Anti-Malware Engines," in *Proceedings of the 29th USENIX Security Symposium*, 2020.
+[28] A. Yang et al., "Qwen3 Technical Report," *arXiv preprint arXiv:2505.09388*, 2025, doi: 10.48550/arXiv.2505.09388.
 
-[29] C. Schröer, F. Kruse, and J. M. Gómez, "A Systematic Literature Review on Applying CRISP-DM Process Model," *Procedia Computer Science*, vol. 181, pp. 526–534, 2021, doi: 10.1016/j.procs.2021.01.199.
+[29] M. X. Liu, F. Liu, A. J. Fiannaca, T. Koo, and L. Dixon, "'We Need Structured Output': Towards User-centered Constraints on Large Language Model Output," in *Extended Abstracts of the CHI Conference on Human Factors in Computing Systems (CHI EA)*, pp. 1–9, 2024, doi: 10.1145/3613905.3650756.
 
-[30] J. Brzozowska, J. Pizoń, G. Baytikenova, A. Gola, A. Zakimova, and K. Piotrowska, "Data Engineering in CRISP-DM Process Production Data – Case Study," *Applied Computer Science*, vol. 19, no. 3, pp. 83–95, 2023, doi: 10.35784/acs-2023-26.
+[30] B. T. Willard and R. Louf, "Efficient Guided Generation for Large Language Models," *arXiv preprint arXiv:2307.09702*, 2023.
 
-[31] National Institute of Standards and Technology (NIST), *Secure Hash Standard (SHS)*, Federal Information Processing Standards Publication FIPS PUB 180-4, U.S. Department of Commerce, Gaithersburg, MD, USA, Aug. 2015, doi: 10.6028/NIST.FIPS.180-4.
+[31] A. Ratner, S. H. Bach, H. Ehrenberg, J. Fries, S. Wu, and C. Ré, "Snorkel: Rapid Training Data Creation with Weak Supervision," *Proceedings of the VLDB Endowment*, vol. 11, no. 3, pp. 269–282, 2017, doi: 10.14778/3157794.3157797.
 
-[32] M. Grandini, E. Bagli, and G. Visani, "Metrics for Multi-Class Classification: an Overview," *arXiv preprint arXiv:2008.05756*, 2020, doi: 10.48550/arXiv.2008.05756.
+[32] V. Le Pochat, T. Van Goethem, S. Tajalizadehkhoob, M. Korczyński, and W. Joosen, "Tranco: A Research-Oriented Top Sites Ranking Hardened Against Manipulation," in *Proceedings of the Network and Distributed System Security Symposium (NDSS)*, 2019, doi: 10.14722/ndss.2019.23386.
 
-[33] O. Rainio, J. Teuho, and R. Klén, "Evaluation metrics and statistical tests for machine learning," *Scientific Reports*, vol. 14, no. 1, art. 6086, 2024, doi: 10.1038/s41598-024-56706-x.
+[33] P. Peng, L. Yang, L. Song, and G. Wang, "Opening the Blackbox of VirusTotal: Analyzing Online Phishing Scan Engines," in *Proceedings of the Internet Measurement Conference (IMC)*, 2019, doi: 10.1145/3355369.3355585.
 
-[34] A. Aljofey et al., "An effective detection approach for phishing websites using URL and HTML features," *Scientific Reports*, vol. 12, no. 1, art. 8842, 2022, doi: 10.1038/s41598-022-10841-5.
+[34] S. Zhu, J. Shi, L. Yang, B. Qin, Z. Zhang, L. Song, and G. Wang, "Measuring and Modeling the Label Dynamics of Online Anti-Malware Engines," in *Proceedings of the 29th USENIX Security Symposium*, 2020.
 
-[35] Y. Chen, R. Zheng, A. Zhou, S. Liao, and L. Liu, "Automatic Detection of Pornographic and Gambling Websites Based on Visual and Textual Content Using a Decision Mechanism," *Sensors*, vol. 20, no. 14, art. 3989, 2020, doi: 10.3390/s20143989.
+[35] C. Schröer, F. Kruse, and J. M. Gómez, "A Systematic Literature Review on Applying CRISP-DM Process Model," *Procedia Computer Science*, vol. 181, pp. 526–534, 2021, doi: 10.1016/j.procs.2021.01.199.
 
-[36] C. Wang, M. Zhang, F. Shi, P. Xue, and Y. Li, "A Hybrid Multimodal Data Fusion-Based Method for Identifying Gambling Websites," *Electronics*, vol. 11, no. 16, art. 2489, 2022, doi: 10.3390/electronics11162489.
+[36] J. Brzozowska, J. Pizoń, G. Baytikenova, A. Gola, A. Zakimova, and K. Piotrowska, "Data Engineering in CRISP-DM Process Production Data – Case Study," *Applied Computer Science*, vol. 19, no. 3, pp. 83–95, 2023, doi: 10.35784/acs-2023-26.
 
-[37] F. Rashid, N. Ranaweera, B. Doyle, and S. Seneviratne, "LLMs are One-Shot URL Classifiers and Explainers," *arXiv preprint arXiv:2409.14306*, 2024.
+[37] National Institute of Standards and Technology (NIST), *Secure Hash Standard (SHS)*, Federal Information Processing Standards Publication FIPS PUB 180-4, U.S. Department of Commerce, Gaithersburg, MD, USA, Aug. 2015, doi: 10.6028/NIST.FIPS.180-4.
 
-[38] F. S. Trad and A. Chehab, "Prompt Engineering or Fine-Tuning? A Case Study on Phishing Detection with Large Language Models," *Machine Learning and Knowledge Extraction*, vol. 6, no. 1, pp. 367–384, 2024, doi: 10.3390/make6010018.
+[38] M. Grandini, E. Bagli, and G. Visani, "Metrics for Multi-Class Classification: an Overview," *arXiv preprint arXiv:2008.05756*, 2020, doi: 10.48550/arXiv.2008.05756.
 
-[39] H. Wang and B. Hooi, "Automated Phishing Detection Using URLs and Webpages," *arXiv preprint arXiv:2408.01667*, 2024.
+[39] O. Rainio, J. Teuho, and R. Klén, "Evaluation metrics and statistical tests for machine learning," *Scientific Reports*, vol. 14, no. 1, art. 6086, 2024, doi: 10.1038/s41598-024-56706-x.
 
-[40] W. Li, S. Manickam, Y.-W. Chong, and S. Karuppayah, "PhishDebate: An LLM-Based Multi-Agent Framework for Phishing Website Detection," in *Proc. 2025 IEEE Int. Conf. Big Data (BigData)*, pp. 6606–6615, 2025, doi: 10.1109/BigData66926.2025.11401440.
+[40] A. Aljofey et al., "An effective detection approach for phishing websites using URL and HTML features," *Scientific Reports*, vol. 12, no. 1, art. 8842, 2022, doi: 10.1038/s41598-022-10841-5.
 
-[41] G. Goldenits, P. Koenig, S. Raubitzek, and A. Ekelhart, "Small Language Models for Phishing Website Detection: Cost, Performance, and Privacy Trade-Offs," *arXiv preprint arXiv:2511.15434*, 2025.
+[41] Y. Chen, R. Zheng, A. Zhou, S. Liao, and L. Liu, "Automatic Detection of Pornographic and Gambling Websites Based on Visual and Textual Content Using a Decision Mechanism," *Sensors*, vol. 20, no. 14, art. 3989, 2020, doi: 10.3390/s20143989.
 
-[42] Y. Asri, W. N. Suliyanti, D. Kuswardani, and M. Fajri, "Pelabelan Otomatis Lexicon Vader dan Klasifikasi Naive Bayes dalam Menganalisis Sentimen Data Ulasan PLN Mobile," *PETIR: Jurnal Pengkajian dan Penerapan Teknik Informatika*, vol. 15, no. 2, pp. 264–275, 2022, doi: 10.33322/petir.v15i2.1733.
+[42] C. Wang, M. Zhang, F. Shi, P. Xue, and Y. Li, "A Hybrid Multimodal Data Fusion-Based Method for Identifying Gambling Websites," *Electronics*, vol. 11, no. 16, art. 2489, 2022, doi: 10.3390/electronics11162489.
 
-[43] A. Afandi, H. B. Agtriadi, Luqman, and M. N. I. Susanti, "Advanced Credit Scoring with Naive Bayes Algorithm: Improving Accuracy and Reliability in Financial Risk Assessment," *Jurnal E-Komtek (Elektro-Komputer-Teknik)*, vol. 8, no. 2, pp. 399–409, 2024, doi: 10.37339/e-komtek.v8i2.2160.
+[43] F. Rashid, N. Ranaweera, B. Doyle, and S. Seneviratne, "LLMs are One-Shot URL Classifiers and Explainers," *arXiv preprint arXiv:2409.14306*, 2024.
 
-[44] B. Khan, S. Jan, W. Khan, and M. I. Chughtai, "An Overview of ETL Techniques, Tools, Processes and Evaluations in Data Warehousing," *Journal on Big Data*, vol. 6, no. 1, pp. 1–20, 2024, doi: 10.32604/jbd.2023.046223.
+[44] F. S. Trad and A. Chehab, "Prompt Engineering or Fine-Tuning? A Case Study on Phishing Detection with Large Language Models," *Machine Learning and Knowledge Extraction*, vol. 6, no. 1, pp. 367–384, 2024, doi: 10.3390/make6010018.
 
-[45] A. Nambiar and D. Mundra, "An Overview of Data Warehouse and Data Lake in Modern Enterprise Data Management," *Big Data and Cognitive Computing*, vol. 6, no. 4, art. 132, 2022, doi: 10.3390/bdcc6040132.
+[45] H. Wang and B. Hooi, "Automated Phishing Detection Using URLs and Webpages," *arXiv preprint arXiv:2408.01667*, 2024.
 
-[46] Republik Indonesia, *Undang-Undang Nomor 1 Tahun 2024 tentang Perubahan Kedua atas Undang-Undang Nomor 11 Tahun 2008 tentang Informasi dan Transaksi Elektronik*, Lembaran Negara Republik Indonesia Tahun 2024 Nomor 1, 2024.
+[46] W. Li, S. Manickam, Y.-W. Chong, and S. Karuppayah, "PhishDebate: An LLM-Based Multi-Agent Framework for Phishing Website Detection," in *Proc. 2025 IEEE Int. Conf. Big Data (BigData)*, pp. 6606–6615, 2025, doi: 10.1109/BigData66926.2025.11401440.
 
-[47] Republik Indonesia, *Undang-Undang Nomor 4 Tahun 2023 tentang Pengembangan dan Penguatan Sektor Keuangan*, Lembaran Negara Republik Indonesia Tahun 2023 Nomor 4, 2023.
+[47] G. Goldenits, P. Koenig, S. Raubitzek, and A. Ekelhart, "Small Language Models for Phishing Website Detection: Cost, Performance, and Privacy Trade-Offs," *arXiv preprint arXiv:2511.15434*, 2025.
 
-[48] Republik Indonesia, *Undang-Undang Nomor 28 Tahun 2014 tentang Hak Cipta*, Lembaran Negara Republik Indonesia Tahun 2014 Nomor 266, 2014.
+[48] Y. Asri, W. N. Suliyanti, D. Kuswardani, and M. Fajri, "Pelabelan Otomatis Lexicon Vader dan Klasifikasi Naive Bayes dalam Menganalisis Sentimen Data Ulasan PLN Mobile," *PETIR: Jurnal Pengkajian dan Penerapan Teknik Informatika*, vol. 15, no. 2, pp. 264–275, 2022, doi: 10.33322/petir.v15i2.1733.
 
-[49] Republik Indonesia, *Undang-Undang Nomor 44 Tahun 2008 tentang Pornografi*, Lembaran Negara Republik Indonesia Tahun 2008 Nomor 181, 2008.
+[49] A. Afandi, H. B. Agtriadi, Luqman, and M. N. I. Susanti, "Advanced Credit Scoring with Naive Bayes Algorithm: Improving Accuracy and Reliability in Financial Risk Assessment," *Jurnal E-Komtek (Elektro-Komputer-Teknik)*, vol. 8, no. 2, pp. 399–409, 2024, doi: 10.37339/e-komtek.v8i2.2160.
 
-[50] N. Sun et al., "Cyber Threat Intelligence Mining for Proactive Cybersecurity Defense: A Survey and New Perspectives," *IEEE Communications Surveys & Tutorials*, vol. 25, no. 3, pp. 1748–1774, 2023, doi: 10.1109/COMST.2023.3273282.
+[50] B. Khan, S. Jan, W. Khan, and M. I. Chughtai, "An Overview of ETL Techniques, Tools, Processes and Evaluations in Data Warehousing," *Journal on Big Data*, vol. 6, no. 1, pp. 1–20, 2024, doi: 10.32604/jbd.2023.046223.
 
-[51] P. Liu, W. Yuan, J. Fu, Z. Jiang, H. Hayashi, and G. Neubig, "Pre-train, Prompt, and Predict: A Systematic Survey of Prompting Methods in Natural Language Processing," *ACM Computing Surveys*, vol. 55, no. 9, pp. 1–35, 2023, doi: 10.1145/3560815.
+[51] A. Nambiar and D. Mundra, "An Overview of Data Warehouse and Data Lake in Modern Enterprise Data Management," *Big Data and Cognitive Computing*, vol. 6, no. 4, art. 132, 2022, doi: 10.3390/bdcc6040132.
 
-[52] Gemini Team, Google, "Gemini: A Family of Highly Capable Multimodal Models," *arXiv preprint arXiv:2312.11805*, 2023, doi: 10.48550/arXiv.2312.11805.
+[52] Republik Indonesia, *Undang-Undang Nomor 1 Tahun 2024 tentang Perubahan Kedua atas Undang-Undang Nomor 11 Tahun 2008 tentang Informasi dan Transaksi Elektronik*, Lembaran Negara Republik Indonesia Tahun 2024 Nomor 1, 2024.
 
-[53] Z. Shen, D. Y.-B. Wang, S. S. Mishra, Z. Xu, and Y. Teng, "SLOT: Structuring the Output of Large Language Models," in *Proc. EMNLP Industry Track*, pp. 472–491, 2025, doi: 10.18653/v1/2025.emnlp-industry.32.
+[53] Republik Indonesia, *Undang-Undang Nomor 4 Tahun 2023 tentang Pengembangan dan Penguatan Sektor Keuangan*, Lembaran Negara Republik Indonesia Tahun 2023 Nomor 4, 2023.
 
-[54] Z. R. Tam, C.-K. Wu, Y.-L. Tsai, C.-Y. Lin, and H.-Y. Lee, "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models," *arXiv preprint arXiv:2408.02442*, 2024.
+[54] Republik Indonesia, *Undang-Undang Nomor 28 Tahun 2014 tentang Hak Cipta*, Lembaran Negara Republik Indonesia Tahun 2014 Nomor 266, 2014.
 
-[55] X. Xu et al., "Hallucination is Inevitable: An Innate Limitation of Large Language Models," *arXiv preprint arXiv:2401.11817*, 2024.
+[55] Republik Indonesia, *Undang-Undang Nomor 44 Tahun 2008 tentang Pornografi*, Lembaran Negara Republik Indonesia Tahun 2008 Nomor 181, 2008.
 
-[56] J. Zhang et al., "When LLMs Meet Cybersecurity: A Systematic Literature Review," *Cybersecurity*, vol. 8, no. 1, art. 55, 2025, doi: 10.1186/s42400-025-00361-w.
+[56] N. Sun et al., "Cyber Threat Intelligence Mining for Proactive Cybersecurity Defense: A Survey and New Perspectives," *IEEE Communications Surveys & Tutorials*, vol. 25, no. 3, pp. 1748–1774, 2023, doi: 10.1109/COMST.2023.3273282.
 
-[57] P. Chapman et al., *CRISP-DM 1.0: Step-by-Step Data Mining Guide*, SPSS Inc., 2000.
+[57] P. Liu, W. Yuan, J. Fu, Z. Jiang, H. Hayashi, and G. Neubig, "Pre-train, Prompt, and Predict: A Systematic Survey of Prompting Methods in Natural Language Processing," *ACM Computing Surveys*, vol. 55, no. 9, pp. 1–35, 2023, doi: 10.1145/3560815.
 
-[58] F. Martínez-Plumed et al., "CRISP-DM Twenty Years Later: From Data Mining Processes to Data Science Trajectories," *IEEE Transactions on Knowledge and Data Engineering*, vol. 33, no. 8, pp. 3048–3061, 2021, doi: 10.1109/TKDE.2019.2962680.
+[58] Gemini Team, Google, "Gemini: A Family of Highly Capable Multimodal Models," *arXiv preprint arXiv:2312.11805*, 2023, doi: 10.48550/arXiv.2312.11805.
 
-[59] E. Choo, M. Nabeel, D. Kim, R. De Silva, T. Yu, and I. M. Khalil, "A Large Scale Study and Classification of VirusTotal Reports on Phishing and Malware URLs," *Proceedings of the ACM on Measurement and Analysis of Computing Systems*, 2023, doi: 10.1145/3626790.
+[59] Z. Shen, D. Y.-B. Wang, S. S. Mishra, Z. Xu, and Y. Teng, "SLOT: Structuring the Output of Large Language Models," in *Proc. EMNLP Industry Track*, pp. 472–491, 2025, doi: 10.18653/v1/2025.emnlp-industry.32.
 
-[60] P. J. Rousseeuw, "Silhouettes: a graphical aid to the interpretation and validation of cluster analysis," *Journal of Computational and Applied Mathematics*, vol. 20, pp. 53–65, 1987, doi: 10.1016/0377-0427(87)90125-7.
+[60] Z. R. Tam, C.-K. Wu, Y.-L. Tsai, C.-Y. Lin, and H.-Y. Lee, "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models," *arXiv preprint arXiv:2408.02442*, 2024.
 
-[61] D. L. Davies and D. W. Bouldin, "A Cluster Separation Measure," *IEEE Transactions on Pattern Analysis and Machine Intelligence*, vol. PAMI-1, no. 2, pp. 224–227, 1979, doi: 10.1109/TPAMI.1979.4766909.
+[61] X. Xu et al., "Hallucination is Inevitable: An Innate Limitation of Large Language Models," *arXiv preprint arXiv:2401.11817*, 2024.
 
-[62] L. Hubert and P. Arabie, "Comparing partitions," *Journal of Classification*, vol. 2, no. 1, pp. 193–218, 1985, doi: 10.1007/BF01908075.
+[62] J. Zhang et al., "When LLMs Meet Cybersecurity: A Systematic Literature Review," *Cybersecurity*, vol. 8, no. 1, art. 55, 2025, doi: 10.1186/s42400-025-00361-w.
 
-[63] Satuan Tugas Pemberantasan Aktivitas Keuangan Ilegal (Satgas PASTI) dan Otoritas Jasa Keuangan (OJK), *Siaran Pers: Satgas PASTI Tindak Aktivitas Keuangan Ilegal, Penipuan Transaksi Keuangan, dan Pergadaian Ilegal*, No. SP 17/STPASTI/X/2026, Jakarta, Okt. 2026.
+[63] P. Chapman et al., *CRISP-DM 1.0: Step-by-Step Data Mining Guide*, SPSS Inc., 2000.
+
+[64] F. Martínez-Plumed et al., "CRISP-DM Twenty Years Later: From Data Mining Processes to Data Science Trajectories," *IEEE Transactions on Knowledge and Data Engineering*, vol. 33, no. 8, pp. 3048–3061, 2021, doi: 10.1109/TKDE.2019.2962680.
+
+[65] B. Plank, "The 'Problem' of Human Label Variation: On Ground Truth in Data, Modeling and Evaluation," in *Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing (EMNLP)*, pp. 10671–10682, 2022, doi: 10.18653/v1/2022.emnlp-main.731.
+
+[66] E. Choo, M. Nabeel, D. Kim, R. De Silva, T. Yu, and I. M. Khalil, "A Large Scale Study and Classification of VirusTotal Reports on Phishing and Malware URLs," *Proceedings of the ACM on Measurement and Analysis of Computing Systems*, 2023, doi: 10.1145/3626790.
+
+[67] P. J. Rousseeuw, "Silhouettes: a graphical aid to the interpretation and validation of cluster analysis," *Journal of Computational and Applied Mathematics*, vol. 20, pp. 53–65, 1987, doi: 10.1016/0377-0427(87)90125-7.
+
+[68] D. L. Davies and D. W. Bouldin, "A Cluster Separation Measure," *IEEE Transactions on Pattern Analysis and Machine Intelligence*, vol. PAMI-1, no. 2, pp. 224–227, 1979, doi: 10.1109/TPAMI.1979.4766909.
+
+[69] L. Hubert and P. Arabie, "Comparing partitions," *Journal of Classification*, vol. 2, no. 1, pp. 193–218, 1985, doi: 10.1007/BF01908075.
+
+[70] Satuan Tugas Pemberantasan Aktivitas Keuangan Ilegal (Satgas PASTI) dan Otoritas Jasa Keuangan (OJK), *Siaran Pers: Satgas PASTI Tindak Aktivitas Keuangan Ilegal, Penipuan Transaksi Keuangan, dan Pergadaian Ilegal*, No. SP 17/STPASTI/X/2026, Jakarta, Okt. 2026.
 
 
 ---
